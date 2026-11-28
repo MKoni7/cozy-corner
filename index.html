@@ -6,14 +6,16 @@
   <title>Cozy Corner ✨</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Press+Start+2P&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cinzel:wght@700;900&family=Press+Start+2P&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --card: rgba(255, 253, 249, 0.94);
+      --card: rgba(255, 253, 249, 0.95);
       --pink: #ff9ec4;
       --pink-deep: #e85d99;
       --pink-soft: #ffd6e7;
       --lav: #d8c8f5;
+      --lav-deep: #b89ee6;
+      --mint: #9be8bc;
       --butter: #fff2b2;
       --ink: #4a3342;
       --muted: #846579;
@@ -32,8 +34,9 @@
     }
     body.mood-rain { background: linear-gradient(160deg, #98a9cc 0%, #cbbbd9 60%, #e5cfe0 100%); }
     body.mood-night { background: linear-gradient(160deg, #1b142e 0%, #36244f 60%, #4f3263 100%); }
+    button { font-family: inherit; color: inherit; }
 
-    /* Full-Page Weather */
+    /* ---------- Full-page weather ---------- */
     .bg-weather { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
     .bg-orb {
       position: absolute; top: 22px; right: 44px; width: 62px; height: 62px; border-radius: 50%;
@@ -42,20 +45,13 @@
     }
     body.mood-rain .bg-orb { opacity: 0.35; background: #e8ecf7; box-shadow: none; }
     body.mood-night .bg-orb { background: #ffeef6; box-shadow: 0 0 36px rgba(255, 214, 238, 0.85); }
-
-    .bg-cloud {
-      position: absolute; background: rgba(255,255,255,0.75); border-radius: 999px;
-      height: 30px; width: 106px; animation: drift 32s linear infinite;
-    }
-    .bg-cloud::before {
-      content: ''; position: absolute; top: -14px; left: 20px; width: 44px; height: 26px;
-      background: rgba(255,255,255,0.75); border-radius: 999px 999px 0 0;
-    }
+    .bg-cloud { position: absolute; background: rgba(255,255,255,0.75); border-radius: 999px; height: 30px; width: 106px; animation: drift 32s linear infinite; }
+    .bg-cloud::before { content: ''; position: absolute; top: -14px; left: 20px; width: 44px; height: 26px; background: rgba(255,255,255,0.75); border-radius: 999px 999px 0 0; }
     .c-a { top: 44px; left: -130px; animation-duration: 34s; }
     .c-b { top: 130px; left: -160px; animation-duration: 44s; animation-delay: -15s; }
+    .c-c { top: 62%; left: -160px; animation-duration: 52s; animation-delay: -30s; }
     body.mood-night .bg-cloud { opacity: 0.14; }
     @keyframes drift { from { transform: translateX(0); } to { transform: translateX(calc(100vw + 220px)); } }
-
     .bg-stars, .bg-rain { position: absolute; inset: 0; opacity: 0; transition: opacity 0.4s; }
     body.mood-night .bg-stars, body.mood-rain .bg-rain { opacity: 1; }
     .star { position: absolute; width: 4px; height: 4px; background: #fff; border-radius: 1px; animation: twinkle 2s infinite alternate; }
@@ -64,181 +60,386 @@
     @keyframes fall { from { transform: translateY(-25px); } to { transform: translateY(105vh); } }
 
     .px { font-family: 'Press Start 2P', monospace; }
-    .wrap {
-      position: relative; z-index: 1; max-width: 1180px; height: calc(100vh - 24px);
-      margin: 0 auto; display: flex; flex-direction: column; gap: 10px;
-    }
+    .wrap { position: relative; z-index: 1; max-width: 1240px; height: calc(100vh - 24px); margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
 
-    /* Header */
+    /* ---------- Header ---------- */
     .top {
       display: flex; justify-content: space-between; align-items: center; gap: 12px;
       background: var(--card); border: 3px solid var(--border); box-shadow: 4px 4px 0 var(--border);
       border-radius: 14px; padding: 10px 18px; flex-shrink: 0;
     }
-    .top h1 { margin: 0 0 3px; font-size: 0.9rem; color: var(--pink-deep); }
-    .top p { margin: 0; font-size: 0.82rem; color: var(--muted); }
+    .top h1 { margin: 0 0 4px; font-size: 0.95rem; color: var(--pink-deep); text-shadow: 2px 2px 0 var(--pink-soft); }
+    .top p { margin: 0; font-size: 0.82rem; color: var(--muted); font-weight: 600; }
     .pills { display: flex; gap: 6px; flex-wrap: wrap; }
-
     .pill, .btn {
       font-family: 'Quicksand', sans-serif; font-weight: 700; font-size: 0.78rem;
       border: 2.5px solid var(--border); border-radius: 9px; padding: 6px 10px;
       cursor: pointer; box-shadow: 2.5px 2.5px 0 var(--border); background: #fff; color: var(--ink);
-      transition: transform 0.1s ease;
+      transition: transform 0.1s ease, box-shadow .1s ease; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
     }
     .pill { border-radius: 999px; }
-    .pill:hover, .btn:hover { transform: translate(-1px, -1px); }
+    .pill:hover, .btn:hover { transform: translate(-1px, -1px); box-shadow: 3.5px 3.5px 0 var(--border); }
+    .pill:active, .btn:active { transform: translate(1.5px, 1.5px); box-shadow: 1px 1px 0 var(--border); }
     .pill.active, .btn.primary { background: var(--pink); color: #fff; }
-    .btn.sec { background: var(--lav); text-decoration: none; display: inline-flex; align-items: center; }
+    .btn.sec { background: var(--lav); }
+    .btn.mint { background: var(--mint); }
+    .btn.sm { padding: 4px 8px; font-size: 0.72rem; }
+    .btn:disabled { opacity: .5; cursor: default; }
 
-    /* One-Screen Bento Grid */
+    /* ---------- One-screen bento grid ---------- */
     .grid {
       flex: 1; min-height: 0; display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      grid-template-rows: 0.95fr 1.25fr 0.72fr;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-template-rows: 1fr 1.08fr 0.82fr;
       gap: 10px;
     }
     .card {
       background: var(--card); border: 3px solid var(--border);
       box-shadow: 4px 4px 0 var(--border); border-radius: 14px;
-      padding: 11px 14px; display: flex; flex-direction: column; min-height: 0;
+      padding: 10px 14px 12px; display: flex; flex-direction: column; min-height: 0; min-width: 0;
     }
-    .c-shelf { grid-column: span 7; }
-    .c-lego  { grid-column: span 5; grid-row: span 2; }
-    .c-todo  { grid-column: span 7; }
-    .c-music { grid-column: span 5; }
-    .c-env   { grid-column: span 7; }
-
-    .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 7px; flex-shrink: 0; }
+    .c-shelf { grid-column: 1 / 8; grid-row: 1; }
+    .c-lego  { grid-column: 8 / 13; grid-row: 1; }
+    .c-todo  { grid-column: 1 / 6; grid-row: 2 / 4; }
+    .c-music { grid-column: 6 / 13; grid-row: 2; }
+    .c-env   { grid-column: 6 / 13; grid-row: 3; }
+    .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-shrink: 0; }
     .head h2 { margin: 0; font-size: 0.68rem; line-height: 1.3; }
     .badge { font-size: 0.68rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 2px solid var(--border); background: var(--pink-soft); white-space: nowrap; }
 
-    /* Shelf */
-    .shelf {
-      flex: 1; background: #f9d5e5; border: 2.5px solid var(--border); border-radius: 10px;
-      padding: 8px; display: flex; justify-content: space-around; align-items: center; gap: 8px;
+    /* ---------- Desk shelf ---------- */
+    .shelf-scene {
+      flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column;
+      border: 2.5px solid var(--border); border-radius: 10px; overflow: hidden;
+      background:
+        radial-gradient(circle, rgba(255,255,255,.7) 1.5px, transparent 2px) 0 0 / 18px 18px,
+        linear-gradient(180deg, #ffe3ef, #ffd2e4);
+    }
+    .lights { position: relative; height: 26px; flex-shrink: 0; }
+    .lights svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .bulb {
+      position: absolute; width: 8px; height: 11px; border-radius: 50% 50% 45% 45%;
+      border: 1.5px solid var(--border); transform: translateX(-50%);
+      animation: glow 1.6s ease-in-out infinite alternate;
+    }
+    .bulb::before { content: ''; position: absolute; top: -4px; left: 1px; width: 3px; height: 3px; background: var(--border); }
+    @keyframes glow { from { filter: brightness(.85); box-shadow: none; } to { filter: brightness(1.15); box-shadow: 0 0 9px currentColor; } }
+    body.mood-night .bulb { animation-duration: 1s; }
+    .shelf-row { flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: space-around; gap: 6px; padding: 0 10px; }
+    .plank {
+      height: 16px; flex-shrink: 0; position: relative;
+      background: linear-gradient(180deg, #f7b5cd 0 40%, #e98fb2 40% 100%);
+      border-top: 2.5px solid var(--border);
     }
     .trinket {
-      display: flex; flex-direction: column; align-items: center; gap: 4px;
-      background: #fff; border: 2.5px solid var(--border); border-radius: 10px;
-      padding: 7px 10px; cursor: pointer; box-shadow: 2.5px 2.5px 0 var(--border);
-      min-width: 88px; font-family: 'Quicksand', sans-serif; font-weight: 700; font-size: 0.72rem;
+      position: relative; background: none; border: none; cursor: pointer; padding: 0 2px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
     }
-    .trinket:hover { transform: translateY(-2px); background: var(--butter); }
+    .trinket .obj { display: block; transition: transform .2s; transform-origin: bottom center; filter: drop-shadow(2px 2px 0 rgba(74,44,61,.25)); }
+    .trinket:hover .obj { animation: wobble .6s ease; }
+    .trinket:active .obj { transform: scale(.92); }
+    @keyframes wobble { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-6deg) translateY(-3px); } 60% { transform: rotate(5deg) translateY(-2px); } }
+    .tag {
+      font-size: 0.66rem; font-weight: 700; background: #fff; border: 2px solid var(--border);
+      border-radius: 6px; padding: 2px 6px; white-space: nowrap; margin-bottom: 4px; box-shadow: 1.5px 1.5px 0 var(--border);
+    }
+    .trinket:hover .tag { background: var(--butter); }
+    .live {
+      position: absolute; top: -8px; right: -10px; font-family: 'Press Start 2P', monospace; font-size: .5rem;
+      background: var(--pink-deep); color: #fff; border: 2px solid var(--border); border-radius: 6px; padding: 3px 4px;
+      display: none; animation: pulse 1s infinite alternate;
+    }
+    .live.on { display: block; }
+    .dot { position: absolute; top: -2px; right: calc(50% - 32px); width: 10px; height: 10px; border-radius: 50%; background: var(--pink-deep); border: 2px solid #fff; display: none; }
+    .dot.on { display: block; animation: pulse 1s infinite alternate; }
+    @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.12); } }
+    .frame {
+      width: 50px; height: 60px; background: #fff; border: 2.5px solid var(--border); padding: 4px 4px 12px;
+      transform: rotate(-4deg); position: relative;
+    }
+    .frame::before { content: ''; position: absolute; top: -7px; left: 14px; width: 18px; height: 9px; background: rgba(216,200,245,.85); transform: rotate(4deg); }
+    .frame .pic { width: 100%; height: 100%; background: linear-gradient(180deg, #ffc4dc, #ffe1b8 60%, #a9dcff 60%); background-size: cover; background-position: center; display: grid; place-items: center; font-size: .9rem; border: 1.5px solid rgba(74,44,61,.4); }
+    .books { display: flex; align-items: flex-end; gap: 2px; margin-bottom: 2px; }
+    .book { width: 12px; border: 2px solid var(--border); border-radius: 2px; position: relative; }
+    .book::after { content: ''; position: absolute; left: 2px; right: 2px; top: 6px; height: 2px; background: rgba(255,255,255,.75); }
+    .book.lean { transform: rotate(10deg); transform-origin: bottom left; margin-left: 2px; }
 
-    /* 3D LEGO Builder */
-    .lego-box {
-      flex: 1; position: relative; background: linear-gradient(180deg, #fff4f8, #ffe5f0);
-      border: 2.5px solid var(--border); border-radius: 10px; min-height: 0; overflow: hidden;
-      cursor: grab; touch-action: none;
+    /* ---------- LEGO card ---------- */
+    .lego-preview {
+      flex: 1; min-height: 0; position: relative; cursor: pointer; overflow: hidden;
+      border: 2.5px solid var(--border); border-radius: 10px;
+      background: radial-gradient(circle at 50% 35%, #fff 0, #ffeaf3 45%, #ffd6e7 100%);
     }
-    .lego-box:active { cursor: grabbing; }
-    .lego-box canvas { display: block; }
-    .lego-hint {
-      position: absolute; bottom: 6px; left: 8px; font-size: 0.68rem; font-weight: 700;
-      color: var(--muted); pointer-events: none; background: rgba(255,255,255,0.75);
-      padding: 2px 7px; border-radius: 999px;
-    }
-    .lego-palette { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; flex-shrink: 0; }
-    .lego-palette .btn { padding: 5px 8px; font-size: 0.74rem; }
+    .lego-preview canvas, .lm-stage canvas { display: block; touch-action: none; }
+    .lego-cta { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); animation: bob 1.8s ease-in-out infinite; }
+    @keyframes bob { 0%,100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -4px); } }
+    .lego-preview:hover .lego-cta { background: var(--pink-deep); }
 
-    /* Death Note To-Do */
-    .death-note { background: #18151b; color: #f6edf2; border-color: #0e0b10; }
-    .death-note .head h2 { font-family: 'Cinzel', Georgia, serif; font-size: 1rem; letter-spacing: 2.5px; color: #fff; }
-    .death-note .badge { background: #302533; color: #ffb3d1; border-color: #78556a; }
-    .dn-rule { font-size: 0.7rem; font-style: italic; color: #cbb6c4; margin: -3px 0 6px; }
-    .dn-paper {
-      flex: 1; overflow-y: auto; background: #fff9fb; color: #2b1d26;
-      border: 2px solid #4a2c3d; border-radius: 8px; padding: 4px 10px;
-      background-image: repeating-linear-gradient(transparent, transparent 25px, #f2d5e3 26px);
+    /* ---------- LEGO studio (popup) ---------- */
+    .lego-modal { position: fixed; inset: 0; z-index: 60; background: rgba(40,22,34,.6); display: none; padding: 2.5vh 2.5vw; }
+    .lego-modal.open { display: flex; }
+    .lm-shell {
+      flex: 1; display: flex; flex-direction: column; min-height: 0;
+      background: #fffdf9; border: 3px solid var(--border); border-radius: 18px; box-shadow: 6px 6px 0 var(--border); overflow: hidden;
+      animation: popIn .25s ease;
     }
-    .todos { list-style: none; margin: 0; padding: 0; }
-    .todos li { display: flex; align-items: center; justify-content: space-between; height: 26px; font-size: 0.82rem; font-weight: 700; }
-    .todos li.done span { text-decoration: line-through; text-decoration-color: #e85d99; color: #8c6e7e; }
-    .todos input[type="checkbox"] { width: 15px; height: 15px; accent-color: #e85d99; cursor: pointer; }
-    .row { display: flex; gap: 8px; margin-top: 7px; flex-shrink: 0; }
-    .row input { flex: 1; padding: 6px 10px; border: 2px solid var(--border); border-radius: 8px; font-family: 'Quicksand', sans-serif; font-weight: 600; font-size: 0.82rem; }
+    @keyframes popIn { from { transform: scale(.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .lm-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 10px 14px; border-bottom: 3px solid var(--border);
+      background: repeating-linear-gradient(45deg, #ffe3ef 0 12px, #ffd6e7 12px 24px);
+    }
+    .lm-top h3 { margin: 0; font-size: .85rem; color: var(--pink-deep); text-shadow: 2px 2px 0 #fff; }
+    .lm-tools { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .seg { display: inline-flex; border: 2.5px solid var(--border); border-radius: 10px; overflow: hidden; box-shadow: 2.5px 2.5px 0 var(--border); }
+    .seg button { border: none; background: #fff; padding: 6px 10px; font-weight: 700; font-size: .78rem; cursor: pointer; }
+    .seg button + button { border-left: 2.5px solid var(--border); }
+    .seg button.active { background: var(--pink); color: #fff; }
+    .lm-top select { font-family: 'Quicksand'; font-weight: 700; font-size: .78rem; border: 2.5px solid var(--border); border-radius: 9px; padding: 5px 8px; box-shadow: 2.5px 2.5px 0 var(--border); background: var(--butter); cursor: pointer; color: var(--ink); }
+    .lm-body { flex: 1; display: flex; min-height: 0; }
+    .lm-side { width: 230px; flex-shrink: 0; border-right: 3px solid var(--border); padding: 12px; overflow-y: auto; background: #fff7fb; }
+    .lm-label { font-family: 'Press Start 2P'; font-size: .55rem; color: var(--muted); margin: 4px 0 8px; }
+    .pieces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
+    .piece {
+      border: 2.5px solid var(--border); border-radius: 10px; background: #fff; cursor: pointer; padding: 4px 2px 3px;
+      display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: .62rem; font-weight: 700; box-shadow: 2px 2px 0 var(--border);
+    }
+    .piece svg { width: 40px; height: 34px; }
+    .piece.active { background: var(--butter); transform: translate(-1px,-1px); box-shadow: 3px 3px 0 var(--pink-deep); border-color: var(--pink-deep); }
+    .swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin-bottom: 14px; }
+    .swatch { aspect-ratio: 1; border-radius: 50%; border: 2.5px solid var(--border); cursor: pointer; box-shadow: inset -3px -3px 0 rgba(0,0,0,.12); }
+    .swatch.active { outline: 3px solid var(--pink-deep); outline-offset: 2px; }
+    .lm-help { font-size: .72rem; color: var(--muted); line-height: 1.6; font-weight: 600; }
+    .lm-help kbd { font-family: 'Quicksand'; font-weight: 700; background: #fff; border: 1.5px solid var(--border); border-radius: 4px; padding: 0 4px; font-size: .68rem; }
+    .lm-stage { flex: 1; min-width: 0; position: relative; background: radial-gradient(circle at 50% 30%, #fff 0, #ffeef5 40%, #ffd9e8 100%); }
+    .lm-stage.erase { cursor: crosshair; }
+    .lm-float { position: absolute; pointer-events: none; font-weight: 700; font-size: .75rem; background: rgba(255,255,255,.88); border: 2px solid var(--border); border-radius: 999px; padding: 4px 10px; }
+    .lm-count { top: 12px; left: 12px; }
+    .lm-mode { top: 12px; right: 12px; }
+    .lm-idea { top: 52px; left: 50%; transform: translateX(-50%); background: var(--butter); font-size: .85rem; padding: 7px 14px; display: none; text-align: center; }
+    .lm-idea.on { display: block; }
+    .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+    .flash.go { animation: flash .45s ease; }
+    @keyframes flash { 0% { opacity: .9; } 100% { opacity: 0; } }
 
-    /* Cute Vinyl Player */
-    .vinyl-card {
-      flex: 1; display: flex; align-items: center; gap: 12px;
-      background: linear-gradient(135deg, #ffe3ef, #efe3ff);
-      border: 2.5px solid var(--border); border-radius: 12px; padding: 8px 12px; min-height: 0;
+    /* ---------- Death Note to-do ---------- */
+    .death-note {
+      color: #f3e9ef; border-color: #0b090c; position: relative; overflow: hidden; padding-left: 20px;
+      background:
+        repeating-linear-gradient(115deg, rgba(255,255,255,.018) 0 2px, transparent 2px 6px),
+        radial-gradient(ellipse at 25% 10%, #2d2533 0, #17131a 60%, #0f0c11 100%);
     }
-    .turntable {
-      position: relative; width: 88px; height: 88px; flex-shrink: 0;
-      background: #fff; border: 2.5px solid var(--border); border-radius: 12px;
-      display: flex; align-items: center; justify-content: center; box-shadow: 2.5px 2.5px 0 var(--border);
+    .death-note::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 9px; background: linear-gradient(90deg, #050405, #231c27); border-right: 1px solid #3a2f3e; }
+    .dn-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin: 0 0 4px; flex-shrink: 0; }
+    .dn-title { font-family: 'Cinzel', Georgia, serif; font-weight: 900; font-size: 1.3rem; letter-spacing: 5px; margin: 0; color: #fff; text-shadow: 0 0 10px rgba(255,158,196,.35), 2px 2px 0 #000; line-height: 1.1; }
+    .dn-badges { display: flex; gap: 5px; }
+    .dn-badges .badge { background: #2b2230; color: #ffc2da; border-color: #6d4d60; }
+    .dn-rule {
+      margin: 2px 0 8px; font-size: .72rem; color: #cdb8c6; font-style: italic; cursor: pointer; flex-shrink: 0;
+      border-left: 2px solid var(--pink-deep); padding-left: 8px; transition: color .2s; min-height: 2.2em;
     }
-    .disc {
-      width: 68px; height: 68px; border-radius: 50%;
-      background: repeating-radial-gradient(#3b2533 0, #3b2533 3.5px, #523548 4.5px, #3b2533 6px);
-      display: flex; align-items: center; justify-content: center; border: 2px solid var(--border);
+    .dn-rule b { font-family: 'Cinzel', serif; font-style: normal; color: #ff9ec4; letter-spacing: 1px; }
+    .dn-rule:hover { color: #fff; }
+    .dn-page {
+      flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column;
+      background:
+        linear-gradient(90deg, transparent 38px, rgba(232,93,153,.55) 38px 40px, transparent 40px),
+        repeating-linear-gradient(180deg, transparent 0 29px, #ecd6e0 29px 30px) 0 6px,
+        #fcf7f1;
+      color: #2b1d26; border-radius: 3px 10px 10px 3px; padding: 6px 12px 8px 48px;
+      box-shadow: inset 8px 0 12px -8px rgba(0,0,0,.35), 3px 3px 0 #000;
     }
-    .disc-label {
-      width: 24px; height: 24px; border-radius: 50%; background: #ff9ec4;
-      border: 2px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 0.68rem;
+    .dn-date { font-family: 'Caveat', cursive; font-size: 1.15rem; color: #9b7189; text-align: right; height: 30px; line-height: 30px; flex-shrink: 0; }
+    .todos { list-style: none; margin: 0; padding: 0 0 0 0; flex: 1; overflow-y: auto; overflow-x: visible; scrollbar-width: thin; margin-left: -40px; padding-left: 40px; }
+    .todos li { display: flex; align-items: center; gap: 8px; height: 30px; position: relative; }
+    .tick {
+      width: 18px; height: 18px; flex-shrink: 0; border: 2px solid #4a2c3d; border-radius: 4px; background: #fff;
+      cursor: pointer; display: grid; place-items: center; font-family: 'Caveat'; font-size: 1.2rem; color: var(--pink-deep); padding: 0; line-height: 1;
+      position: absolute; left: -32px;
     }
-    .playing .disc { animation: spin 3s linear infinite; }
+    .ttext { position: relative; font-family: 'Caveat', cursive; font-size: 1.35rem; font-weight: 500; line-height: 1.2; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; transition: color .3s; }
+    .scribble { position: absolute; left: 0; top: 40%; width: 100%; height: 10px; pointer-events: none; }
+    .scribble path { fill: none; stroke: var(--pink-deep); stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0; transition: stroke-dashoffset .45s ease; }
+    .todos li.done .ttext { color: #a68a9a; }
+    .todos li.done .scribble path { stroke-dashoffset: 0; opacity: 1; }
+    .del { margin-left: auto; border: none; background: none; cursor: pointer; font-weight: 700; color: #b493a5; font-size: 1rem; opacity: 0; transition: opacity .2s; }
+    .todos li:hover .del, .del:focus { opacity: 1; }
+    .apple-pop { position: absolute; left: -12px; top: 0; font-size: 1rem; animation: applePop .9s ease forwards; pointer-events: none; }
+    @keyframes applePop { 0% { transform: translateY(0) scale(.5); opacity: 0; } 30% { opacity: 1; transform: translateY(-14px) scale(1.2); } 100% { transform: translateY(-34px) scale(1); opacity: 0; } }
+    .dn-write { display: flex; gap: 6px; align-items: center; flex-shrink: 0; margin-top: 4px; }
+    .dn-write input {
+      flex: 1; min-width: 0; font-family: 'Caveat', cursive; font-size: 1.3rem; border: none; border-bottom: 2px dashed #e7a8c3;
+      background: transparent; padding: 2px 4px; color: #2b1d26; outline: none;
+    }
+    .dn-write input::placeholder { color: #c7a9b8; }
+    .dn-write .btn { background: #18151b; color: #fff; box-shadow: 2px 2px 0 #e85d99; border-color: #000; }
+    .dn-empty { font-family: 'Caveat'; font-size: 1.2rem; color: #b8a0ae; }
+
+    /* ---------- Song of the day ---------- */
+    .music { flex: 1; min-height: 0; display: flex; gap: 14px; align-items: center; padding: 8px 12px; border: 2.5px solid var(--border); border-radius: 12px; background: linear-gradient(135deg, #ffe3ef, #efe3ff); }
+    .deck {
+      position: relative; height: 100%; max-height: 190px; aspect-ratio: 1; flex-shrink: 0;
+      background: linear-gradient(150deg, #ffd3e4, #ffadcb); border: 3px solid var(--border); border-radius: 18px;
+      box-shadow: 3px 3px 0 var(--border), inset 0 -7px 0 rgba(232,93,153,.25), inset 0 3px 0 rgba(255,255,255,.6);
+    }
+    .platter { position: absolute; left: 7%; top: 7%; width: 74%; aspect-ratio: 1; border-radius: 50%; background: #fff; border: 2.5px solid var(--border); display: grid; place-items: center; overflow: hidden; }
+    .platter::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 30deg, transparent 0 40deg, rgba(255,255,255,.22) 60deg, transparent 80deg 220deg, rgba(255,255,255,.16) 240deg, transparent 260deg); pointer-events: none; }
+    .vinyl {
+      width: 93%; aspect-ratio: 1; border-radius: 50%; position: relative;
+      background: repeating-radial-gradient(circle, #2c1b26 0 1.6px, #43293a 2.2px 3.4px);
+      animation: spin 2.6s linear infinite; animation-play-state: paused;
+    }
+    .vlabel {
+      position: absolute; inset: 29%; border-radius: 50%; background: var(--pink) center / cover no-repeat;
+      border: 2.5px solid #ffd6e7; display: grid; place-items: center; font-size: 1.1rem; overflow: hidden;
+    }
+    .vlabel.art { font-size: 0; }
+    .spindle { position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px; border-radius: 50%; background: #fff; border: 1.5px solid var(--border); }
+    .music.playing .vinyl { animation-play-state: running; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .arm {
-      position: absolute; top: 7px; right: 7px; width: 5px; height: 34px;
-      background: #d8c8f5; border: 2px solid var(--border); border-radius: 4px;
-      transform-origin: top center; transform: rotate(-18deg); transition: transform 0.3s;
-    }
-    .playing .arm { transform: rotate(8deg); }
-    .song-info { flex: 1; min-width: 0; }
-    .stitle { font-weight: 700; font-size: 0.85rem; margin-bottom: 2px; }
-    .snote { font-size: 0.74rem; color: var(--muted); margin-bottom: 6px; }
+    .tonearm { position: absolute; right: 5%; top: 5%; width: 15%; height: 66%; transform-origin: 50% 9%; transform: rotate(2deg); transition: transform .7s cubic-bezier(.5,1.5,.4,1); }
+    .music.playing .tonearm { transform: rotate(27deg); }
+    .tonearm .pivot { position: absolute; top: 0; left: 0; width: 100%; aspect-ratio: 1; border-radius: 50%; background: var(--lav); border: 2.5px solid var(--border); z-index: 2; }
+    .tonearm .bar { position: absolute; left: 40%; top: 9%; width: 20%; height: 82%; background: #fff; border: 2px solid var(--border); border-radius: 4px; }
+    .tonearm .headpc { position: absolute; left: 15%; bottom: 0; width: 70%; height: 14%; background: var(--pink-deep); border: 2px solid var(--border); border-radius: 3px; }
+    .deck-light { position: absolute; left: 8%; bottom: 6%; width: 9px; height: 9px; border-radius: 50%; background: #d4b5c5; border: 1.5px solid var(--border); transition: all .3s; }
+    .music.playing .deck-light { background: #ff4f9a; box-shadow: 0 0 8px #ff4f9a; }
+    .deck-knob { position: absolute; right: 8%; bottom: 6%; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 2px solid var(--border); }
+    .mnotes span { position: absolute; top: 20%; left: 50%; font-size: 1rem; color: var(--pink-deep); opacity: 0; pointer-events: none; }
+    .music.playing .mnotes span { animation: noteUp 2.4s ease-in infinite; }
+    .music.playing .mnotes span:nth-child(2) { animation-delay: .8s; left: 30%; color: var(--lav-deep); }
+    .music.playing .mnotes span:nth-child(3) { animation-delay: 1.6s; left: 65%; }
+    @keyframes noteUp { 0% { transform: translateY(0) rotate(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-60px) rotate(20deg); opacity: 0; } }
+    .m-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+    .m-kicker { font-size: .68rem; font-weight: 700; color: var(--pink-deep); text-transform: uppercase; letter-spacing: 1px; }
+    .m-title { font-weight: 700; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15; }
+    .m-artist { font-size: .78rem; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .m-embed { border-radius: 12px; overflow: hidden; min-height: 80px; background: rgba(255,255,255,.55); border: 2px solid var(--border); display: grid; }
+    .m-embed iframe { display: block; border: 0; width: 100%; height: 80px; }
+    .m-embed .ph { display: grid; place-items: center; font-size: .75rem; color: var(--muted); font-weight: 700; padding: 8px; text-align: center; }
+    .m-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .m-set { display: flex; gap: 6px; }
+    .m-set input { flex: 1; min-width: 0; padding: 5px 9px; border: 2px solid var(--border); border-radius: 8px; font-family: 'Quicksand'; font-weight: 600; font-size: .78rem; }
+    .m-progress { height: 10px; border: 2px solid var(--border); border-radius: 999px; background: #fff; overflow: hidden; }
+    .m-progress div { height: 100%; width: 0; background: repeating-linear-gradient(45deg, var(--pink) 0 6px, var(--pink-deep) 6px 12px); transition: width 1s linear; }
+    .m-times { display: flex; justify-content: space-between; font-size: .66rem; color: var(--muted); font-weight: 700; }
+    .tabs { display: inline-flex; gap: 4px; }
+    .tabs button { font-size: .66rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 2px solid var(--border); background: #fff; cursor: pointer; }
+    .tabs button.active { background: var(--pink); color: #fff; }
+    [hidden] { display: none !important; }
 
-    /* Open When */
-    .envs { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    /* ---------- Open when ---------- */
+    .envs { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
     .env {
-      background: #fff; border: 2.5px solid var(--border); border-radius: 10px;
-      padding: 8px 10px; text-align: left; cursor: pointer; box-shadow: 2.5px 2.5px 0 var(--border);
-      font-family: 'Quicksand', sans-serif; font-weight: 700; font-size: 0.76rem;
-      display: flex; flex-direction: column; justify-content: center; gap: 4px;
+      position: relative; overflow: hidden; cursor: pointer; text-align: center;
+      background: #fff7fb; border: 2.5px solid var(--border); border-radius: 10px; box-shadow: 2.5px 2.5px 0 var(--border);
+      display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 6px 8px 8px; font-weight: 700; font-size: .74rem; line-height: 1.2; min-height: 0;
+      transition: transform .15s;
     }
-    .env:hover { transform: translateY(-2px); background: #fff0f6; }
+    .env::before { content: ''; position: absolute; left: -2px; right: -2px; top: -2px; height: 55%; background: var(--flap, #ffd6e7); clip-path: polygon(0 0, 100% 0, 50% 100%); transition: transform .35s ease; transform-origin: top; }
+    .env::after { content: ''; position: absolute; left: -2px; right: -2px; top: -2px; height: 55%; background: var(--border); clip-path: polygon(0 0, 3% 0, 50% 93%, 97% 0, 100% 0, 50% 100%); transition: transform .35s ease; transform-origin: top; }
+    .env:hover { transform: translateY(-3px) rotate(-1deg); }
+    .env:hover::before, .env:hover::after { transform: scaleY(.82); }
+    .seal { position: absolute; left: 50%; top: 55%; transform: translate(-50%, -50%); width: 26px; height: 26px; border-radius: 50%; background: var(--pink-deep); border: 2px solid var(--border); color: #fff; display: grid; place-items: center; font-size: .8rem; z-index: 1; box-shadow: inset -2px -2px 0 rgba(0,0,0,.15); }
+    .env .eicon { font-size: 1rem; }
+    .env.opened .seal { background: var(--mint); color: var(--border); }
+    .env.opened { --flap: #f3eaf7; }
 
-    /* Modal */
+    /* ---------- Shared modal ---------- */
     .modal { position: fixed; inset: 0; background: rgba(40,22,34,.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
     .modal.open { display: flex; }
     .mcard {
       background: #fffdf9; border: 3px solid var(--border); box-shadow: 6px 6px 0 var(--border);
-      border-radius: 16px; max-width: 430px; width: 100%; padding: 22px; text-align: center;
+      border-radius: 16px; max-width: 440px; width: 100%; padding: 20px 22px; text-align: center; max-height: 94vh; overflow-y: auto;
+      animation: popIn .22s ease;
     }
-    .mcard h3 { font-size: 0.85rem; color: var(--pink-deep); margin: 0 0 12px; line-height: 1.5; }
-    .mcard p { line-height: 1.6; font-weight: 600; margin: 0 0 16px; }
-    .timer-big { font-size: 2rem; color: var(--ink); margin: 10px 0 14px; }
-    .globe-stage {
-      width: 120px; height: 120px; margin: 0 auto 12px; border-radius: 50%;
-      background: linear-gradient(180deg, #d8f0ff, #ffe0f0); border: 3px solid var(--border);
-      display: flex; align-items: center; justify-content: center; font-size: 2.6rem; position: relative; overflow: hidden;
-    }
-    .globe-stage.shake { animation: shakeGlobe 0.45s ease; }
-    @keyframes shakeGlobe {
-      0%,100% { transform: rotate(0); } 25% { transform: rotate(-10deg); } 75% { transform: rotate(10deg); }
-    }
+    .mcard h3 { font-size: 0.82rem; color: var(--pink-deep); margin: 0 0 12px; line-height: 1.5; }
+    .mcard p { line-height: 1.55; font-weight: 600; margin: 0 0 14px; }
+    .mrow { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .mcard.letter { background: repeating-linear-gradient(180deg, #fffaf5 0 31px, #f3dde7 31px 32px); text-align: left; }
+    .letter-body { font-family: 'Caveat', cursive; font-size: 1.55rem; line-height: 32px !important; margin: 0 0 6px !important; color: #3d2834; font-weight: 500 !important; }
+    .letter-sign { font-family: 'Caveat'; font-size: 1.4rem; text-align: right; color: var(--pink-deep); margin: 0 !important; }
 
+    /* F1 timer */
+    .lights5 { display: flex; gap: 8px; justify-content: center; margin: 2px auto 10px; background: #2b2230; padding: 7px 10px; border-radius: 10px; border: 2.5px solid var(--border); width: max-content; }
+    .lights5 i { width: 18px; height: 18px; border-radius: 50%; background: #4a3a4f; border: 2px solid #000; transition: background .1s; }
+    .lights5 i.on { background: #ff3b5c; box-shadow: 0 0 10px #ff3b5c; }
+    .lights5.go i { background: #5dff9a; box-shadow: 0 0 10px #5dff9a; }
+    .ring-wrap { position: relative; width: 190px; height: 190px; margin: 0 auto 10px; }
+    .ring-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .timer-big { font-size: 1.5rem; color: var(--ink); }
+    .timer-sub { font-size: .72rem; font-weight: 700; color: var(--muted); margin-top: 8px; }
+    .laps { font-size: .78rem; font-weight: 700; color: var(--muted); margin-top: 10px; }
+
+    /* Snowglobe */
+    .globe { position: relative; width: 210px; margin: 0 auto 12px; cursor: pointer; }
+    .globe canvas { display: block; width: 210px; height: 210px; border-radius: 50%; border: 3px solid var(--border); background: radial-gradient(circle at 35% 30%, #ffffff 0, #e1f2ff 40%, #ffd9ec 100%); position: relative; z-index: 1; }
+    .globe .gbase { width: 160px; height: 34px; margin: -10px auto 0; background: linear-gradient(180deg, var(--lav-deep), #9a7fd0); border: 3px solid var(--border); border-radius: 8px 8px 14px 14px; position: relative; color: #fff; font-family: 'Press Start 2P'; font-size: .45rem; display: grid; place-items: center; padding-top: 6px; }
+    .globe.shake canvas { animation: shakeGlobe .5s ease; }
+    @keyframes shakeGlobe { 0%,100% { transform: rotate(0); } 20% { transform: rotate(-9deg); } 45% { transform: rotate(8deg); } 70% { transform: rotate(-5deg); } }
+
+    /* Mockingjay */
+    .pin-big { width: 110px; height: 110px; margin: 0 auto 8px; display: block; filter: drop-shadow(3px 3px 0 rgba(74,44,61,.35)); }
+    .pin-big.sing { animation: wobble .5s ease 3; }
+    .keys { display: flex; gap: 10px; justify-content: center; margin: 12px 0 8px; }
+    .key { width: 54px; height: 54px; border-radius: 50%; border: 3px solid var(--border); cursor: pointer; font-weight: 700; font-size: 1.1rem; box-shadow: 2.5px 2.5px 0 var(--border); transition: transform .1s; }
+    .key.lit { transform: scale(1.15); filter: brightness(1.1); box-shadow: 0 0 14px #ffd86b; }
+    .game-msg { font-size: .8rem; font-weight: 700; color: var(--muted); min-height: 1.3em; }
+
+    /* Our spot */
+    .polaroid { background: #fff; border: 3px solid var(--border); padding: 10px 10px 4px; width: 230px; margin: 0 auto 10px; transform: rotate(-2deg); box-shadow: 4px 4px 0 var(--border); }
+    .polaroid .photo { width: 100%; aspect-ratio: 1; background: linear-gradient(180deg, #ffc4dc 0, #ffe1b8 55%, #9fd6f5 55%, #c4e7ff 100%); background-size: cover; background-position: center; border: 2px solid var(--border); display: grid; place-items: center; font-size: 2.4rem; }
+    .polaroid .cap { font-family: 'Caveat'; font-size: 1.35rem; padding: 6px 2px 4px; outline: none; min-height: 1.6em; }
+    .together { font-family: 'Press Start 2P'; font-size: .55rem !important; color: var(--pink-deep); margin: 0 0 10px; line-height: 1.6; }
+    .slot { border: 2.5px dashed var(--pink-deep); border-radius: 10px; padding: 10px; font-weight: 700; margin: 0 0 10px; background: #fff7fb; min-height: 3.2em; display: grid; place-items: center; }
+    .slot.roll { color: var(--muted); }
+    .saved { list-style: none; margin: 10px 0 0; padding: 0; text-align: left; font-size: .8rem; font-weight: 600; }
+    .saved li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 8px; border-bottom: 1.5px dashed #f0cfe0; }
+    .saved button { border: none; background: none; cursor: pointer; color: var(--muted); font-weight: 700; }
+
+    @media (max-height: 760px) and (min-width: 881px) {
+      .top { padding: 7px 16px; }
+      .card { padding: 8px 12px 10px; }
+      .head { margin-bottom: 6px; }
+      .dn-rule { margin-bottom: 5px; }
+      .grid { grid-template-rows: 0.9fr 1.28fr 0.72fr; }
+      .m-kicker { display: none; }
+      .music { padding: 6px 10px; }
+      .m-info { gap: 5px; }
+    }
     @media (max-width: 880px) {
       body { overflow: auto; }
       .wrap { height: auto; }
       .top { flex-wrap: wrap; }
-      .grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+      .grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
       .c-shelf, .c-lego, .c-todo, .c-music, .c-env { grid-column: auto; grid-row: auto; }
-      .shelf { flex-wrap: wrap; }
-      .trinket { flex: 1 1 40%; min-width: 0; }
-      .dn-paper { min-height: 160px; }
-      .lego-box { min-height: 240px; }
-      .envs { grid-template-columns: repeat(2, 1fr); }
+      .shelf-scene { min-height: 190px; }
+      .shelf-row { flex-wrap: wrap; padding-top: 6px; }
+      .books, .plant { display: none; }
+      .lego-preview { min-height: 240px; }
+      .dn-page { min-height: 300px; }
+      .music { flex-direction: column; align-items: stretch; }
+      .deck { height: auto; width: 170px; align-self: center; }
+      .envs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .env { min-height: 110px; }
+      .lego-modal { padding: 0; }
+      .lm-shell { border-radius: 0; border: none; }
+      .lm-body { flex-direction: column-reverse; }
+      .lm-side { width: auto; border-right: none; border-top: 3px solid var(--border); max-height: 38vh; }
+      .pieces { grid-template-columns: repeat(4, 1fr); }
+      .swatches { grid-template-columns: repeat(7, 1fr); }
+      .lm-help { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
     }
   </style>
 </head>
 <body>
   <div class="bg-weather">
     <div class="bg-orb"></div>
-    <div class="bg-cloud c-a"></div>
-    <div class="bg-cloud c-b"></div>
+    <div class="bg-cloud c-a"></div><div class="bg-cloud c-b"></div><div class="bg-cloud c-c"></div>
     <div class="bg-stars" id="starsLayer"></div>
     <div class="bg-rain" id="rainLayer"></div>
   </div>
@@ -247,122 +448,237 @@
     <header class="top">
       <div>
         <h1 class="px" id="siteTitle">Cozy Corner ✨</h1>
-        <p id="siteSub">Your pastel desk, daily routines, and little secrets</p>
+        <p id="siteSub"></p>
       </div>
       <div class="pills">
-        <button class="pill active" data-mood="day">☀️ Morning</button>
+        <button class="pill" data-mood="day">☀️ Morning</button>
         <button class="pill" data-mood="rain">🌧️ Rainy</button>
         <button class="pill" data-mood="night">🌙 Night</button>
       </div>
     </header>
 
     <main class="grid">
-      <!-- Interactive Shelf -->
+      <!-- Desk shelf -->
       <section class="card c-shelf">
-        <div class="head"><h2 class="px">Desk Shelf</h2><span class="badge">Each item does something!</span></div>
-        <div class="shelf">
-          <button class="trinket" id="btnF1">
-            <svg width="48" height="28" viewBox="0 0 26 16" shape-rendering="crispEdges">
-              <rect x="2" y="7" width="3" height="4" fill="#4a2c3d"/><rect x="4" y="9" width="17" height="3" fill="#ff85b3"/><rect x="8" y="6" width="8" height="3" fill="#ffb3d1"/><rect x="11" y="4" width="3" height="2" fill="#fff2b2"/><rect x="20" y="10" width="4" height="2" fill="#e85d99"/><circle cx="7" cy="12" r="2.2" fill="#4a2c3d"/><circle cx="18" cy="12" r="2.2" fill="#4a2c3d"/>
-            </svg>Pit Stop Timer
-          </button>
-          <button class="trinket" id="btnDisney">
-            <svg width="38" height="32" viewBox="0 0 21 18" shape-rendering="crispEdges">
-              <circle cx="10.5" cy="8.5" r="7" fill="#e5f4ff" stroke="#4a2c3d" stroke-width="1.2"/><rect x="9" y="4" width="3" height="8" fill="#ffb3d1"/><rect x="10" y="2.5" width="1" height="2" fill="#b89ee6"/><rect x="6.5" y="7" width="2" height="5" fill="#ffd6e7"/><rect x="12.5" y="7" width="2" height="5" fill="#ffd6e7"/><rect x="6" y="14" width="9" height="3" rx="1" fill="#b89ee6" stroke="#4a2c3d" stroke-width="1"/>
-            </svg>Magic Globe
-          </button>
-          <button class="trinket" id="btnHunger">
-            <svg width="34" height="32" viewBox="0 0 19 18" shape-rendering="crispEdges">
-              <circle cx="9.5" cy="9" r="6.5" fill="none" stroke="#e5a93b" stroke-width="1.6"/><path d="M5 11 L9 7 L14 5 L11 10 L13 13 L8 11 Z" fill="#ffd86b" stroke="#4a2c3d" stroke-width="0.8"/>
-            </svg>Whistle &amp; Cheer
-          </button>
-          <button class="trinket" id="btnSpot">
-            <svg width="32" height="32" viewBox="0 0 18 18" shape-rendering="crispEdges">
-              <rect x="2" y="1" width="14" height="16" rx="1" fill="#fff" stroke="#4a2c3d" stroke-width="1.2"/><rect x="4" y="3" width="10" height="9" fill="#ffd6e7"/><circle cx="7" cy="7" r="1.4" fill="#4a2c3d"/><circle cx="11" cy="7" r="1.4" fill="#4a2c3d"/><rect x="8.5" y="9" width="1" height="1" fill="#e85d99"/>
-            </svg>Our Spot
-          </button>
-        </div>
-      </section>
-
-      <!-- 3D Interactive LEGO Builder -->
-      <section class="card c-lego">
-        <div class="head"><h2 class="px">3D LEGO Builder</h2><span class="badge" id="legoCount">0 bricks</span></div>
-        <div class="lego-box" id="legoCanvasWrap">
-          <span class="lego-hint">Drag to rotate 3D • Add pieces below</span>
-        </div>
-        <div class="lego-palette">
-          <button class="btn primary" onclick="addPiece('pot')">🧱 Pot</button>
-          <button class="btn primary" onclick="addPiece('stem')">🌿 Stem</button>
-          <button class="btn primary" onclick="addPiece('leaf')">🍃 Leaf</button>
-          <button class="btn primary" onclick="addPiece('petal')">🌸 Petal</button>
-          <button class="btn primary" onclick="addPiece('core')">💛 Core</button>
-          <button class="btn" onclick="undoPiece()">↩ Undo</button>
-          <button class="btn" onclick="clearPieces()">🗑 Clear</button>
-        </div>
-      </section>
-
-      <!-- Death Note To-Do -->
-      <section class="card c-todo death-note">
-        <div class="head"><h2>TO-DO NOTE</h2><span class="badge" id="todoCount">0 / 4</span></div>
-        <p class="dn-rule">Rule I: The task whose name is written in this note shall be finished today.</p>
-        <div class="dn-paper"><ul class="todos" id="todoList"></ul></div>
-        <div class="row">
-          <input id="todoIn" placeholder="Write a task in the note..." />
-          <button class="btn primary" id="addBtn">Write</button>
-        </div>
-      </section>
-
-      <!-- Open When -->
-      <section class="card c-env">
-        <div class="head"><h2 class="px">Open When...</h2><span class="badge">💌 4 Letters</span></div>
-        <div class="envs" id="envs"></div>
-      </section>
-
-      <!-- Cute Vinyl Song of the Day -->
-      <section class="card c-music">
-        <div class="head"><h2 class="px">Song of the Day</h2><span class="badge">🌸 Vinyl</span></div>
-        <div class="vinyl-card" id="vinylCard">
-          <div class="turntable">
-            <div class="disc"><div class="disc-label">🩷</div></div>
-            <div class="arm"></div>
-          </div>
-          <div class="song-info">
-            <div class="stitle" id="songTitle"></div>
-            <div class="snote" id="songNote"></div>
-            <div class="row" style="margin-top:0">
-              <button class="btn primary" id="playBtn">▶ Play Chime</button>
-              <a class="btn sec" id="plLink" target="_blank" rel="noopener noreferrer">Playlist ↗</a>
+        <div class="head"><h2 class="px">🎀 Desk Shelf</h2><span class="badge">Tap a trinket ✨</span></div>
+        <div class="shelf-scene">
+          <div class="lights" id="lights"></div>
+          <div class="shelf-row">
+            <button class="trinket" id="btnF1" aria-label="Pink F1 pit stop timer">
+              <span class="live" id="f1Live">25:00</span>
+              <svg class="obj" width="84" height="48" viewBox="0 0 32 18" shape-rendering="crispEdges">
+                <rect x="1" y="4" width="5" height="2" fill="#e85d99"/><rect x="2" y="6" width="2" height="4" fill="#4a2c3d"/>
+                <rect x="3" y="9" width="23" height="4" fill="#ff85b3"/><rect x="26" y="10" width="3" height="3" fill="#ff85b3"/>
+                <rect x="28" y="12" width="4" height="2" fill="#e85d99"/><rect x="3" y="12" width="26" height="1" fill="#e85d99"/>
+                <rect x="10" y="6" width="9" height="3" fill="#ffb3d1"/><rect x="13" y="4" width="4" height="3" fill="#fff2b2"/><rect x="15" y="5" width="2" height="1" fill="#4a2c3d"/>
+                <rect x="19" y="10" width="2" height="1" fill="#fff"/><rect x="20" y="11" width="1" height="1" fill="#fff"/><rect x="18" y="10" width="1" height="1" fill="#fff"/>
+                <rect x="5" y="11" width="5" height="6" fill="#4a2c3d"/><rect x="7" y="13" width="1" height="2" fill="#d8c8f5"/>
+                <rect x="21" y="11" width="5" height="6" fill="#4a2c3d"/><rect x="23" y="13" width="1" height="2" fill="#d8c8f5"/>
+              </svg>
+              <span class="tag">🏎️ Pit Stop Timer</span>
+            </button>
+            <div class="books" aria-hidden="true">
+              <div class="book" style="height:46px;background:#18151b"></div>
+              <div class="book" style="height:54px;background:#f0b347"></div>
+              <div class="book lean" style="height:42px;background:#ff9ec4"></div>
             </div>
+            <button class="trinket" id="btnDisney" aria-label="Disney magic snowglobe">
+              <svg class="obj" width="56" height="60" viewBox="0 0 24 26" shape-rendering="crispEdges">
+                <circle cx="12" cy="11" r="10" fill="#e5f4ff" stroke="#4a2c3d" stroke-width="1.2"/>
+                <rect x="8" y="10" width="8" height="7" fill="#ffb3d1"/><rect x="6.5" y="7" width="2.5" height="10" fill="#ffd6e7"/><rect x="15" y="7" width="2.5" height="10" fill="#ffd6e7"/>
+                <rect x="6.5" y="5" width="2.5" height="2" fill="#b89ee6"/><rect x="15" y="5" width="2.5" height="2" fill="#b89ee6"/>
+                <rect x="10.5" y="6" width="3" height="4" fill="#ffc4dc"/><rect x="10.5" y="4" width="3" height="2" fill="#b89ee6"/><rect x="12" y="2.5" width="2" height="1" fill="#e85d99"/>
+                <rect x="11" y="14" width="2" height="3" fill="#4a2c3d"/>
+                <rect x="5" y="4" width="1" height="3" fill="#fff"/><rect x="18" y="9" width="1" height="1" fill="#fff"/><rect x="4" y="12" width="1" height="1" fill="#fff"/><rect x="19" y="14" width="1" height="1" fill="#fff"/>
+                <rect x="4" y="20" width="16" height="5" rx="1" fill="#b89ee6" stroke="#4a2c3d" stroke-width="1"/><rect x="6" y="21" width="12" height="1" fill="#d8c8f5"/>
+              </svg>
+              <span class="tag">🏰 Magic Globe</span>
+            </button>
+            <button class="trinket" id="btnHunger" aria-label="Mockingjay pin">
+              <span class="dot" id="mjDot"></span>
+              <svg class="obj" width="54" height="54" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10.5" fill="#ffe48a" stroke="#4a2c3d" stroke-width="1.3"/>
+                <circle cx="12" cy="12" r="8.4" fill="none" stroke="#d99a2b" stroke-width="1"/>
+                <path d="M5.5 14.5 L10 11.5 L12.5 7.5 L18.5 4.8 L15.2 10.4 L19 12.2 L13.4 13.2 L11.2 17.2 L9.4 14.2 Z" fill="#e5a93b" stroke="#4a2c3d" stroke-width=".7" stroke-linejoin="round"/>
+                <path d="M6 17.5 L18 15" stroke="#4a2c3d" stroke-width=".8"/>
+                <rect x="6" y="6" width="2" height="1.2" fill="#fff" opacity=".85"/>
+              </svg>
+              <span class="tag">🕊️ Whistle &amp; Cheer</span>
+            </button>
+            <svg class="plant" width="30" height="40" viewBox="0 0 15 20" shape-rendering="crispEdges" aria-hidden="true" style="margin-bottom:2px">
+              <rect x="7" y="4" width="1" height="9" fill="#7fd8a6"/><rect x="3" y="6" width="4" height="2" fill="#9be8bc"/><rect x="8" y="8" width="4" height="2" fill="#9be8bc"/>
+              <rect x="5" y="1" width="5" height="3" fill="#ff9ec4"/><rect x="6" y="2" width="3" height="1" fill="#ffe46b"/>
+              <rect x="3" y="13" width="9" height="7" fill="#d8c8f5" stroke="#4a2c3d" stroke-width=".8"/>
+            </svg>
+            <button class="trinket" id="btnSpot" aria-label="Our spot photo">
+              <div class="obj frame"><div class="pic" id="framePic">🩷</div></div>
+              <span class="tag">📍 Our Spot</span>
+            </button>
+          </div>
+          <div class="plank"></div>
+        </div>
+      </section>
+
+      <!-- LEGO card -->
+      <section class="card c-lego">
+        <div class="head"><h2 class="px">🧱 LEGO Studio</h2><span class="badge" id="legoCount">0 bricks</span></div>
+        <div class="lego-preview" id="legoPreview" title="Open the LEGO Studio">
+          <button class="btn primary lego-cta" id="openLego">✨ Open Builder</button>
+        </div>
+      </section>
+
+      <!-- Death Note to-do -->
+      <section class="card c-todo death-note">
+        <div class="dn-head">
+          <h2 class="dn-title">TO-DO NOTE</h2>
+          <div class="dn-badges"><span class="badge" id="appleCount" title="Apples earned — Ryuk approves">🍎 0</span><span class="badge" id="todoCount">0 / 0</span></div>
+        </div>
+        <p class="dn-rule" id="dnRule" title="Tap for the next rule"></p>
+        <div class="dn-page">
+          <div class="dn-date" id="dnDate"></div>
+          <ul class="todos" id="todoList"></ul>
+          <div class="dn-write">
+            <input id="todoIn" maxlength="60" placeholder="Write a task's name here…" />
+            <button class="btn sm" id="addBtn">✒️ Write</button>
+            <button class="btn sm" id="clearDone" title="Erase finished tasks">🧽</button>
           </div>
         </div>
+      </section>
+
+      <!-- Song of the day -->
+      <section class="card c-music">
+        <div class="head">
+          <h2 class="px">🎵 Song of the Day</h2>
+          <div class="tabs" id="musicTabs"></div>
+        </div>
+        <div class="music" id="music">
+          <div class="deck">
+            <div class="platter">
+              <div class="vinyl"><div class="vlabel" id="vLabel">🩷</div><div class="spindle"></div></div>
+            </div>
+            <div class="tonearm"><div class="bar"></div><div class="pivot"></div><div class="headpc"></div></div>
+            <div class="deck-light"></div><div class="deck-knob"></div>
+            <div class="mnotes"><span>♪</span><span>♫</span><span>♪</span></div>
+          </div>
+          <div class="m-info">
+            <div class="m-kicker" id="mKicker">Today's pick for you</div>
+            <div>
+              <div class="m-title" id="mSong">Loading…</div>
+              <div class="m-artist" id="mArtist"></div>
+            </div>
+            <div class="m-embed" id="mEmbedBox"><div id="spotifyEmbed"></div></div>
+            <div id="mLiveBox" hidden>
+              <div class="m-progress"><div id="mProg"></div></div>
+              <div class="m-times"><span id="mPos">0:00</span><span id="mDur">0:00</span></div>
+            </div>
+            <div class="m-actions" id="mActionsToday">
+              <button class="btn sm primary" id="mShuffle">🎲 Another</button>
+              <button class="btn sm" id="mChange">🔗 Pick a song</button>
+              <button class="btn sm sec" id="mChime" title="Play a little lo-fi chime">✨ Chime</button>
+              <a class="btn sm mint" id="plLink" target="_blank" rel="noopener noreferrer">Playlist ↗</a>
+            </div>
+            <div class="m-actions" id="mActionsLive" hidden>
+              <button class="btn sm primary" id="spOn">🎧 Connect Spotify</button>
+              <button class="btn sm" id="spOff">Disconnect</button>
+            </div>
+            <form class="m-set" id="mSet" hidden>
+              <input id="mSetIn" placeholder="Paste a Spotify song / album / playlist link" />
+              <button class="btn sm primary">Set</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Open when -->
+      <section class="card c-env">
+        <div class="head"><h2 class="px">💌 Open When...</h2><span class="badge" id="envBadge">4 letters</span></div>
+        <div class="envs" id="envs"></div>
       </section>
     </main>
   </div>
 
-  <!-- Shared Interactive Modal -->
+  <!-- Shared modal -->
   <div class="modal" id="modal">
-    <div class="mcard">
+    <div class="mcard" id="mcard">
       <h3 class="px" id="mTitle"></h3>
       <div id="mContent"></div>
-      <div style="margin-top:14px">
-        <button class="btn" id="closeModal">Close ♥</button>
+      <div style="margin-top:14px"><button class="btn" id="closeModal">Close ♥</button></div>
+    </div>
+  </div>
+
+  <!-- LEGO studio -->
+  <div class="lego-modal" id="legoModal" role="dialog" aria-label="LEGO Studio">
+    <div class="lm-shell">
+      <header class="lm-top">
+        <h3 class="px">🧱 LEGO Studio</h3>
+        <div class="lm-tools">
+          <div class="seg"><button id="lmBuild" class="active">🧱 Build</button><button id="lmErase">🧽 Erase</button></div>
+          <button class="btn" id="lmRotate" title="Rotate brick (R)">↻ Rotate</button>
+          <button class="btn" id="lmUndo" title="Undo (Ctrl/Cmd+Z)">↩ Undo</button>
+          <button class="btn" id="lmRedo" title="Redo">↪ Redo</button>
+          <select id="lmTemplate" aria-label="Load a ready-made build">
+            <option value="">📦 Load a build…</option>
+            <option value="flower">🌸 Flower Pot</option>
+            <option value="heart">💗 Pixel Heart</option>
+            <option value="car">🏎️ Pink F1 Car</option>
+            <option value="castle">🏰 Princess Castle</option>
+          </select>
+          <button class="btn sec" id="lmIdea">💡 Idea</button>
+          <button class="btn mint" id="lmPhoto">📸 Photo</button>
+          <button class="btn" id="lmClear">🗑 Clear</button>
+          <button class="btn primary" id="lmClose">Done ♥</button>
+        </div>
+      </header>
+      <div class="lm-body">
+        <aside class="lm-side">
+          <div class="lm-label">BRICKS</div>
+          <div class="pieces" id="lmPieces"></div>
+          <div class="lm-label">COLOURS</div>
+          <div class="swatches" id="lmColors"></div>
+          <div class="lm-help">
+            <b>Click</b> to snap a brick on · <b>drag</b> to spin the view · <b>scroll / pinch</b> to zoom<br>
+            <kbd>R</kbd> rotate · <kbd>E</kbd> erase · <kbd>B</kbd> build · <kbd>⌘/Ctrl Z</kbd> undo · <kbd>Esc</kbd> close
+          </div>
+        </aside>
+        <div class="lm-stage" id="lmStage">
+          <div class="lm-float lm-count" id="lmCount">0 bricks</div>
+          <div class="lm-float lm-mode" id="lmModeTag">🧱 Building</div>
+          <div class="lm-float lm-idea" id="lmIdeaBanner"></div>
+          <div class="flash" id="lmFlash"></div>
+        </div>
       </div>
     </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
   <script>
+    /* =====================================================
+       ✏️ EDIT ME — everything personal lives here
+       ===================================================== */
     const CONFIG = {
       siteTitle: "Cozy Corner ✨",
-      siteSub: "Your pastel desk, daily routines, and little secrets",
-      songTitle: "Pink Pony Club — Chappell Roan",
-      songNote: "Put this on whenever you need an instant mood boost.",
+      herName: "",                 // e.g. "Sarah" — used in the greeting ("beautiful" if empty)
+      togetherSince: "",           // e.g. "2024-02-14" — shows "together for N days" in Our Spot
+      spotifyClientId: "",         // optional: Spotify app Client ID → enables the "Live" tab (what she's playing right now)
       playlistUrl: "https://open.spotify.com",
+      songs: [
+        { id: "1k2pQc5i348DCHwbn5KTdc", title: "Pink Pony Club", artist: "Chappell Roan" },
+        { id: "1dGr1c8CrMLDpV6mPbImSI", title: "Lover", artist: "Taylor Swift" },
+        { id: "2qSkIjg1o9h3YT9RAgYN75", title: "Espresso", artist: "Sabrina Carpenter" }
+      ],
       todos: [
         { text: "Morning skincare + sunscreen", done: false },
         { text: "Drink a full glass of water", done: false },
         { text: "Take a 5-minute stretch break", done: false },
         { text: "Listen to today's song", done: false }
+      ],
+      rules: [
+        "The task whose name is written in this note shall be finished today.",
+        "Each task crossed out in pink ink earns one apple. 🍎",
+        "If a task is not finished by midnight, it peacefully moves to tomorrow. No penalty — only snacks.",
+        "The owner of this note may take a nap at any time without consequence.",
+        "This note cannot be used on chores you'd rather give to your boyfriend."
       ],
       envelopes: [
         { icon: "🌧️", title: "Open when you're stressed", body: "Take three slow breaths. Whatever is piling up today, you don't have to carry it all at once—and I'm always in your corner." },
@@ -373,280 +689,932 @@
       magicQuotes: [
         "You make even an ordinary Tuesday feel like a fairytale. ✨",
         "Reminder: you are smart, gorgeous, and way stronger than you think. 🏰",
-        "Sending you a pocketful of pixie dust for the rest of today. 🩷"
+        "Sending you a pocketful of pixie dust for the rest of today. 🩷",
+        "If you were a Disney princess, the castle would be made of LEGO. 🧱",
+        "Your laugh is my favourite song. 🎶",
+        "Happily ever after starts with today being a little bit cozy. ☁️"
       ],
       cheers: [
         "May the odds be ever in your favor today—you've got this! 🕊️",
         "District 12's #1 champion: nothing on your To-Do Note stands a chance.",
-        "Deep breath, chin up. You handle everything with so much grace."
+        "Deep breath, chin up. You handle everything with so much grace.",
+        "Girl on fire 🔥 — today's tasks are just the tributes you outlast.",
+        "Real or not real? You're amazing. Real. 💛"
       ],
       dateIdeas: [
         "Golden hour walk at Our Spot in Burlington + iced coffees ☕",
         "Build a new LEGO set together while blasting your favorite playlist 🧱",
         "Cozy movie marathon with snacks and zero chores 🍿",
-        "Drive down to the water at Our Spot and watch the sky change colors 🌅"
+        "Drive down to the water at Our Spot and watch the sky change colors 🌅",
+        "Disney movie night + pillow fort 🏰",
+        "Watch the next F1 race together with matching snacks 🏎️",
+        "Hunger Games marathon — loser makes the popcorn 🕊️"
       ]
     };
 
-    document.getElementById("siteTitle").textContent = CONFIG.siteTitle;
-    document.getElementById("siteSub").textContent = CONFIG.siteSub;
-    document.getElementById("songTitle").textContent = CONFIG.songTitle;
-    document.getElementById("songNote").textContent = CONFIG.songNote;
-    document.getElementById("plLink").href = CONFIG.playlistUrl;
+    /* ---------- helpers ---------- */
+    const $ = s => document.querySelector(s);
+    const store = {
+      get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+      set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+    };
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const pick = a => a[Math.floor(Math.random() * a.length)];
+    const dayNum = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
+    const fmt = s => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 
-    // Full-page Weather
-    const starsLayer = document.getElementById("starsLayer");
-    for (let i = 0; i < 50; i++) { const s = document.createElement("div"); s.className = "star"; s.style.left = Math.random()*98+"%"; s.style.top = Math.random()*95+"%"; s.style.animationDelay = (Math.random()*2)+"s"; starsLayer.appendChild(s); }
-    const rainLayer = document.getElementById("rainLayer");
-    for (let i = 0; i < 65; i++) { const r = document.createElement("div"); r.className = "drop"; r.style.left = Math.random()*99+"%"; r.style.animationDuration = (.6+Math.random()*.5)+"s"; r.style.animationDelay = Math.random()+"s"; rainLayer.appendChild(r); }
+    /* ---------- audio ---------- */
+    let actx;
+    const tone = (freq, dur, delay = 0, type = "sine", vol = 0.07) => {
+      try {
+        actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+        const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + delay;
+        o.type = type; o.frequency.value = freq;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + dur + 0.03);
+      } catch {}
+    };
+    const snapSound = () => { tone(1500, 0.04, 0, "square", 0.025); tone(700, 0.07, 0.015, "triangle", 0.06); };
+    const sparkleSound = () => [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, 0.25, i * 0.07, "sine", 0.04));
 
-    document.querySelectorAll(".pill").forEach(b => b.onclick = () => {
-      document.querySelectorAll(".pill").forEach(x => x.classList.remove("active"));
-      b.classList.add("active"); document.body.className = "mood-" + b.dataset.mood;
-    });
+    /* ---------- header + weather ---------- */
+    $("#siteTitle").textContent = CONFIG.siteTitle;
+    const greet = () => {
+      const h = new Date().getHours();
+      const g = h < 5 ? "Up late" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+      const date = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+      $("#siteSub").textContent = `${g}, ${CONFIG.herName || "beautiful"} 🩷 · ${date}`;
+    };
+    greet(); setInterval(greet, 60000);
 
-    // Death Note To-Do
-    let todos = JSON.parse(localStorage.getItem("cozy_todos") || "null") || CONFIG.todos;
-    const renderTodos = () => {
-      localStorage.setItem("cozy_todos", JSON.stringify(todos));
-      const list = document.getElementById("todoList"); list.innerHTML = ""; let done = 0;
+    const starsLayer = $("#starsLayer");
+    for (let i = 0; i < 60; i++) { const s = document.createElement("div"); s.className = "star"; s.style.left = Math.random() * 98 + "%"; s.style.top = Math.random() * 95 + "%"; s.style.animationDelay = Math.random() * 2 + "s"; starsLayer.appendChild(s); }
+    const rainLayer = $("#rainLayer");
+    for (let i = 0; i < 70; i++) { const r = document.createElement("div"); r.className = "drop"; r.style.left = Math.random() * 99 + "%"; r.style.animationDuration = 0.6 + Math.random() * 0.5 + "s"; r.style.animationDelay = Math.random() + "s"; rainLayer.appendChild(r); }
+
+    const setMood = m => {
+      document.querySelectorAll(".pill").forEach(x => x.classList.toggle("active", x.dataset.mood === m));
+      document.body.className = "mood-" + m;
+    };
+    const hr = new Date().getHours();
+    setMood(store.get("cozy_mood", null) || (hr >= 19 || hr < 6 ? "night" : "day"));
+    document.querySelectorAll(".pill").forEach(b => b.onclick = () => { setMood(b.dataset.mood); store.set("cozy_mood", b.dataset.mood); });
+
+    /* ---------- fairy lights ---------- */
+    (() => {
+      const box = $("#lights"), n = 13, cols = ["#ff9ec4", "#fff2b2", "#b89ee6", "#9be8bc", "#a9dcff"];
+      const yAt = x => 4 + 9 * Math.abs(Math.sin(x * Math.PI * 4));
+      const pts = [];
+      for (let i = 0; i <= 60; i++) { const x = i / 60; pts.push(`${(x * 100).toFixed(2)},${yAt(x).toFixed(2)}`); }
+      box.innerHTML = `<svg viewBox="0 0 100 26" preserveAspectRatio="none"><polyline points="${pts.join(" ")}" fill="none" stroke="#4a2c3d" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>`;
+      for (let i = 0; i < n; i++) {
+        const x = (i + 0.5) / n, b = document.createElement("span");
+        b.className = "bulb"; b.style.left = x * 100 + "%"; b.style.top = yAt(x) + 2 + "px";
+        b.style.background = b.style.color = cols[i % cols.length];
+        b.style.animationDelay = (i % 4) * 0.4 + "s";
+        box.appendChild(b);
+      }
+    })();
+
+    /* ---------- shared modal ---------- */
+    const modal = $("#modal"), mcard = $("#mcard"), mTitle = $("#mTitle"), mContent = $("#mContent");
+    let onModalClose = null;
+    const openModal = (title, html, cls = "") => {
+      if (onModalClose) { onModalClose(); onModalClose = null; }
+      mTitle.textContent = title; mContent.innerHTML = html; mcard.className = "mcard " + cls; modal.classList.add("open");
+    };
+    const closeModal = () => { modal.classList.remove("open"); if (onModalClose) { onModalClose(); onModalClose = null; } };
+    $("#closeModal").onclick = closeModal;
+    modal.onclick = e => { if (e.target === modal) closeModal(); };
+
+    /* ---------- Open When envelopes ---------- */
+    const opened = new Set(store.get("cozy_opened", []));
+    const renderEnvs = () => {
+      const box = $("#envs"); box.innerHTML = "";
+      CONFIG.envelopes.forEach((env, i) => {
+        const b = document.createElement("button");
+        b.className = "env" + (opened.has(i) ? " opened" : "");
+        b.innerHTML = `<span class="seal">${opened.has(i) ? "✓" : "♥"}</span><span class="eicon">${env.icon}</span><span>${esc(env.title)}</span>`;
+        b.onclick = () => {
+          opened.add(i); store.set("cozy_opened", [...opened]); renderEnvs();
+          openModal(`${env.icon} ${env.title}`, `<p class="letter-body">${esc(env.body)}</p><p class="letter-sign">— always yours ♥</p>`, "letter");
+        };
+        box.appendChild(b);
+      });
+      $("#envBadge").textContent = `${CONFIG.envelopes.length - opened.size} sealed · ${opened.size} opened`;
+    };
+    renderEnvs();
+
+    /* ---------- Death Note to-do ---------- */
+    let todos = store.get("cozy_todos", null) || CONFIG.todos.map(t => ({ ...t }));
+    let apples = store.get("cozy_apples", 0);
+    let ruleIdx = 0;
+    const showRule = () => {
+      const roman = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"][ruleIdx] || ruleIdx + 1;
+      $("#dnRule").innerHTML = `<b>RULE ${roman}.</b> ${esc(CONFIG.rules[ruleIdx])}`;
+    };
+    showRule();
+    $("#dnRule").onclick = () => { ruleIdx = (ruleIdx + 1) % CONFIG.rules.length; showRule(); };
+    $("#dnDate").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
+    const SCRIB = `<svg class="scribble" viewBox="0 0 100 10" preserveAspectRatio="none"><path pathLength="100" d="M1 6 C 12 2, 22 9, 34 5 S 56 2, 66 6 S 88 8, 99 4"/></svg>`;
+    const renderTodos = popIndex => {
+      store.set("cozy_todos", todos);
+      const list = $("#todoList"); list.innerHTML = "";
+      let done = 0;
+      if (!todos.length) list.innerHTML = `<li class="dn-empty">The note is empty… for now. ✒️</li>`;
       todos.forEach((t, i) => {
         if (t.done) done++;
         const li = document.createElement("li"); if (t.done) li.className = "done";
-        li.innerHTML = `<label style="display:flex;align-items:center;gap:8px;flex:1;cursor:pointer"><input type="checkbox" ${t.done?"checked":""}/><span></span></label><button style="border:none;background:none;cursor:pointer;font-weight:700;color:#8c6e7e">×</button>`;
-        li.querySelector("span").textContent = t.text;
-        li.querySelector("input").onchange = e => { t.done = e.target.checked; renderTodos(); };
-        li.querySelector("button").onclick = () => { todos.splice(i,1); renderTodos(); };
+        li.innerHTML = `<button class="tick" aria-label="Toggle task">${t.done ? "✓" : ""}</button><span class="ttext"><span class="tlabel"></span>${SCRIB}</span><button class="del" aria-label="Delete task">×</button>`;
+        li.querySelector(".tlabel").textContent = t.text;
+        const toggle = () => {
+          t.done = !t.done;
+          if (t.done) { apples++; store.set("cozy_apples", apples); tone(880, 0.12, 0, "triangle", 0.05); tone(1320, 0.18, 0.08, "triangle", 0.05); }
+          renderTodos(t.done ? i : -1);
+        };
+        li.querySelector(".tick").onclick = toggle;
+        li.querySelector(".ttext").onclick = toggle;
+        li.querySelector(".del").onclick = () => { todos.splice(i, 1); renderTodos(); };
+        if (i === popIndex) { li.classList.remove("done"); requestAnimationFrame(() => requestAnimationFrame(() => li.classList.add("done"))); const a = document.createElement("span"); a.className = "apple-pop"; a.textContent = "🍎"; li.appendChild(a); }
         list.appendChild(li);
       });
-      document.getElementById("todoCount").textContent = `${done} / ${todos.length}`;
+      $("#todoCount").textContent = `${done} / ${todos.length} done`;
+      $("#appleCount").textContent = `🍎 ${apples}`;
     };
     renderTodos();
-    document.getElementById("addBtn").onclick = () => { const inp = document.getElementById("todoIn"); if (!inp.value.trim()) return; todos.push({ text: inp.value.trim(), done: false }); inp.value = ""; renderTodos(); };
-    document.getElementById("todoIn").onkeydown = e => { if (e.key === "Enter") document.getElementById("addBtn").click(); };
-
-    // Audio Chime + Mockingjay Whistle
-    let ctx, timer, playing = false, ni = 0;
-    const notes = [523.25, 659.25, 783.99, 987.77, 783.99, 659.25];
-    const tone = (freq, dur, delay = 0) => {
-      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-      const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + delay;
-      o.frequency.value = freq;
-      g.gain.setValueAtTime(0.001, t);
-      g.gain.exponentialRampToValueAtTime(0.07, t + 0.03);
-      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-      o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + dur + 0.02);
+    const addTodo = () => {
+      const inp = $("#todoIn"), v = inp.value.trim(); if (!v) return;
+      todos.push({ text: v, done: false }); inp.value = ""; renderTodos();
+      tone(520, 0.08, 0, "triangle", 0.04);
+      const l = $("#todoList"); l.scrollTop = l.scrollHeight;
     };
-    document.getElementById("playBtn").onclick = () => {
-      playing = !playing;
-      document.getElementById("vinylCard").classList.toggle("playing", playing);
-      document.getElementById("playBtn").textContent = playing ? "⏸ Pause Chime" : "▶ Play Chime";
-      if (playing) { tone(notes[ni++%notes.length], 0.6); timer = setInterval(() => tone(notes[ni++%notes.length], 0.6), 750); } else clearInterval(timer);
+    $("#addBtn").onclick = addTodo;
+    $("#todoIn").onkeydown = e => { if (e.key === "Enter") addTodo(); };
+    $("#clearDone").onclick = () => { todos = todos.filter(t => !t.done); renderTodos(); };
+
+    /* =====================================================
+       🏎️ Pink F1 — Pit Stop focus timer
+       ===================================================== */
+    const PIT_MODES = { focus: { s: 25 * 60, n: "Focus Stint" }, pit: { s: 5 * 60, n: "Pit Stop" }, long: { s: 15 * 60, n: "Safety Car" } };
+    const pit = Object.assign({ mode: "focus", total: 1500, left: 1500, end: null }, store.get("cozy_pit", {}));
+    const lapsToday = () => { const l = store.get("cozy_laps", {}); return l.day === dayNum() ? l.n : 0; };
+    const pitLeft = () => pit.end ? Math.max(0, Math.round((pit.end - Date.now()) / 1000)) : pit.left;
+    const savePit = () => store.set("cozy_pit", pit);
+    let lightsBusy = false;
+    const pitUI = () => {
+      const l = pitLeft(), live = $("#f1Live");
+      live.classList.toggle("on", !!pit.end); live.textContent = fmt(l);
+      const clock = $("#pitClock"); if (!clock) return;
+      clock.textContent = fmt(l);
+      const prog = 1 - l / pit.total, C = 2 * Math.PI * 80;
+      $("#pitArc").setAttribute("stroke-dashoffset", (C * (1 - prog)).toFixed(1));
+      $("#pitCar").setAttribute("transform", `rotate(${prog * 360} 95 95)`);
+      if (!lightsBusy) $("#pitStart").textContent = pit.end ? "⏸ Pause" : (l === 0 ? "🔁 Again" : (l < pit.total ? "▶ Resume" : "🚦 Start"));
+      $("#pitSub").textContent = PIT_MODES[pit.mode].n;
+      $("#pitLaps").textContent = `🏁 Laps finished today: ${lapsToday()}`;
+      document.querySelectorAll("[data-pm]").forEach(b => b.classList.toggle("primary", b.dataset.pm === pit.mode));
     };
-    const playWhistle = () => {
-      tone(987.77, 0.22, 0);
-      tone(1174.66, 0.22, 0.24);
-      tone(880.00, 0.22, 0.48);
-      tone(659.25, 0.45, 0.72);
+    const pitFinish = () => {
+      pit.end = null; pit.left = 0; savePit();
+      if (pit.mode === "focus") store.set("cozy_laps", { day: dayNum(), n: lapsToday() + 1 });
+      [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.35, i * 0.18, "triangle", 0.07));
+      const msg = $("#pitMsg"); if (msg) msg.textContent = pit.mode === "focus" ? "🏁 Chequered flag! Box, box — time for a pit stop. 🩷" : "🟢 Green flag! Back out on track, champ.";
+      pitUI();
     };
-
-    // Modal Helper
-    const modal = document.getElementById("modal");
-    const mTitle = document.getElementById("mTitle");
-    const mContent = document.getElementById("mContent");
-    const openModal = (title, html) => { mTitle.textContent = title; mContent.innerHTML = html; modal.classList.add("open"); };
-    document.getElementById("closeModal").onclick = () => modal.classList.remove("open");
-    modal.onclick = e => { if (e.target === modal) modal.classList.remove("open"); };
-
-    // Open When Envelopes
-    CONFIG.envelopes.forEach(env => {
-      const b = document.createElement("button"); b.className = "env";
-      b.innerHTML = `<div style="display:flex;justify-content:space-between;font-size:1.05rem"><span>${env.icon}</span><span>💌</span></div>${env.title}`;
-      b.onclick = () => openModal(env.title, `<p>${env.body}</p>`);
-      document.getElementById("envs").appendChild(b);
-    });
-
-    // 1. Pink F1 Pit Stop Timer
-    let pitSec = 25 * 60, pitInt = null;
-    const fmt = s => `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;
-    document.getElementById("btnF1").onclick = () => {
-      openModal("🏎️ F1 Pit Stop Focus Timer", `
-        <p style="margin-bottom:6px">Lights out and away we go! Pick a stint:</p>
-        <div class="px timer-big" id="pitClock">${fmt(pitSec)}</div>
-        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-          <button class="btn primary" id="pitStart">${pitInt ? "⏸ Pause" : "▶ Start"}</button>
-          <button class="btn" id="pit25">25m Focus</button>
-          <button class="btn" id="pit5">5m Pit Stop</button>
+    setInterval(() => { if (pit.end && pitLeft() <= 0) pitFinish(); pitUI(); }, 500);
+    const pitGo = () => { pit.end = Date.now() + pit.left * 1000; savePit(); pitUI(); };
+    const pitStartStop = () => {
+      if (lightsBusy) return;
+      if (pit.end) { pit.left = pitLeft(); pit.end = null; savePit(); pitUI(); return; }
+      if (pit.left === 0) pit.left = pit.total;
+      const lights = $("#pitLights");
+      if (!lights || pit.left < pit.total) { pitGo(); return; }
+      lightsBusy = true; $("#pitStart").textContent = "🚦 …";
+      const bulbs = [...lights.children]; lights.classList.remove("go");
+      bulbs.forEach((b, i) => setTimeout(() => { b.classList.add("on"); tone(440, 0.15, 0, "square", 0.03); }, i * 380));
+      setTimeout(() => {
+        bulbs.forEach(b => b.classList.remove("on")); lights.classList.add("go"); tone(880, 0.4, 0, "square", 0.04);
+        const msg = $("#pitMsg"); if (msg) msg.textContent = "Lights out and away we go! 🏎️💨";
+        lightsBusy = false; pitGo();
+      }, 5 * 380 + 600);
+    };
+    $("#btnF1").onclick = () => {
+      const C = (2 * Math.PI * 80).toFixed(1);
+      openModal("🏎️ Pit Stop Focus Timer", `
+        <div class="lights5" id="pitLights"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="ring-wrap">
+          <svg viewBox="0 0 190 190">
+            <circle cx="95" cy="95" r="80" fill="none" stroke="#ffd6e7" stroke-width="16"/>
+            <circle cx="95" cy="95" r="80" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="8 8"/>
+            <circle id="pitArc" cx="95" cy="95" r="80" fill="none" stroke="#e85d99" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}"/>
+            <g id="pitCar"><g transform="translate(175 95) rotate(90)"><rect x="-7" y="-4" width="14" height="8" rx="2" fill="#ff85b3" stroke="#4a2c3d" stroke-width="1.5"/><rect x="-2" y="-6" width="4" height="3" fill="#fff2b2" stroke="#4a2c3d" stroke-width="1"/></g></g>
+          </svg>
+          <div class="ring-center"><div class="px timer-big" id="pitClock">25:00</div><div class="timer-sub" id="pitSub"></div></div>
         </div>
-      `);
-      const upd = () => { const el = document.getElementById("pitClock"); if (el) el.textContent = fmt(pitSec); };
-      document.getElementById("pitStart").onclick = () => {
-        if (pitInt) { clearInterval(pitInt); pitInt = null; document.getElementById("pitStart").textContent = "▶ Start"; }
-        else {
-          document.getElementById("pitStart").textContent = "⏸ Pause";
-          pitInt = setInterval(() => { if (pitSec > 0) { pitSec--; upd(); } else { clearInterval(pitInt); pitInt = null; tone(880, 0.5); } }, 1000);
-        }
-      };
-      document.getElementById("pit25").onclick = () => { clearInterval(pitInt); pitInt = null; pitSec = 25*60; upd(); document.getElementById("pitStart").textContent = "▶ Start"; };
-      document.getElementById("pit5").onclick = () => { clearInterval(pitInt); pitInt = null; pitSec = 5*60; upd(); document.getElementById("pitStart").textContent = "▶ Start"; };
+        <p id="pitMsg" style="font-size:.85rem;margin-bottom:10px">Pick a stint, then wait for lights out.</p>
+        <div class="mrow" style="margin-bottom:8px">
+          <button class="btn" data-pm="focus">🏎️ 25m Focus</button>
+          <button class="btn" data-pm="pit">🔧 5m Pit Stop</button>
+          <button class="btn" data-pm="long">🚨 15m Safety Car</button>
+        </div>
+        <div class="mrow"><button class="btn primary" id="pitStart">🚦 Start</button><button class="btn" id="pitReset">↺ Reset</button></div>
+        <div class="laps" id="pitLaps"></div>`);
+      document.querySelectorAll("[data-pm]").forEach(b => b.onclick = () => {
+        if (lightsBusy) return;
+        pit.mode = b.dataset.pm; pit.total = pit.left = PIT_MODES[pit.mode].s; pit.end = null; savePit(); pitUI();
+      });
+      $("#pitStart").onclick = pitStartStop;
+      $("#pitReset").onclick = () => { if (lightsBusy) return; pit.end = null; pit.left = pit.total; savePit(); pitUI(); };
+      pitUI();
     };
 
-    // 2. Disney Magic Snowglobe
-    document.getElementById("btnDisney").onclick = () => {
-      const q = CONFIG.magicQuotes[Math.floor(Math.random()*CONFIG.magicQuotes.length)];
+    /* =====================================================
+       🏰 Disney snowglobe
+       ===================================================== */
+    $("#btnDisney").onclick = () => {
       openModal("🏰 Disney Magic Snowglobe", `
-        <div class="globe-stage" id="globeStage">🏰✨</div>
-        <p id="magicText">${q}</p>
-        <button class="btn primary" id="shakeBtn">✨ Shake Snowglobe</button>
-      `);
-      document.getElementById("shakeBtn").onclick = () => {
-        const g = document.getElementById("globeStage");
-        g.classList.remove("shake"); void g.offsetWidth; g.classList.add("shake");
-        document.getElementById("magicText").textContent = CONFIG.magicQuotes[Math.floor(Math.random()*CONFIG.magicQuotes.length)];
+        <div class="globe" id="globe"><canvas id="globeCv" width="420" height="420"></canvas><div class="gbase">BIBBIDI ✦ BOBBIDI</div></div>
+        <p id="magicText">${esc(pick(CONFIG.magicQuotes))}</p>
+        <button class="btn primary" id="shakeBtn">✨ Shake it!</button>
+        <div class="laps" id="shakeCount"></div>`);
+      const cv = $("#globeCv"), g = cv.getContext("2d"), R = 200, cx = 210, cy = 210, floor = cy + 150;
+      const cols = ["#ffffff", "#ffd6e7", "#ff9ec4", "#fff2b2", "#d8c8f5"];
+      const parts = Array.from({ length: 140 }, () => ({ x: cx + (Math.random() - 0.5) * 260, y: floor - Math.random() * 30, vx: 0, vy: 0, r: 2 + Math.random() * 4, c: pick(cols), star: Math.random() < .25 }));
+      let shakes = store.get("cozy_shakes", 0), alive = true;
+      $("#shakeCount").textContent = `Shaken ${shakes} times ✨`;
+      const drawStar = (x, y, r) => { g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr = i % 2 ? r * 0.4 : r * 1.4; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fill(); };
+      const loop = () => {
+        if (!alive) return;
+        g.clearRect(0, 0, 420, 420);
+        g.fillStyle = "rgba(255,255,255,.9)"; g.beginPath(); g.ellipse(cx, floor + 6, 165, 34, 0, 0, Math.PI * 2); g.fill();
+        g.font = "150px serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("🏰", cx, cy + 50);
+        for (const p of parts) {
+          p.vy += 0.035; p.vx *= 0.985; p.vy *= 0.985;
+          p.x += p.vx; p.y += p.vy;
+          const dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy), lim = R - 8 - p.r;
+          if (d > lim) { const nx = dx / d, ny = dy / d; p.x = cx + nx * lim; p.y = cy + ny * lim; const dot = p.vx * nx + p.vy * ny; p.vx = (p.vx - 2 * dot * nx) * 0.4; p.vy = (p.vy - 2 * dot * ny) * 0.4; }
+          if (p.y > floor) { p.y = floor; p.vy *= -0.2; p.vx *= 0.8; }
+          g.fillStyle = p.c;
+          if (p.star) drawStar(p.x, p.y, p.r); else { g.beginPath(); g.arc(p.x, p.y, p.r, 0, Math.PI * 2); g.fill(); }
+        }
+        g.fillStyle = "rgba(255,255,255,.35)"; g.beginPath(); g.ellipse(130, 110, 26, 58, -0.6, 0, Math.PI * 2); g.fill();
+        requestAnimationFrame(loop);
       };
+      loop();
+      onModalClose = () => { alive = false; };
+      const shake = () => {
+        const gl = $("#globe"); gl.classList.remove("shake"); void gl.offsetWidth; gl.classList.add("shake");
+        parts.forEach(p => { p.vx += (Math.random() - .5) * 18; p.vy -= 4 + Math.random() * 12; });
+        $("#magicText").textContent = pick(CONFIG.magicQuotes);
+        shakes++; store.set("cozy_shakes", shakes); $("#shakeCount").textContent = `Shaken ${shakes} times ✨`;
+        sparkleSound();
+      };
+      $("#shakeBtn").onclick = shake; $("#globe").onclick = shake;
+      setTimeout(shake, 250);
     };
 
-    // 3. Mockingjay Whistle & Cheer
-    document.getElementById("btnHunger").onclick = () => {
-      playWhistle();
-      const c = CONFIG.cheers[Math.floor(Math.random()*CONFIG.cheers.length)];
+    /* =====================================================
+       🕊️ Mockingjay — whistle + repeat-it game
+       ===================================================== */
+    const MJ = [{ n: "G", f: 784, c: "#ffd86b" }, { n: "B♭", f: 932.33, c: "#ffb3d1" }, { n: "A", f: 880, c: "#d8c8f5" }, { n: "D", f: 587.33, c: "#9be8bc" }];
+    const updateMjDot = () => $("#mjDot").classList.toggle("on", store.get("cozy_mj_seen", 0) !== dayNum());
+    updateMjDot();
+    $("#btnHunger").onclick = () => {
+      store.set("cozy_mj_seen", dayNum()); updateMjDot();
+      const cheer = CONFIG.cheers[dayNum() % CONFIG.cheers.length];
+      const keyOrder = [3, 0, 2, 1]; // low → high: D G A B♭
       openModal("🕊️ Mockingjay Cheer", `
-        <p id="cheerText">${c}</p>
-        <button class="btn primary" id="whistleBtn">🎵 Whistle Again</button>
-      `);
-      document.getElementById("whistleBtn").onclick = () => {
-        playWhistle();
-        document.getElementById("cheerText").textContent = CONFIG.cheers[Math.floor(Math.random()*CONFIG.cheers.length)];
+        <svg class="pin-big" id="pinBig" viewBox="0 0 24 24">${$("#btnHunger svg").innerHTML}</svg>
+        <p style="font-size:.7rem;color:var(--muted);margin-bottom:4px;letter-spacing:1px">TODAY'S CHEER</p>
+        <p id="cheerText">${esc(cheer)}</p>
+        <button class="btn primary" id="whistleBtn">🎵 Hear Rue's whistle</button>
+        <div class="keys" id="mjKeys">${keyOrder.map(i => `<button class="key" data-k="${i}" style="background:${MJ[i].c}">${MJ[i].n}</button>`).join("")}</div>
+        <div class="game-msg" id="mjMsg">…then whistle it back on the keys ↑</div>
+        <div class="laps" id="mjWins"></div>`);
+      const melody = [0, 1, 2, 3];
+      let input = [], busy = false, alive = true;
+      onModalClose = () => { alive = false; };
+      const wins = () => $("#mjWins").textContent = `Mockingjays answered you ${store.get("cozy_mj_wins", 0)} times 🕊️`;
+      wins();
+      const lightKey = (i, delay) => setTimeout(() => {
+        const k = document.querySelector(`[data-k="${i}"]`); if (!k) return;
+        k.classList.add("lit"); setTimeout(() => k.classList.remove("lit"), 220);
+      }, delay * 1000);
+      const playMelody = (oct = 1) => {
+        if (!alive) return;
+        busy = true; $("#pinBig").classList.add("sing");
+        melody.forEach((i, j) => { const d = j * 0.32; tone(MJ[i].f * oct, j === 3 ? 0.55 : 0.28, d, "sine", 0.08); lightKey(i, d); });
+        setTimeout(() => { busy = false; const p = $("#pinBig"); if (p) p.classList.remove("sing"); }, 1600);
       };
+      $("#whistleBtn").onclick = () => { input = []; $("#mjMsg").textContent = "Your turn — whistle it back! 🎶"; playMelody(); };
+      document.querySelectorAll("#mjKeys .key").forEach(k => k.onclick = () => {
+        if (busy) return;
+        const i = +k.dataset.k; tone(MJ[i].f, 0.3, 0, "sine", 0.08); lightKey(i, 0);
+        input.push(i);
+        const pos = input.length - 1;
+        if (input[pos] !== melody[pos]) { input = []; $("#mjMsg").textContent = "Not quite… listen again 🕊️"; return; }
+        if (input.length === melody.length) {
+          input = []; store.set("cozy_mj_wins", store.get("cozy_mj_wins", 0) + 1); wins();
+          $("#mjMsg").textContent = "The mockingjays sing it back! 🕊️✨";
+          $("#cheerText").textContent = pick(CONFIG.cheers);
+          setTimeout(() => playMelody(2), 350);
+        } else $("#mjMsg").textContent = "♪ ".repeat(input.length) + "keep going…";
+      });
+      playMelody();
     };
 
-    // 4. Our Spot Burlington Polaroid
-    document.getElementById("btnSpot").onclick = () => {
-      const d = CONFIG.dateIdeas[Math.floor(Math.random()*CONFIG.dateIdeas.length)];
-      openModal("🖼️ Our Spot · Burlington", `
-        <div style="background:#ffd6e7;border:2.5px solid #4a2c3d;border-radius:10px;padding:14px;margin-bottom:12px">
-          <div style="font-size:2rem;margin-bottom:4px">🌅🩷</div>
-          <div style="font-weight:700;font-size:.85rem">No matter how busy the week gets, I'm always saving a seat for you here.</div>
+    /* =====================================================
+       📍 Our Spot — photo, caption, date idea spinner
+       ===================================================== */
+    const paintFrame = () => {
+      const ph = store.get("cozy_photo", null), el = $("#framePic");
+      if (ph) { el.style.backgroundImage = `url(${ph})`; el.textContent = ""; } else { el.style.backgroundImage = ""; el.textContent = "🩷"; }
+    };
+    paintFrame();
+    $("#btnSpot").onclick = () => {
+      const ph = store.get("cozy_photo", null);
+      let days = "";
+      if (CONFIG.togetherSince) {
+        const n = Math.floor((Date.now() - new Date(CONFIG.togetherSince + "T00:00:00")) / 864e5);
+        if (n >= 0) days = `<p class="together">💞 Together for ${n} days 💞</p>`;
+      }
+      openModal("📍 Our Spot · Burlington", `
+        <div class="polaroid">
+          <div class="photo" id="spotPhoto" style="${ph ? `background-image:url(${ph})` : ""}">${ph ? "" : "🌅"}</div>
+          <div class="cap" id="spotCap" contenteditable="true" spellcheck="false" title="Tap to write a caption"></div>
         </div>
-        <p id="dateIdeaText">Next date idea: ${d}</p>
-        <button class="btn primary" id="dateSpinBtn">🎲 Pick Another Date Idea</button>
-      `);
-      document.getElementById("dateSpinBtn").onclick = () => {
-        document.getElementById("dateIdeaText").textContent = "Next date idea: " + CONFIG.dateIdeas[Math.floor(Math.random()*CONFIG.dateIdeas.length)];
+        ${days}
+        <div class="mrow" style="margin-bottom:12px">
+          <label class="btn sec" style="cursor:pointer">📷 ${ph ? "Change photo" : "Add our photo"}<input type="file" accept="image/*" id="spotFile" hidden></label>
+        </div>
+        <div class="slot" id="dateSlot">Spin for our next date ✨</div>
+        <div class="mrow"><button class="btn primary" id="dateSpin">🎲 Spin a date</button><button class="btn" id="dateSave" disabled>♥ Save it</button></div>
+        <ul class="saved" id="savedDates"></ul>`);
+      const cap = $("#spotCap");
+      cap.textContent = store.get("cozy_caption", "our spot, our sunsets ♥");
+      cap.oninput = () => store.set("cozy_caption", cap.textContent.slice(0, 60));
+      $("#spotFile").onchange = e => {
+        const f = e.target.files[0]; if (!f) return;
+        const img = new Image();
+        img.onload = () => {
+          const s = Math.min(1, 640 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+          c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          const url = c.toDataURL("image/jpeg", 0.82);
+          store.set("cozy_photo", url);
+          const p = $("#spotPhoto"); p.style.backgroundImage = `url(${url})`; p.textContent = "";
+          paintFrame(); URL.revokeObjectURL(img.src);
+        };
+        img.src = URL.createObjectURL(f);
+      };
+      let current = null;
+      const renderSaved = () => {
+        const list = store.get("cozy_dates", []), ul = $("#savedDates"); ul.innerHTML = "";
+        if (list.length) ul.insertAdjacentHTML("beforeend", `<li style="border:none;color:var(--pink-deep);font-weight:700">Our date bucket list 📝</li>`);
+        list.forEach((d, i) => {
+          const li = document.createElement("li"); li.innerHTML = `<span></span><button aria-label="Remove">×</button>`;
+          li.querySelector("span").textContent = d;
+          li.querySelector("button").onclick = () => { list.splice(i, 1); store.set("cozy_dates", list); renderSaved(); };
+          ul.appendChild(li);
+        });
+      };
+      renderSaved();
+      $("#dateSpin").onclick = () => {
+        const slot = $("#dateSlot"); slot.classList.add("roll"); $("#dateSpin").disabled = true;
+        let n = 0;
+        const step = () => {
+          if (!$("#dateSlot")) return;
+          slot.textContent = pick(CONFIG.dateIdeas); tone(600 + n * 30, 0.04, 0, "square", 0.02); n++;
+          if (n < 14) setTimeout(step, 50 + n * 12);
+          else { current = slot.textContent; slot.classList.remove("roll"); $("#dateSpin").disabled = false; $("#dateSave").disabled = false; sparkleSound(); }
+        };
+        step();
+      };
+      $("#dateSave").onclick = () => {
+        if (!current) return;
+        const list = store.get("cozy_dates", []);
+        if (!list.includes(current)) { list.push(current); store.set("cozy_dates", list); renderSaved(); }
+        $("#dateSave").disabled = true;
       };
     };
 
-    // 3D Interactive LEGO Builder (Three.js)
-    let legoPieces = JSON.parse(localStorage.getItem("cozy_lego_3d") || "null") || ["pot", "stem", "leaf", "petal", "core"];
-    let scene, camera, renderer, rootGroup;
+    /* =====================================================
+       🎵 Song of the Day — Spotify embed + vinyl
+       ===================================================== */
+    const musicEl = $("#music");
+    const oembed = {};
+    const getOembed = async url => {
+      if (oembed[url]) return oembed[url];
+      try { const r = await fetch("https://open.spotify.com/oembed?url=" + encodeURIComponent(url)); if (r.ok) return (oembed[url] = await r.json()); } catch {}
+      return null;
+    };
+    const parseSpotify = s => { const m = String(s).match(/(track|album|playlist|episode)[/:]([A-Za-z0-9]{22})/); return m ? { type: m[1], id: m[2] } : null; };
+    const setLabel = url => {
+      const l = $("#vLabel");
+      if (url) { l.style.backgroundImage = `url("${url}")`; l.classList.add("art"); }
+      else { l.style.backgroundImage = ""; l.classList.remove("art"); }
+    };
+    $("#plLink").href = CONFIG.playlistUrl;
 
-    function makeBrick(w, h, d, color, x, y, z, studs = 1) {
-      const grp = new THREE.Group();
-      const mat = new THREE.MeshLambertMaterial({ color });
-      const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-      grp.add(body);
-      if (studs > 0) {
-        const sg = new THREE.CylinderGeometry(0.16, 0.16, 0.12, 16);
-        for (let sx = -(studs-1)*0.25; sx <= (studs-1)*0.25; sx += 0.5) {
-          const st = new THREE.Mesh(sg, mat);
-          st.position.set(sx, h/2 + 0.06, 0);
-          grp.add(st);
+    let spController = null, spPendingUri = null, embedPlaying = false, chimePlaying = false, chimeTimer = null, musicMode = "today";
+    let spTok = store.get("cozy_sp_tok", null), live = null, livePoll = null, liveTick = null;
+    const setSpinning = () => musicEl.classList.toggle("playing", embedPlaying || chimePlaying || (musicMode === "live" && !!live && live.playing));
+
+    const todaysSong = () => {
+      const o = store.get("cozy_song", null);
+      if (o && o.day === dayNum()) return o.song;
+      return CONFIG.songs[dayNum() % CONFIG.songs.length];
+    };
+    let loadToken = 0;
+    const loadSong = async song => {
+      const my = ++loadToken;
+      const type = song.type || "track", url = `https://open.spotify.com/${type}/${song.id}`;
+      $("#mSong").textContent = song.title || "…"; $("#mArtist").textContent = song.artist || "";
+      setLabel(null);
+      const uri = `spotify:${type}:${song.id}`;
+      embedPlaying = false; setSpinning();
+      if (spController) spController.loadUri(uri); else spPendingUri = uri;
+      const o = await getOembed(url);
+      if (my !== loadToken || musicMode !== "today") return;
+      if (o) {
+        if (!song.title) $("#mSong").textContent = o.title;
+        if (!song.artist) $("#mArtist").textContent = type === "track" ? "picked just for you 🩷" : `a Spotify ${type} 🩷`;
+        if (o.thumbnail_url) setLabel(o.thumbnail_url);
+      } else if (!song.title) $("#mSong").textContent = "A song picked just for you";
+    };
+    const renderToday = () => {
+      const custom = (store.get("cozy_song", null) || {}).day === dayNum();
+      $("#mKicker").textContent = custom ? "Your pick for today 💿" : "Today's pick for you 💿";
+      loadSong(todaysSong());
+    };
+    window.onSpotifyIframeApiReady = api => {
+      api.createController($("#spotifyEmbed"), { uri: spPendingUri || `spotify:track:${todaysSong().id}`, width: "100%", height: 80 }, c => {
+        spController = c;
+        c.addListener("playback_update", e => { embedPlaying = !e.data.isPaused; setSpinning(); });
+        if (spPendingUri) c.loadUri(spPendingUri);
+      });
+    };
+    $("#spotifyEmbed").innerHTML = `<div class="ph">Loading the Spotify player… 🎧</div>`;
+    const spScript = document.createElement("script");
+    spScript.src = "https://open.spotify.com/embed/iframe-api/v1"; spScript.async = true;
+    spScript.onerror = () => { $("#spotifyEmbed").innerHTML = `<div class="ph">Spotify couldn't load — try the playlist link ✨</div>`; };
+    document.body.appendChild(spScript);
+
+    $("#mShuffle").onclick = () => {
+      const cur = todaysSong(), opts = CONFIG.songs.filter(s => s.id !== cur.id);
+      store.set("cozy_song", { day: dayNum(), song: opts.length ? pick(opts) : cur }); renderToday();
+    };
+    $("#mChange").onclick = () => { const f = $("#mSet"); f.hidden = !f.hidden; if (!f.hidden) $("#mSetIn").focus(); };
+    $("#mSet").onsubmit = e => {
+      e.preventDefault();
+      const p = parseSpotify($("#mSetIn").value);
+      if (!p) { $("#mSetIn").value = ""; $("#mSetIn").placeholder = "Hmm, that's not a Spotify link 🥺"; return; }
+      store.set("cozy_song", { day: dayNum(), song: { id: p.id, type: p.type } });
+      $("#mSetIn").value = ""; $("#mSet").hidden = true; renderToday();
+    };
+    const chimeNotes = [523.25, 659.25, 783.99, 987.77, 783.99, 659.25];
+    let ci = 0;
+    $("#mChime").onclick = () => {
+      chimePlaying = !chimePlaying;
+      $("#mChime").textContent = chimePlaying ? "⏸ Chime" : "✨ Chime";
+      if (chimePlaying) { const p = () => tone(chimeNotes[ci++ % chimeNotes.length], 0.6); p(); chimeTimer = setInterval(p, 750); }
+      else clearInterval(chimeTimer);
+      setSpinning();
+    };
+
+    /* ---------- optional: live "now playing" from her Spotify account (needs CONFIG.spotifyClientId) ---------- */
+    const SP_REDIRECT = location.origin + location.pathname;
+    const b64url = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    const spConnect = async () => {
+      const ver = b64url(crypto.getRandomValues(new Uint8Array(48)));
+      store.set("cozy_sp_ver", ver);
+      const ch = b64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ver))));
+      location.href = "https://accounts.spotify.com/authorize?" + new URLSearchParams({
+        client_id: CONFIG.spotifyClientId, response_type: "code", redirect_uri: SP_REDIRECT,
+        scope: "user-read-currently-playing user-read-playback-state", code_challenge_method: "S256", code_challenge: ch
+      });
+    };
+    const spToken = async body => {
+      const r = await fetch("https://accounts.spotify.com/api/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ client_id: CONFIG.spotifyClientId, ...body }) });
+      if (!r.ok) throw new Error("token");
+      const j = await r.json();
+      spTok = { access: j.access_token, refresh: j.refresh_token || (spTok && spTok.refresh), exp: Date.now() + j.expires_in * 1000 - 60000 };
+      store.set("cozy_sp_tok", spTok);
+    };
+    const spAccess = async () => {
+      if (!spTok) return null;
+      if (Date.now() > spTok.exp) { try { await spToken({ grant_type: "refresh_token", refresh_token: spTok.refresh }); } catch { spTok = null; store.set("cozy_sp_tok", null); return null; } }
+      return spTok.access;
+    };
+    const mmss = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+    const renderLive = () => {
+      if (musicMode !== "live") return;
+      $("#mLiveBox").hidden = !spTok; $("#spOn").hidden = !!spTok; $("#spOff").hidden = !spTok;
+      $("#mKicker").textContent = "Live from your Spotify 🎧";
+      if (!spTok) { $("#mSong").textContent = "Not connected yet"; $("#mArtist").textContent = "Connect once and the vinyl shows whatever you're playing"; setLabel(null); setSpinning(); return; }
+      if (!live) { $("#mSong").textContent = "Nothing playing right now"; $("#mArtist").textContent = "Press play anywhere on Spotify ✨"; setLabel(null); $("#mProg").style.width = "0"; $("#mPos").textContent = $("#mDur").textContent = "0:00"; setSpinning(); return; }
+      $("#mKicker").textContent = live.playing ? "Now playing on your Spotify 🎧" : "Paused on your Spotify ⏸";
+      $("#mSong").textContent = live.title; $("#mArtist").textContent = live.artist; setLabel(live.art);
+      const pos = Math.min(live.dur, live.pos + (live.playing ? Date.now() - live.at : 0));
+      $("#mProg").style.width = (live.dur ? (pos / live.dur) * 100 : 0) + "%";
+      $("#mPos").textContent = mmss(pos); $("#mDur").textContent = mmss(live.dur);
+      setSpinning();
+    };
+    const spPoll = async () => {
+      const a = await spAccess();
+      if (!a) { live = null; renderLive(); return; }
+      try {
+        const r = await fetch("https://api.spotify.com/v1/me/player/currently-playing", { headers: { Authorization: "Bearer " + a } });
+        if (r.status === 200) {
+          const j = await r.json(), it = j.item;
+          live = it ? { title: it.name, artist: (it.artists || []).map(x => x.name).join(", ") || (it.show && it.show.name) || "", art: (((it.album || it).images || [])[0] || {}).url, pos: j.progress_ms || 0, dur: it.duration_ms || 0, playing: j.is_playing, at: Date.now() } : null;
+        } else if (r.status === 204) live = null;
+      } catch {}
+      renderLive();
+    };
+    const setMusicMode = m => {
+      musicMode = m;
+      const isLive = m === "live";
+      const tabs = $("#musicTabs");
+      tabs.innerHTML = CONFIG.spotifyClientId
+        ? `<button data-m="today" class="${isLive ? "" : "active"}">💿 Today</button><button data-m="live" class="${isLive ? "active" : ""}">🎧 Live</button>`
+        : `<span class="badge">💿 Vinyl</span>`;
+      tabs.querySelectorAll("button").forEach(b => b.onclick = () => setMusicMode(b.dataset.m));
+      $("#mEmbedBox").hidden = isLive; $("#mActionsToday").hidden = isLive; $("#mActionsLive").hidden = !isLive; $("#mLiveBox").hidden = !isLive || !spTok;
+      $("#mSet").hidden = true;
+      clearInterval(livePoll); clearInterval(liveTick);
+      if (isLive) {
+        if (spController) spController.pause && spController.pause();
+        if (spTok) { spPoll(); livePoll = setInterval(spPoll, 10000); liveTick = setInterval(renderLive, 1000); }
+        renderLive();
+      } else renderToday();
+      setSpinning();
+    };
+    $("#spOn").onclick = spConnect;
+    $("#spOff").onclick = () => { spTok = null; live = null; store.set("cozy_sp_tok", null); setMusicMode("live"); };
+    (async () => {
+      const code = new URLSearchParams(location.search).get("code");
+      if (code && CONFIG.spotifyClientId) {
+        try { await spToken({ grant_type: "authorization_code", code, redirect_uri: SP_REDIRECT, code_verifier: store.get("cozy_sp_ver", "") }); } catch {}
+        history.replaceState(null, "", SP_REDIRECT);
+        setMusicMode(spTok ? "live" : "today");
+      } else setMusicMode("today");
+    })();
+
+    /* =====================================================
+       🧱 LEGO Studio (Three.js)
+       ===================================================== */
+    const P = 0.4, HALF = 10, MAXH = 75;
+    const TYPES = {
+      "1x1": { w: 1, d: 1, h: 3, n: "1×1" }, "1x2": { w: 1, d: 2, h: 3, n: "1×2" }, "1x4": { w: 1, d: 4, h: 3, n: "1×4" },
+      "2x2": { w: 2, d: 2, h: 3, n: "2×2" }, "2x3": { w: 2, d: 3, h: 3, n: "2×3" }, "2x4": { w: 2, d: 4, h: 3, n: "2×4" },
+      "p1x2": { w: 1, d: 2, h: 1, n: "Plate 1×2" }, "p2x2": { w: 2, d: 2, h: 1, n: "Plate 2×2" }, "p2x4": { w: 2, d: 4, h: 1, n: "Plate 2×4" },
+      "t2x2": { w: 2, d: 2, h: 1, tile: 1, n: "Tile" }, "round": { w: 1, d: 1, h: 3, round: 1, n: "Round" }, "flower": { w: 1, d: 1, h: 1, flower: 1, n: "Flower" }
+    };
+    const COLORS = ["#ff9ec4", "#e85d99", "#ffd6e7", "#d8c8f5", "#b89ee6", "#9be8bc", "#5fc98f", "#a9dcff", "#fff2b2", "#ffd84d", "#ffb38a", "#ff6b81", "#ffffff", "#4a2c3d"];
+    const IDEAS = ["Build a tiny castle for a Disney princess 🏰", "Make a winner's podium for the F1 drivers 🏆", "Build a perch for a mockingjay 🕊️", "Stack the tallest tower you can 🗼", "Make yourself a flower bouquet 💐", "Build our dream little house 🏡", "Make a heart in your favourite colours 💗", "Build a birthday cake with candles 🎂", "Make a pink race track for the F1 car 🏁", "Build a cozy bench for Our Spot 🌅"];
+    const L = { sel: "2x2", color: "#ff9ec4", rot: 0, mode: "build", pieces: [], hist: [], redo: [], open: false };
+    const fp = (t, r) => r ? { w: TYPES[t].d, d: TYPES[t].w } : { w: TYPES[t].w, d: TYPES[t].d };
+
+    const TEMPLATES = {
+      heart() {
+        const rows = ["....#....", "...###...", "..#####..", ".#######.", "#########", "#########", ".###.###.", "..#...#.."];
+        const out = [];
+        rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === "#") out.push({ t: "1x1", c: y % 2 ? "#e85d99" : "#ff9ec4", x: x - 4, z: 0, y: y * 3, r: 0 }); }));
+        return out;
+      },
+      flower() {
+        const o = [];
+        for (let l = 0; l < 3; l++) {
+          const c = l % 2 ? "#ffb3d1" : "#e85d99";
+          if (l % 2 === 0) o.push({ t: "2x4", c, x: -2, z: -2, y: l * 3, r: 0 }, { t: "2x4", c, x: 0, z: -2, y: l * 3, r: 0 });
+          else o.push({ t: "2x4", c, x: -2, z: -2, y: l * 3, r: 1 }, { t: "2x4", c, x: -2, z: 0, y: l * 3, r: 1 });
+        }
+        o.push({ t: "p2x4", c: "#4a2c3d", x: -2, z: -2, y: 9, r: 0 }, { t: "p2x4", c: "#4a2c3d", x: 0, z: -2, y: 9, r: 0 });
+        [10, 13, 16].forEach(y => o.push({ t: "1x1", c: "#5fc98f", x: -1, z: -1, y, r: 0 }));
+        o.push({ t: "p1x2", c: "#9be8bc", x: 0, z: -1, y: 14, r: 1 }, { t: "p1x2", c: "#9be8bc", x: -3, z: -1, y: 17, r: 1 });
+        o.push({ t: "1x1", c: "#ffd84d", x: -1, z: -1, y: 19, r: 0 });
+        [[-2, -1], [0, -1], [-1, -2], [-1, 0]].forEach(([x, z]) => o.push({ t: "round", c: "#ff9ec4", x, z, y: 19, r: 0 }));
+        o.push({ t: "flower", c: "#e85d99", x: -1, z: -1, y: 22, r: 0 });
+        o.push({ t: "flower", c: "#d8c8f5", x: 1, z: 1, y: 10, r: 0 }, { t: "flower", c: "#ffffff", x: -2, z: 0, y: 10, r: 0 }, { t: "flower", c: "#ffd84d", x: 0, z: -2, y: 10, r: 0 });
+        return o;
+      },
+      car() {
+        const pk = "#ff9ec4", hot = "#e85d99", lav = "#d8c8f5", blk = "#4a2c3d";
+        return [
+          { t: "round", c: blk, x: -4, z: -2, y: 0, r: 0 }, { t: "round", c: blk, x: -4, z: 1, y: 0, r: 0 },
+          { t: "round", c: blk, x: 2, z: -2, y: 0, r: 0 }, { t: "round", c: blk, x: 2, z: 1, y: 0, r: 0 },
+          { t: "p2x4", c: pk, x: -4, z: -1, y: 1, r: 1 }, { t: "p2x4", c: pk, x: 0, z: -1, y: 1, r: 1 },
+          { t: "p1x2", c: lav, x: 4, z: -2, y: 0, r: 0 }, { t: "p1x2", c: lav, x: 4, z: 0, y: 0, r: 0 },
+          { t: "2x2", c: hot, x: -2, z: -1, y: 2, r: 0 }, { t: "p2x2", c: hot, x: 0, z: -1, y: 2, r: 0 }, { t: "t2x2", c: pk, x: 2, z: -1, y: 2, r: 0 },
+          { t: "round", c: "#fff2b2", x: -2, z: -1, y: 5, r: 0 },
+          { t: "1x1", c: hot, x: -4, z: -1, y: 2, r: 0 }, { t: "1x1", c: hot, x: -4, z: 0, y: 2, r: 0 },
+          { t: "p1x2", c: lav, x: -4, z: -2, y: 5, r: 0 }, { t: "p1x2", c: lav, x: -4, z: 0, y: 5, r: 0 },
+          { t: "flower", c: "#ffffff", x: 0, z: 0, y: 3, r: 0 }
+        ];
+      },
+      castle() {
+        const o = [], wall = "#ffd6e7", tower = "#ff9ec4", roof = "#b89ee6";
+        for (let l = 0; l < 3; l++) {
+          const c = l === 2 ? "#ffffff" : wall, y = l * 3;
+          if (l === 0) o.push({ t: "1x1", c, x: -2, z: -3, y, r: 0 }, { t: "1x1", c: "#4a2c3d", x: -1, z: -3, y, r: 0 }, { t: "1x1", c: "#4a2c3d", x: 0, z: -3, y, r: 0 }, { t: "1x1", c, x: 1, z: -3, y, r: 0 });
+          else o.push({ t: "1x4", c, x: -2, z: -3, y, r: 1 });
+          o.push({ t: "1x4", c, x: -2, z: 2, y, r: 1 }, { t: "1x4", c, x: -3, z: -2, y, r: 0 }, { t: "1x4", c, x: 2, z: -2, y, r: 0 });
+        }
+        [[-4, -4], [2, -4], [-4, 2], [2, 2]].forEach(([x, z]) => {
+          for (let l = 0; l < 5; l++) o.push({ t: "2x2", c: l % 2 ? "#ffb3d1" : tower, x, z, y: l * 3, r: 0 });
+          o.push({ t: "p2x2", c: roof, x, z, y: 15, r: 0 }, { t: "round", c: roof, x, z, y: 16, r: 0 }, { t: "flower", c: "#ffd84d", x, z, y: 19, r: 0 });
+        });
+        [[-2, -2], [0, -2], [-2, 0], [0, 0]].forEach(([x, z]) => o.push({ t: "p2x2", c: "#d8c8f5", x, z, y: 9, r: 0 }));
+        o.push({ t: "2x2", c: tower, x: -1, z: -1, y: 10, r: 0 }, { t: "2x2", c: "#ffb3d1", x: -1, z: -1, y: 13, r: 0 }, { t: "p2x2", c: roof, x: -1, z: -1, y: 16, r: 0 },
+          { t: "round", c: roof, x: -1, z: -1, y: 17, r: 0 }, { t: "round", c: roof, x: -1, z: -1, y: 20, r: 0 }, { t: "flower", c: "#e85d99", x: -1, z: -1, y: 23, r: 0 });
+        return o;
+      }
+    };
+    L.pieces = store.get("cozy_lego_v2", null) || TEMPLATES.flower();
+
+    let scene, camera, renderer, controls, root, basePlate, ghost, eraseBox, legoReady = false, raycaster, pointer;
+    const pieceGroups = new Map(), hitMeshes = [], anims = [];
+    const geoCache = {}, matCache = {}, lineMatCache = {};
+    const geo = (k, make) => geoCache[k] || (geoCache[k] = make());
+    const mat = c => matCache[c] || (matCache[c] = new THREE.MeshStandardMaterial({ color: c, roughness: 0.33, metalness: 0.02 }));
+    const lineMat = c => lineMatCache[c] || (lineMatCache[c] = new THREE.LineBasicMaterial({ color: new THREE.Color(c).multiplyScalar(c === "#4a2c3d" ? 1.8 : 0.72), transparent: true, opacity: 0.7 }));
+
+    const buildPiece = (p, ghostMat) => {
+      const T = TYPES[p.t], f = fp(p.t, p.r), h = T.h * P, g = new THREE.Group(), m = ghostMat || mat(p.c);
+      const studG = geo("stud", () => new THREE.CylinderGeometry(0.3, 0.3, 0.18, 20));
+      const sh = o => { if (!ghostMat) { o.castShadow = true; o.receiveShadow = true; } return o; };
+      if (T.flower) {
+        g.add(sh(new THREE.Mesh(geo("fstem", () => new THREE.CylinderGeometry(0.22, 0.26, h, 16)), ghostMat || mat("#5fc98f"))));
+        const petalG = geo("petal", () => { const s = new THREE.SphereGeometry(0.24, 16, 10); s.scale(1, 0.45, 1); return s; });
+        for (let i = 0; i < 5; i++) {
+          const a = (i / 5) * Math.PI * 2, pe = new THREE.Mesh(petalG, m);
+          pe.position.set(Math.cos(a) * 0.27, h / 2 + 0.06, Math.sin(a) * 0.27); g.add(sh(pe));
+        }
+        const core = new THREE.Mesh(geo("core", () => new THREE.SphereGeometry(0.15, 14, 10)), ghostMat || mat("#ffd84d"));
+        core.position.y = h / 2 + 0.1; g.add(sh(core));
+      } else {
+        const key = T.round ? "round" : `b${f.w}x${f.d}x${T.h}`;
+        const bg = geo(key, () => T.round ? new THREE.CylinderGeometry(0.48, 0.48, h - 0.01, 28) : new THREE.BoxGeometry(f.w - 0.04, h - 0.01, f.d - 0.04));
+        g.add(sh(new THREE.Mesh(bg, m)));
+        if (!ghostMat) g.add(new THREE.LineSegments(geo("e" + key, () => new THREE.EdgesGeometry(bg, 30)), lineMat(p.c)));
+        if (!T.tile) for (let i = 0; i < f.w; i++) for (let j = 0; j < f.d; j++) {
+          const s = new THREE.Mesh(studG, m);
+          s.position.set(i - (f.w - 1) / 2, h / 2 + 0.09, j - (f.d - 1) / 2); g.add(sh(s));
         }
       }
-      grp.position.set(x, y, z);
-      return grp;
-    }
-
-    function rebuildLego3D() {
-      if (!rootGroup) return;
-      while (rootGroup.children.length) rootGroup.remove(rootGroup.children[0]);
-      // Baseplate
-      rootGroup.add(makeBrick(2.4, 0.2, 2.4, 0xffd6e7, 0, -1.2, 0, 0));
-
-      let potY = -0.85, stemY = -0.85, leafIdx = 0, petalIdx = 0;
-      const potCount = legoPieces.filter(p => p === "pot").length;
-      if (potCount > 0) stemY = -0.85 + Math.min(potCount, 3) * 0.45;
-
-      let curPot = 0, curStem = 0;
-      legoPieces.forEach(type => {
-        if (type === "pot" && curPot < 4) {
-          const w = 1.3 + curPot * 0.12;
-          rootGroup.add(makeBrick(w, 0.42, w, curPot % 2 ? 0xffb3d1 : 0xff85b3, 0, potY + curPot * 0.44, 0, 2));
-          curPot++;
-        } else if (type === "stem") {
-          rootGroup.add(makeBrick(0.36, 0.46, 0.36, 0x7fd8a6, 0, Math.max(potY + curPot * 0.44, -0.4) + curStem * 0.46, 0, 1));
-          curStem++;
-        } else if (type === "leaf") {
-          const side = leafIdx % 2 === 0 ? 1 : -1;
-          const ly = Math.max(potY + curPot * 0.44, -0.3) + Math.max(curStem - 1, 0) * 0.35;
-          rootGroup.add(makeBrick(0.75, 0.16, 0.42, 0x9be8bc, side * 0.52, ly, 0, 1));
-          leafIdx++;
-        } else if (type === "petal") {
-          const topY = Math.max(potY + curPot * 0.44, -0.2) + curStem * 0.46;
-          const ang = (petalIdx * Math.PI) / 3;
-          const p = makeBrick(0.62, 0.22, 0.52, petalIdx % 2 ? 0xff9ec4 : 0xffd6e7, Math.cos(ang)*0.55, topY, Math.sin(ang)*0.55, 1);
-          p.rotation.y = -ang;
-          rootGroup.add(p);
-          petalIdx++;
-        } else if (type === "core") {
-          const topY = Math.max(potY + curPot * 0.44, -0.2) + curStem * 0.46 + 0.12;
-          rootGroup.add(makeBrick(0.54, 0.26, 0.54, 0xffe46b, 0, topY, 0, 1));
-        }
-      });
-      document.getElementById("legoCount").textContent = `${legoPieces.length} bricks`;
-      localStorage.setItem("cozy_lego_3d", JSON.stringify(legoPieces));
-    }
-
-    window.addPiece = type => { legoPieces.push(type); rebuildLego3D(); };
-    window.undoPiece = () => { legoPieces.pop(); rebuildLego3D(); };
-    window.clearPieces = () => { legoPieces = []; rebuildLego3D(); };
+      g.position.set(p.x + f.w / 2, p.y * P + h / 2, p.z + f.d / 2);
+      return g;
+    };
+    const addGroup = (p, animate, delay = 0) => {
+      const g = buildPiece(p), T = TYPES[p.t], f = fp(p.t, p.r);
+      const hit = new THREE.Mesh(geo(`hit${f.w}x${f.d}x${T.h}`, () => new THREE.BoxGeometry(f.w, T.h * P, f.d)), geo("hitmat", () => new THREE.MeshBasicMaterial({ visible: false })));
+      hit.userData.piece = p; g.add(hit); hitMeshes.push(hit);
+      root.add(g); pieceGroups.set(p, g);
+      if (animate) { const to = g.position.y; g.position.y = to + 3; g.visible = delay === 0; anims.push({ g, to, from: to + 3, t0: performance.now() + delay, dur: 260 }); }
+    };
+    const removeGroup = p => {
+      const g = pieceGroups.get(p); if (!g) return;
+      root.remove(g); pieceGroups.delete(p);
+      const i = hitMeshes.findIndex(h => h.userData.piece === p); if (i >= 0) hitMeshes.splice(i, 1);
+    };
+    const saveLego = () => {
+      store.set("cozy_lego_v2", L.pieces);
+      const n = L.pieces.length, txt = `${n} brick${n === 1 ? "" : "s"}`;
+      $("#legoCount").textContent = txt; $("#lmCount").textContent = "🧱 " + txt;
+      $("#lmUndo").disabled = !L.hist.length; $("#lmRedo").disabled = !L.redo.length;
+    };
+    const rebuildAll = (animate = false) => {
+      anims.length = 0;
+      [...pieceGroups.keys()].forEach(removeGroup);
+      const list = animate ? [...L.pieces].sort((a, b) => a.y - b.y) : L.pieces;
+      list.forEach((p, i) => addGroup(p, animate, animate ? i * 35 : 0));
+      saveLego();
+    };
+    const snapshot = () => { L.hist.push(JSON.stringify(L.pieces)); if (L.hist.length > 120) L.hist.shift(); L.redo = []; };
+    const topAt = (x, z, w, d) => {
+      let top = 0;
+      for (const q of L.pieces) { const g = fp(q.t, q.r); if (q.x < x + w && q.x + g.w > x && q.z < z + d && q.z + g.d > z) top = Math.max(top, q.y + TYPES[q.t].h); }
+      return top;
+    };
+    const castFrom = ev => {
+      const r = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((ev.clientX - r.left) / r.width) * 2 - 1; pointer.y = -((ev.clientY - r.top) / r.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      return raycaster.intersectObjects(L.mode === "erase" ? hitMeshes : [basePlate, ...hitMeshes], false)[0] || null;
+    };
+    const targetFor = hit => {
+      const f = fp(L.sel, L.rot), p = hit.point.clone();
+      const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
+      if (Math.abs(n.y) < 0.5) p.addScaledVector(n, 0.5);
+      let x = Math.floor(p.x) - Math.floor((f.w - 1) / 2), z = Math.floor(p.z) - Math.floor((f.d - 1) / 2);
+      x = Math.max(-HALF, Math.min(HALF - f.w, x)); z = Math.max(-HALF, Math.min(HALF - f.d, z));
+      const y = topAt(x, z, f.w, f.d);
+      return y + TYPES[L.sel].h > MAXH ? null : { x, y, z };
+    };
+    const refreshGhost = () => {
+      if (!legoReady) return;
+      if (ghost) scene.remove(ghost);
+      ghost = buildPiece({ t: L.sel, c: L.color, x: 0, y: 0, z: 0, r: L.rot }, new THREE.MeshStandardMaterial({ color: L.color, transparent: true, opacity: 0.55, roughness: 0.4, depthWrite: false }));
+      ghost.visible = false; scene.add(ghost);
+    };
+    let hoverPiece = null;
+    const onHover = ev => {
+      if (!L.open) return;
+      const hit = castFrom(ev);
+      ghost.visible = false; eraseBox.visible = false; hoverPiece = null;
+      if (!hit) return;
+      if (L.mode === "erase") {
+        const p = hit.object.userData.piece; if (!p) return;
+        const g = pieceGroups.get(p), T = TYPES[p.t], f = fp(p.t, p.r);
+        eraseBox.scale.set(f.w + 0.08, T.h * P + 0.08, f.d + 0.08); eraseBox.position.copy(g.position); eraseBox.visible = true; hoverPiece = p;
+      } else {
+        const t = targetFor(hit); if (!t) return;
+        const f = fp(L.sel, L.rot), h = TYPES[L.sel].h * P;
+        ghost.position.set(t.x + f.w / 2, t.y * P + h / 2, t.z + f.d / 2); ghost.visible = true; ghost.userData.t = t;
+      }
+    };
+    const onClickStage = ev => {
+      onHover(ev);
+      if (L.mode === "erase") {
+        if (!hoverPiece) return;
+        snapshot(); L.pieces.splice(L.pieces.indexOf(hoverPiece), 1); removeGroup(hoverPiece);
+        eraseBox.visible = false; tone(300, 0.08, 0, "triangle", 0.06); tone(200, 0.1, 0.05, "triangle", 0.05); saveLego();
+      } else if (ghost.visible && ghost.userData.t) {
+        const t = ghost.userData.t; snapshot();
+        const p = { t: L.sel, c: L.color, x: t.x, y: t.y, z: t.z, r: L.rot };
+        L.pieces.push(p); addGroup(p, true); saveLego(); snapSound();
+        ghost.visible = false;
+        setTimeout(() => onHover(ev), 280);
+      }
+    };
+    const setLegoMode = m => {
+      L.mode = m; $("#lmBuild").classList.toggle("active", m === "build"); $("#lmErase").classList.toggle("active", m === "erase");
+      $("#lmStage").classList.toggle("erase", m === "erase"); $("#lmModeTag").textContent = m === "erase" ? "🧽 Erasing — click a brick" : "🧱 Building";
+      if (ghost) ghost.visible = false; if (eraseBox) eraseBox.visible = false;
+    };
+    const pieceIcon = (t, c) => {
+      const T = TYPES[t], s = 9, W = T.d * s, H = T.w * s, ox = (44 - W) / 2, oy = (34 - H) / 2, dark = "#4a2c3d";
+      if (T.flower) return `<svg viewBox="0 0 44 34">${[0, 1, 2, 3, 4].map(i => { const a = i / 5 * Math.PI * 2 - Math.PI / 2; return `<circle cx="${22 + Math.cos(a) * 7}" cy="${17 + Math.sin(a) * 7}" r="5" fill="${c}" stroke="${dark}" stroke-width="1.5"/>`; }).join("")}<circle cx="22" cy="17" r="4" fill="#ffd84d" stroke="${dark}" stroke-width="1.5"/></svg>`;
+      if (T.round) return `<svg viewBox="0 0 44 34"><circle cx="22" cy="17" r="10" fill="${c}" stroke="${dark}" stroke-width="2"/><circle cx="22" cy="17" r="5" fill="none" stroke="${dark}" stroke-width="1.5"/></svg>`;
+      let studs = "";
+      if (!T.tile) for (let i = 0; i < T.d; i++) for (let j = 0; j < T.w; j++) studs += `<circle cx="${ox + i * s + s / 2}" cy="${oy + j * s + s / 2}" r="2.6" fill="${c}" stroke="${dark}" stroke-width="1.2"/>`;
+      const thick = T.h === 1 ? 2 : 4;
+      return `<svg viewBox="0 0 44 34"><rect x="${ox}" y="${oy + thick}" width="${W}" height="${H}" rx="2" fill="${dark}" opacity=".35"/><rect x="${ox}" y="${oy}" width="${W}" height="${H}" rx="2" fill="${c}" stroke="${dark}" stroke-width="2"/>${studs}</svg>`;
+    };
+    const renderPalette = () => {
+      $("#lmPieces").innerHTML = Object.keys(TYPES).map(t => `<button class="piece ${t === L.sel ? "active" : ""}" data-t="${t}" title="${TYPES[t].n}">${pieceIcon(t, L.color)}<span>${TYPES[t].n.replace("Plate ", "▭ ")}</span></button>`).join("");
+      $("#lmColors").innerHTML = COLORS.map(c => `<button class="swatch ${c === L.color ? "active" : ""}" data-c="${c}" style="background:${c}" aria-label="colour ${c}"></button>`).join("");
+      document.querySelectorAll(".piece").forEach(b => b.onclick = () => { L.sel = b.dataset.t; setLegoMode("build"); renderPalette(); refreshGhost(); tone(900, 0.04, 0, "square", 0.02); });
+      document.querySelectorAll(".swatch").forEach(b => b.onclick = () => { L.color = b.dataset.c; setLegoMode("build"); renderPalette(); refreshGhost(); tone(1100, 0.04, 0, "square", 0.02); });
+    };
+    const fitCamera = preview => {
+      const box = new THREE.Box3().setFromObject(root);
+      const empty = box.isEmpty();
+      const size = empty ? new THREE.Vector3(6, 2, 6) : box.getSize(new THREE.Vector3());
+      const center = empty ? new THREE.Vector3() : box.getCenter(new THREE.Vector3());
+      const r = Math.max(size.x, size.y * 1.2, size.z, 5);
+      const dist = preview ? r * 1.7 + 2 : Math.max(16, r * 1.9 + 4);
+      controls.target.set(preview ? center.x : 0, Math.max(1, center.y * (preview ? 1 : 0.8)), preview ? center.z : 0);
+      camera.position.copy(controls.target).addScaledVector(new THREE.Vector3(0.75, 0.62, 1).normalize(), dist);
+      controls.update();
+    };
+    const sizeRenderer = () => {
+      if (!legoReady) return;
+      const host = renderer.domElement.parentElement; if (!host) return;
+      const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
+      camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h);
+    };
+    const openLego = () => {
+      if (!legoReady) return;
+      L.open = true; $("#legoModal").classList.add("open");
+      $("#lmStage").appendChild(renderer.domElement);
+      controls.enabled = true; controls.autoRotate = false;
+      sizeRenderer(); fitCamera(false); refreshGhost(); renderPalette(); setLegoMode("build"); saveLego();
+    };
+    const closeLego = () => {
+      L.open = false; $("#legoModal").classList.remove("open");
+      if (ghost) ghost.visible = false; eraseBox.visible = false;
+      $("#legoPreview").prepend(renderer.domElement);
+      controls.enabled = false; controls.autoRotate = true;
+      sizeRenderer(); fitCamera(true);
+    };
+    const undoLego = () => { if (!L.hist.length) return; L.redo.push(JSON.stringify(L.pieces)); L.pieces = JSON.parse(L.hist.pop()); rebuildAll(); tone(500, 0.06, 0, "triangle", 0.04); };
+    const redoLego = () => { if (!L.redo.length) return; L.hist.push(JSON.stringify(L.pieces)); L.pieces = JSON.parse(L.redo.pop()); rebuildAll(); tone(700, 0.06, 0, "triangle", 0.04); };
+    const rotateLego = () => { L.rot = L.rot ? 0 : 1; refreshGhost(); tone(800, 0.05, 0, "triangle", 0.03); };
 
     try {
-      const wrap = document.getElementById("legoCanvasWrap");
+      if (typeof THREE === "undefined" || !THREE.OrbitControls) throw new Error("three missing");
+      raycaster = new THREE.Raycaster(); pointer = new THREE.Vector2();
       scene = new THREE.Scene();
-      camera = new THREE.PerspectiveCamera(42, wrap.clientWidth / wrap.clientHeight, 0.1, 100);
-      camera.position.set(3.2, 2.5, 4.2);
-      camera.lookAt(0, 0.2, 0);
-
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+      camera = new THREE.PerspectiveCamera(40, 1, 0.1, 300);
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      wrap.appendChild(renderer.domElement);
+      renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      $("#legoPreview").prepend(renderer.domElement);
 
-      scene.add(new THREE.AmbientLight(0xffffff, 0.78));
-      const dl = new THREE.DirectionalLight(0xffffff, 0.65);
-      dl.position.set(4, 7, 5);
-      scene.add(dl);
+      scene.add(new THREE.HemisphereLight(0xffffff, 0xffc2da, 0.62));
+      scene.add(new THREE.AmbientLight(0xffffff, 0.18));
+      const sun = new THREE.DirectionalLight(0xffffff, 0.72);
+      sun.position.set(9, 18, 11); sun.castShadow = true;
+      sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0008;
+      Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 60 });
+      scene.add(sun);
+      const fill = new THREE.DirectionalLight(0xffe6f2, 0.25); fill.position.set(-10, 6, -6); scene.add(fill);
 
-      rootGroup = new THREE.Group();
-      scene.add(rootGroup);
-      rebuildLego3D();
+      root = new THREE.Group(); scene.add(root);
+      const bpColor = "#ffc9de";
+      basePlate = new THREE.Mesh(new THREE.BoxGeometry(HALF * 2, 0.32, HALF * 2), mat(bpColor));
+      basePlate.position.y = -0.16; basePlate.receiveShadow = true; scene.add(basePlate);
+      const edgeLine = new THREE.LineSegments(new THREE.EdgesGeometry(basePlate.geometry), lineMat(bpColor)); edgeLine.position.copy(basePlate.position); scene.add(edgeLine);
+      const studs = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.3, 0.3, 0.18, 16), mat(bpColor), HALF * HALF * 4);
+      const m4 = new THREE.Matrix4(); let k = 0;
+      for (let i = -HALF; i < HALF; i++) for (let j = -HALF; j < HALF; j++) { m4.makeTranslation(i + 0.5, 0.09, j + 0.5); studs.setMatrixAt(k++, m4); }
+      studs.receiveShadow = true; scene.add(studs);
+      eraseBox = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0xff3b5c, transparent: true, opacity: 0.35, depthWrite: false }));
+      eraseBox.visible = false; scene.add(eraseBox);
 
-      let dragging = false, px = 0, py = 0;
-      wrap.addEventListener("pointerdown", e => { dragging = true; px = e.clientX; py = e.clientY; });
-      window.addEventListener("pointerup", () => dragging = false);
-      window.addEventListener("pointermove", e => {
-        if (!dragging) return;
-        rootGroup.rotation.y += (e.clientX - px) * 0.012;
-        rootGroup.rotation.x = Math.max(-0.5, Math.min(0.6, rootGroup.rotation.x + (e.clientY - py) * 0.008));
-        px = e.clientX; py = e.clientY;
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      Object.assign(controls, { enableDamping: true, dampingFactor: 0.08, minDistance: 5, maxDistance: 55, maxPolarAngle: Math.PI * 0.47, enabled: false, autoRotate: true, autoRotateSpeed: 1.6, screenSpacePanning: true });
+      legoReady = true;
+      rebuildAll(); refreshGhost();
+      new ResizeObserver(sizeRenderer).observe($("#legoPreview"));
+      new ResizeObserver(sizeRenderer).observe($("#lmStage"));
+      sizeRenderer(); fitCamera(true);
+
+      const cv = renderer.domElement;
+      let down = null;
+      cv.addEventListener("pointermove", e => { if (L.open && !down) onHover(e); });
+      cv.addEventListener("pointerdown", e => { down = { x: e.clientX, y: e.clientY }; });
+      cv.addEventListener("pointerup", e => {
+        if (!down) return;
+        const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y); down = null;
+        if (moved < 6) { if (L.open) onClickStage(e); else openLego(); }
       });
+      cv.addEventListener("pointerleave", () => { if (ghost) ghost.visible = false; eraseBox.visible = false; });
 
-      new ResizeObserver(() => {
-        const w = wrap.clientWidth, h = wrap.clientHeight;
-        if (!w || !h) return;
-        camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h);
-      }).observe(wrap);
-
+      const ease = t => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
       const animate = () => {
         requestAnimationFrame(animate);
-        if (!dragging) rootGroup.rotation.y += 0.004;
+        const now = performance.now();
+        for (let i = anims.length - 1; i >= 0; i--) {
+          const a = anims[i], t = (now - a.t0) / a.dur;
+          if (t < 0) continue;
+          a.g.visible = true;
+          if (t >= 1) { a.g.position.y = a.to; anims.splice(i, 1); }
+          else a.g.position.y = a.from + (a.to - a.from) * ease(t);
+        }
+        controls.update();
         renderer.render(scene, camera);
       };
       animate();
+
+      $("#openLego").onclick = e => { e.stopPropagation(); openLego(); };
+      $("#lmClose").onclick = closeLego;
+      $("#lmBuild").onclick = () => setLegoMode("build");
+      $("#lmErase").onclick = () => setLegoMode("erase");
+      $("#lmRotate").onclick = rotateLego;
+      $("#lmUndo").onclick = undoLego;
+      $("#lmRedo").onclick = redoLego;
+      let clearArm = null;
+      $("#lmClear").onclick = () => {
+        const b = $("#lmClear");
+        if (!clearArm) { b.textContent = "Sure? 🗑"; b.classList.add("primary"); clearArm = setTimeout(() => { clearArm = null; b.textContent = "🗑 Clear"; b.classList.remove("primary"); }, 2500); return; }
+        clearTimeout(clearArm); clearArm = null; b.textContent = "🗑 Clear"; b.classList.remove("primary");
+        snapshot(); L.pieces = []; rebuildAll(); tone(220, 0.2, 0, "triangle", 0.06);
+      };
+      $("#lmTemplate").onchange = e => {
+        const k = e.target.value; e.target.value = ""; if (!k) return;
+        snapshot(); L.pieces = TEMPLATES[k](); rebuildAll(true); fitCamera(false);
+        L.pieces.forEach((_, i) => { if (i % 4 === 0 && i < 80) setTimeout(snapSound, i * 35); });
+      };
+      $("#lmIdea").onclick = () => {
+        const b = $("#lmIdeaBanner"); b.textContent = "💡 " + pick(IDEAS); b.classList.add("on"); sparkleSound();
+      };
+      $("#lmPhoto").onclick = () => {
+        if (ghost) ghost.visible = false; eraseBox.visible = false;
+        renderer.render(scene, camera);
+        const a = document.createElement("a"); a.download = "my-lego-build.png"; a.href = renderer.domElement.toDataURL("image/png"); a.click();
+        const f = $("#lmFlash"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); tone(1800, 0.05, 0, "square", 0.03); tone(1200, 0.08, 0.05, "square", 0.03);
+      };
     } catch (err) {
-      document.getElementById("legoCanvasWrap").innerHTML = "<p style='padding:16px'>3D preview unavailable in this browser.</p>";
+      $("#legoPreview").innerHTML = "<p style='padding:16px;font-weight:700'>The 3D LEGO Studio needs WebGL — try opening this page in Chrome or Safari. 🧱</p>";
     }
+
+    /* ---------- keyboard ---------- */
+    document.addEventListener("keydown", e => {
+      if (e.target.matches && e.target.matches("input, textarea, [contenteditable]")) return;
+      if (L.open) {
+        const k = e.key.toLowerCase();
+        if (k === "escape") closeLego();
+        else if ((e.metaKey || e.ctrlKey) && k === "z") { e.preventDefault(); e.shiftKey ? redoLego() : undoLego(); }
+        else if (k === "r") rotateLego();
+        else if (k === "e") setLegoMode("erase");
+        else if (k === "b") setLegoMode("build");
+      } else if (e.key === "Escape" && modal.classList.contains("open")) closeModal();
+    });
   </script>
 </body>
 </html>
