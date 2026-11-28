@@ -1,5 +1,5 @@
 /* Offline cache. Bump VERSION when shipping so phones pick up the new files. */
-const VERSION = "cozy-v2";
+const VERSION = "cozy-v3";
 const SHELL = ["./", "index.html", "css/app.css", "js/app.js", "js/shared.js", "js/pet.js", "js/pet-sprites.js", "js/seasonal.js",
   "fonts/death-note.ttf", "manifest.webmanifest", "icons/icon-192.png", "icons/apple-touch-icon.png"];
 const NEVER = ["supabase.co", "spotify.com", "spotifycdn.com", "open-meteo.com", "brickset.com"];
@@ -16,7 +16,12 @@ self.addEventListener("fetch", e => {
     e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put("index.html", copy)); return r; }).catch(() => caches.match("index.html")));
     return;
   }
-  // everything else: serve cached copy right away, refresh it in the background
+  // our own files: network first (fresh after every deploy), cache only as offline fallback
+  if (new URL(req.url).origin === location.origin) {
+    e.respondWith(fetch(req, { cache: "no-cache" }).then(r => { if (r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put(req, copy)); } return r; }).catch(() => caches.match(req, { ignoreSearch: true })));
+    return;
+  }
+  // third-party (fonts, CDNs): cached copy first, refresh in background
   e.respondWith(caches.match(req).then(hit => {
     const net = fetch(req).then(r => { if (r.ok || r.type === "opaque") { const copy = r.clone(); caches.open(VERSION).then(c => c.put(req, copy)); } return r; }).catch(() => hit);
     return hit || net;

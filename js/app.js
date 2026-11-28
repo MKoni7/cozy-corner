@@ -28,7 +28,7 @@
   go(new URLSearchParams(location.search).get("tab") || "home");
 
   // Offline support + faster loads once installed
-  if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {}));
 
   // iPhone: gentle "Add to Home Screen" hint in Safari
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);

@@ -76,9 +76,8 @@
     const today = torDate();
     const { data } = await sb.from("daily_notes").select("body, show_on").eq("show_on", today).maybeSingle();
     if (me.role === "him") {
-      el.innerHTML = `<div class="tn-kicker"><span>💌 Her note today</span><button id="tnPast">past notes</button></div>
-        <div class="tn-body">${data ? esc(data.body) : "<i style='font-size:1rem'>No note for today yet — write one ✍️</i>"}</div>
-        <div class="tn-actions"><button class="btn sm primary" id="tnWrite">✍️ Write her notes</button></div>`;
+      el.innerHTML = `<div class="tn-kicker"><span>💌 Her note today</span><div class="tn-links"><button id="tnPast">past notes</button><button class="btn sm primary tn-write" id="tnWrite">✍️ Write notes</button></div></div>
+        <div class="tn-body">${data ? esc(data.body) : "<span class='tn-empty'>No note for today yet — write one ✍️</span>"}</div>`;
       box("tnWrite").onclick = openWriter;
     } else if (!data) {
       el.innerHTML = `<div class="tn-kicker"><span>💌 Today's note</span><button id="tnPast">past notes</button></div><div class="tn-sealed quiet"><span class="tn-env">🌙</span><div class="tn-msg">No new note today…<br>but worddd 🩷</div></div>`;

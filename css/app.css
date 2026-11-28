@@ -20,10 +20,13 @@
 
 /* ===== Today's note ===== */
 .today-note { position: relative; border: 2.5px solid var(--border); border-radius: 12px; background: linear-gradient(135deg, #fff7fb, #ffeef6); padding: 10px 12px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
-.tn-kicker { flex-shrink: 0; font-size: .66rem; font-weight: 700; color: var(--pink-deep); text-transform: uppercase; letter-spacing: 1px; display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.tn-kicker { flex-shrink: 0; font-size: .66rem; font-weight: 700; color: var(--pink-deep); text-transform: uppercase; letter-spacing: 1px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
 .tn-kicker span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tn-kicker button { flex-shrink: 0; white-space: nowrap; border: none; background: none; color: var(--muted); font-weight: 700; font-size: .66rem; cursor: pointer; text-transform: none; letter-spacing: 0; padding: 0; text-decoration: underline dotted; text-underline-offset: 2px; }
-.tn-body { flex: 1; min-height: 0; overflow-y: auto; font-family: 'Caveat', cursive; font-size: 1.3rem; line-height: 1.25; margin-top: 4px; color: #3d2834; white-space: pre-wrap; }
+.tn-links { flex-shrink: 0; display: flex; align-items: center; gap: 10px; }
+.tn-kicker .tn-write { text-decoration: none; color: #fff; font-size: .68rem; padding: 3px 8px; letter-spacing: 0; text-transform: none; border: 2px solid var(--border); box-shadow: 2px 2px 0 var(--border); border-radius: 8px; background: var(--pink); }
+.tn-body { flex: 1; min-height: 2em; overflow-y: auto; font-family: 'Caveat', cursive; font-size: 1.4rem; line-height: 1.4; margin-top: 6px; padding-top: 2px; color: #3d2834; white-space: pre-wrap; word-break: break-word; }
+.tn-empty { font-family: 'Quicksand'; font-size: .8rem; font-weight: 700; color: var(--muted); }
 .tn-sealed { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 12px; cursor: pointer; font-weight: 700; font-size: .8rem; color: var(--muted); line-height: 1.3; }
 .tn-sealed.quiet { cursor: default; }
 .tn-msg { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
