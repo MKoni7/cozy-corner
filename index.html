@@ -6,7 +6,7 @@
   <title>Cozy Corner ✨</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cinzel:wght@700;900&family=Press+Start+2P&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cinzel:wght@700;900&family=Special+Elite&family=UnifrakturMaguntia&family=Press+Start+2P&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --card: rgba(255, 253, 249, 0.95);
@@ -217,63 +217,87 @@
     .lm-count { top: 12px; left: 12px; }
     .lm-mode { top: 12px; right: 12px; }
     .lm-idea { top: 52px; left: 50%; transform: translateX(-50%); background: var(--butter); font-size: .85rem; padding: 7px 14px; display: none; text-align: center; }
-    .lm-idea.on { display: block; }
+    .lm-idea.on { display: block; z-index: 4; }
+    .lm-ideas { position: absolute; top: 50px; left: 12px; width: min(340px, calc(100% - 24px)); max-height: calc(100% - 62px); overflow-y: auto; background: #fffdf9; border: 3px solid var(--border); border-radius: 14px; box-shadow: 4px 4px 0 var(--border); padding: 12px; z-index: 3; }
+    .ideas-h { display: flex; justify-content: space-between; align-items: center; }
+    .ideas-h b { font-size: .62rem; color: var(--pink-deep); }
+    .ideas-sub { font-size: .74rem; color: var(--muted); font-weight: 600; margin: 6px 0 10px; line-height: 1.4; }
+    .idea { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border: 2.5px solid var(--border); border-radius: 12px; margin-bottom: 8px; background: #fff7fb; box-shadow: 2px 2px 0 var(--border); }
+    .idea .ie { font-size: 1.9rem; }
+    .idea .ib { flex: 1; min-width: 0; }
+    .idea b { display: block; font-size: .88rem; }
+    .idea small { display: block; font-size: .68rem; color: var(--muted); font-weight: 700; margin: 3px 0 6px; }
+    .ibtns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .lvl { display: inline-block; padding: 0 7px; border-radius: 999px; border: 1.5px solid var(--border); margin-right: 4px; color: var(--ink); }
+    .lvl-easy { background: var(--mint); } .lvl-medium { background: var(--butter); } .lvl-tricky { background: var(--pink); color: #fff; }
+    .ideas-h2 { font-weight: 700; font-size: .8rem; margin: 12px 0 6px; }
+    .challenges { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+    .challenges button { width: 100%; text-align: left; border: 2px dashed #e7a8c3; background: #fff; border-radius: 9px; padding: 6px 9px; font-weight: 600; font-size: .76rem; cursor: pointer; }
+    .challenges button:hover { background: var(--butter); border-style: solid; }
+    .lm-guide { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); width: min(580px, calc(100% - 24px)); background: #fffdf9; border: 3px solid var(--border); border-radius: 14px; box-shadow: 4px 4px 0 var(--border); padding: 10px 14px; z-index: 2; }
+    .g-top { display: flex; justify-content: space-between; font-weight: 700; font-size: .78rem; color: var(--pink-deep); }
+    .g-bar { height: 9px; border: 2px solid var(--border); border-radius: 999px; overflow: hidden; margin: 6px 0; background: #fff; }
+    .g-bar div { height: 100%; background: repeating-linear-gradient(45deg, var(--pink) 0 6px, var(--pink-deep) 6px 12px); transition: width .4s; }
+    .g-text { font-weight: 600; font-size: .88rem; margin: 4px 0 8px; line-height: 1.4; }
+    .g-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .g-chip { display: inline-flex; align-items: center; gap: 4px; border: 2px solid var(--border); border-radius: 10px; padding: 1px 8px 1px 2px; background: #fff; font-size: .72rem; font-weight: 700; cursor: pointer; }
+    .g-chip svg { width: 30px; height: 24px; }
+    .g-chip.done { background: var(--mint); }
+    .g-btns { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
     .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
     .flash.go { animation: flash .45s ease; }
     @keyframes flash { 0% { opacity: .9; } 100% { opacity: 0; } }
 
     /* ---------- Death Note to-do ---------- */
     .death-note {
-      color: #f3e9ef; border-color: #0b090c; position: relative; overflow: hidden; padding-left: 20px;
+      color: #f2f0ee; border-color: #000; position: relative; overflow: hidden; padding: 12px 14px 12px 22px;
       background:
-        repeating-linear-gradient(115deg, rgba(255,255,255,.018) 0 2px, transparent 2px 6px),
-        radial-gradient(ellipse at 25% 10%, #2d2533 0, #17131a 60%, #0f0c11 100%);
+        radial-gradient(circle at 20% 12%, rgba(255,255,255,.07), transparent 45%),
+        repeating-radial-gradient(circle at 30% 40%, rgba(255,255,255,.014) 0 1px, transparent 1px 3px),
+        linear-gradient(160deg, #1b191c, #0b0a0c 70%);
     }
-    .death-note::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 9px; background: linear-gradient(90deg, #050405, #231c27); border-right: 1px solid #3a2f3e; }
-    .dn-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin: 0 0 4px; flex-shrink: 0; }
-    .dn-title { font-family: 'Cinzel', Georgia, serif; font-weight: 900; font-size: 1.3rem; letter-spacing: 5px; margin: 0; color: #fff; text-shadow: 0 0 10px rgba(255,158,196,.35), 2px 2px 0 #000; line-height: 1.1; }
+    .death-note::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 10px; background: linear-gradient(90deg, #000, #1d1a1f 70%, #2a262c); border-right: 1px solid #3a353d; }
+    .death-note::after { content: ''; position: absolute; inset: 5px 5px 5px 15px; border: 1px solid rgba(255,255,255,.07); border-radius: 9px; pointer-events: none; }
+    .dn-cover { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-shrink: 0; margin-bottom: 6px; }
+    .dn-title { font-family: 'UnifrakturMaguntia', 'Cinzel', serif; font-weight: 400; font-size: 2.05rem; letter-spacing: 1px; margin: 0; color: #f4f2f0; line-height: 1; text-shadow: 2px 2px 0 #000, 0 0 14px rgba(255,255,255,.14); }
     .dn-badges { display: flex; gap: 5px; }
-    .dn-badges .badge { background: #2b2230; color: #ffc2da; border-color: #6d4d60; }
-    .dn-rule {
-      margin: 2px 0 8px; font-size: .72rem; color: #cdb8c6; font-style: italic; cursor: pointer; flex-shrink: 0;
-      border-left: 2px solid var(--pink-deep); padding-left: 8px; transition: color .2s; min-height: 2.2em;
-    }
-    .dn-rule b { font-family: 'Cinzel', serif; font-style: normal; color: #ff9ec4; letter-spacing: 1px; }
-    .dn-rule:hover { color: #fff; }
+    .dn-badges .badge { background: #000; color: #f2f0ee; border-color: #77717a; font-family: 'Special Elite', monospace; font-weight: 400; }
+    .dn-howto { flex-shrink: 0; margin: 0 0 8px; cursor: pointer; font-family: 'Special Elite', monospace; color: #e9e6e3; border-top: 1px solid #3a353d; border-bottom: 1px solid #3a353d; padding: 6px 2px; min-height: 3.5em; }
+    .dn-howto-h { font-size: .76rem; letter-spacing: 3px; color: #fff; margin-bottom: 3px; }
+    .dn-howto-h span { color: #8c868a; letter-spacing: 1px; float: right; font-size: .62rem; }
+    .dn-howto-r { font-size: .72rem; line-height: 1.4; color: #cfcacc; transition: color .2s; }
+    .dn-howto:hover .dn-howto-r { color: #fff; }
     .dn-page {
       flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column;
       background:
-        linear-gradient(90deg, transparent 38px, rgba(232,93,153,.55) 38px 40px, transparent 40px),
-        repeating-linear-gradient(180deg, transparent 0 29px, #ecd6e0 29px 30px) 0 6px,
-        #fcf7f1;
-      color: #2b1d26; border-radius: 3px 10px 10px 3px; padding: 6px 12px 8px 48px;
-      box-shadow: inset 8px 0 12px -8px rgba(0,0,0,.35), 3px 3px 0 #000;
+        linear-gradient(90deg, transparent 38px, rgba(0,0,0,.14) 38px 39px, transparent 39px),
+        repeating-linear-gradient(180deg, transparent 0 29px, #cdc8bf 29px 30px) 0 6px,
+        radial-gradient(ellipse at 50% 40%, #f8f6f1 0, #e9e5db 100%);
+      color: #141114; border-radius: 2px 6px 6px 2px; padding: 6px 12px 8px 48px;
+      box-shadow: inset 10px 0 14px -10px rgba(0,0,0,.55), 0 0 0 1px #000, 3px 3px 0 #000;
     }
-    .dn-date { font-family: 'Caveat', cursive; font-size: 1.15rem; color: #9b7189; text-align: right; height: 30px; line-height: 30px; flex-shrink: 0; }
-    .todos { list-style: none; margin: 0; padding: 0 0 0 0; flex: 1; overflow-y: auto; overflow-x: visible; scrollbar-width: thin; margin-left: -40px; padding-left: 40px; }
+    .dn-date { font-family: 'Special Elite', monospace; font-size: .76rem; color: #7d7670; text-align: right; height: 30px; line-height: 32px; flex-shrink: 0; }
+    .todos { list-style: none; margin: 0 0 0 -40px; padding: 0 0 0 40px; flex: 1; overflow-y: auto; scrollbar-width: thin; }
     .todos li { display: flex; align-items: center; gap: 8px; height: 30px; position: relative; }
     .tick {
-      width: 18px; height: 18px; flex-shrink: 0; border: 2px solid #4a2c3d; border-radius: 4px; background: #fff;
-      cursor: pointer; display: grid; place-items: center; font-family: 'Caveat'; font-size: 1.2rem; color: var(--pink-deep); padding: 0; line-height: 1;
+      width: 17px; height: 17px; flex-shrink: 0; border: 1.5px solid #141114; border-radius: 1px; background: transparent;
+      cursor: pointer; display: grid; place-items: center; font-family: 'Caveat'; font-size: 1.25rem; color: #141114; padding: 0; line-height: 1;
       position: absolute; left: -32px;
     }
-    .ttext { position: relative; font-family: 'Caveat', cursive; font-size: 1.35rem; font-weight: 500; line-height: 1.2; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; transition: color .3s; }
+    .ttext { position: relative; font-family: 'Caveat', cursive; font-size: 1.4rem; font-weight: 500; line-height: 1.2; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; transition: color .3s; color: #141114; }
     .scribble { position: absolute; left: 0; top: 40%; width: 100%; height: 10px; pointer-events: none; }
     .scribble path { fill: none; stroke: var(--pink-deep); stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0; transition: stroke-dashoffset .45s ease; }
-    .todos li.done .ttext { color: #a68a9a; }
+    .todos li.done .ttext { color: #8d8689; }
     .todos li.done .scribble path { stroke-dashoffset: 0; opacity: 1; }
-    .del { margin-left: auto; border: none; background: none; cursor: pointer; font-weight: 700; color: #b493a5; font-size: 1rem; opacity: 0; transition: opacity .2s; }
+    .del { margin-left: auto; border: none; background: none; cursor: pointer; font-weight: 700; color: #8d8689; font-size: 1rem; opacity: 0; transition: opacity .2s; }
     .todos li:hover .del, .del:focus { opacity: 1; }
     .apple-pop { position: absolute; left: -12px; top: 0; font-size: 1rem; animation: applePop .9s ease forwards; pointer-events: none; }
     @keyframes applePop { 0% { transform: translateY(0) scale(.5); opacity: 0; } 30% { opacity: 1; transform: translateY(-14px) scale(1.2); } 100% { transform: translateY(-34px) scale(1); opacity: 0; } }
     .dn-write { display: flex; gap: 6px; align-items: center; flex-shrink: 0; margin-top: 4px; }
-    .dn-write input {
-      flex: 1; min-width: 0; font-family: 'Caveat', cursive; font-size: 1.3rem; border: none; border-bottom: 2px dashed #e7a8c3;
-      background: transparent; padding: 2px 4px; color: #2b1d26; outline: none;
-    }
-    .dn-write input::placeholder { color: #c7a9b8; }
-    .dn-write .btn { background: #18151b; color: #fff; box-shadow: 2px 2px 0 #e85d99; border-color: #000; }
-    .dn-empty { font-family: 'Caveat'; font-size: 1.2rem; color: #b8a0ae; }
+    .dn-write input { flex: 1; min-width: 0; font-family: 'Caveat', cursive; font-size: 1.35rem; border: none; border-bottom: 1.5px dashed #a9a197; background: transparent; padding: 2px 4px; color: #141114; outline: none; }
+    .dn-write input::placeholder { color: #a9a29a; }
+    .dn-write .btn { background: #000; color: #fff; font-family: 'Special Elite', monospace; font-weight: 400; box-shadow: 2px 2px 0 #e85d99; border-color: #000; }
+    .dn-empty { font-family: 'Caveat'; font-size: 1.25rem; color: #9a938d; }
 
     /* ---------- Song of the day ---------- */
     .music { flex: 1; min-height: 0; display: flex; gap: 14px; align-items: center; padding: 8px 12px; border: 2.5px solid var(--border); border-radius: 12px; background: linear-gradient(135deg, #ffe3ef, #efe3ff); }
@@ -402,7 +426,8 @@
       .top { padding: 7px 16px; }
       .card { padding: 8px 12px 10px; }
       .head { margin-bottom: 6px; }
-      .dn-rule { margin-bottom: 5px; }
+      .dn-howto { margin-bottom: 5px; min-height: 0; }
+      .dn-title { font-size: 1.75rem; }
       .grid { grid-template-rows: 0.9fr 1.28fr 0.72fr; }
       .m-kicker { display: none; }
       .music { padding: 6px 10px; }
@@ -529,18 +554,18 @@
 
       <!-- Death Note to-do -->
       <section class="card c-todo death-note">
-        <div class="dn-head">
-          <h2 class="dn-title">TO-DO NOTE</h2>
+        <div class="dn-cover">
+          <h2 class="dn-title">To-Do Note</h2>
           <div class="dn-badges"><span class="badge" id="appleCount" title="Apples earned — Ryuk approves">🍎 0</span><span class="badge" id="todoCount">0 / 0</span></div>
         </div>
-        <p class="dn-rule" id="dnRule" title="Tap for the next rule"></p>
+        <div class="dn-howto" id="dnRule" title="Tap for the next rule"></div>
         <div class="dn-page">
           <div class="dn-date" id="dnDate"></div>
           <ul class="todos" id="todoList"></ul>
           <div class="dn-write">
             <input id="todoIn" maxlength="60" placeholder="Write a task's name here…" />
-            <button class="btn sm" id="addBtn">✒️ Write</button>
-            <button class="btn sm" id="clearDone" title="Erase finished tasks">🧽</button>
+            <button class="btn sm" id="addBtn">✒ Write</button>
+            <button class="btn sm" id="clearDone" title="Erase finished tasks">Erase</button>
           </div>
         </div>
       </section>
@@ -616,14 +641,7 @@
           <button class="btn" id="lmRotate" title="Rotate brick (R)">↻ Rotate</button>
           <button class="btn" id="lmUndo" title="Undo (Ctrl/Cmd+Z)">↩ Undo</button>
           <button class="btn" id="lmRedo" title="Redo">↪ Redo</button>
-          <select id="lmTemplate" aria-label="Load a ready-made build">
-            <option value="">📦 Load a build…</option>
-            <option value="flower">🌸 Flower Pot</option>
-            <option value="heart">💗 Pixel Heart</option>
-            <option value="car">🏎️ Pink F1 Car</option>
-            <option value="castle">🏰 Princess Castle</option>
-          </select>
-          <button class="btn sec" id="lmIdea">💡 Idea</button>
+          <button class="btn sec" id="lmIdea">💡 Ideas &amp; Guides</button>
           <button class="btn mint" id="lmPhoto">📸 Photo</button>
           <button class="btn" id="lmClear">🗑 Clear</button>
           <button class="btn primary" id="lmClose">Done ♥</button>
@@ -644,6 +662,8 @@
           <div class="lm-float lm-count" id="lmCount">0 bricks</div>
           <div class="lm-float lm-mode" id="lmModeTag">🧱 Building</div>
           <div class="lm-float lm-idea" id="lmIdeaBanner"></div>
+          <div class="lm-ideas" id="lmIdeas" hidden></div>
+          <div class="lm-guide" id="lmGuide" hidden></div>
           <div class="flash" id="lmFlash"></div>
         </div>
       </div>
@@ -658,7 +678,7 @@
        ===================================================== */
     const CONFIG = {
       siteTitle: "Cozy Corner ✨",
-      herName: "",                 // e.g. "Sarah" — used in the greeting ("beautiful" if empty)
+      herName: "Mariam",           // e.g. "Sarah" — used in the greeting ("beautiful" if empty)
       togetherSince: "",           // e.g. "2024-02-14" — shows "together for N days" in Our Spot
       spotifyClientId: "",         // optional: Spotify app Client ID → enables the "Live" tab (what she's playing right now)
       playlistUrl: "https://open.spotify.com",
@@ -813,7 +833,7 @@
     let ruleIdx = 0;
     const showRule = () => {
       const roman = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"][ruleIdx] || ruleIdx + 1;
-      $("#dnRule").innerHTML = `<b>RULE ${roman}.</b> ${esc(CONFIG.rules[ruleIdx])}`;
+      $("#dnRule").innerHTML = `<div class="dn-howto-h">HOW TO USE IT <span>${roman} / ${CONFIG.rules.length} · tap</span></div><div class="dn-howto-r">${esc(CONFIG.rules[ruleIdx])}</div>`;
     };
     showRule();
     $("#dnRule").onclick = () => { ruleIdx = (ruleIdx + 1) % CONFIG.rules.length; showRule(); };
@@ -1278,62 +1298,74 @@
     const L = { sel: "2x2", color: "#ff9ec4", rot: 0, mode: "build", pieces: [], hist: [], redo: [], open: false };
     const fp = (t, r) => r ? { w: TYPES[t].d, d: TYPES[t].w } : { w: TYPES[t].w, d: TYPES[t].d };
 
-    const TEMPLATES = {
-      heart() {
-        const rows = ["....#....", "...###...", "..#####..", ".#######.", "#########", "#########", ".###.###.", "..#...#.."];
-        const out = [];
-        rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === "#") out.push({ t: "1x1", c: y % 2 ? "#e85d99" : "#ff9ec4", x: x - 4, z: 0, y: y * 3, r: 0 }); }));
-        return out;
-      },
-      flower() {
-        const o = [];
-        for (let l = 0; l < 3; l++) {
-          const c = l % 2 ? "#ffb3d1" : "#e85d99";
-          if (l % 2 === 0) o.push({ t: "2x4", c, x: -2, z: -2, y: l * 3, r: 0 }, { t: "2x4", c, x: 0, z: -2, y: l * 3, r: 0 });
-          else o.push({ t: "2x4", c, x: -2, z: -2, y: l * 3, r: 1 }, { t: "2x4", c, x: -2, z: 0, y: l * 3, r: 1 });
-        }
-        o.push({ t: "p2x4", c: "#4a2c3d", x: -2, z: -2, y: 9, r: 0 }, { t: "p2x4", c: "#4a2c3d", x: 0, z: -2, y: 9, r: 0 });
-        [10, 13, 16].forEach(y => o.push({ t: "1x1", c: "#5fc98f", x: -1, z: -1, y, r: 0 }));
-        o.push({ t: "p1x2", c: "#9be8bc", x: 0, z: -1, y: 14, r: 1 }, { t: "p1x2", c: "#9be8bc", x: -3, z: -1, y: 17, r: 1 });
-        o.push({ t: "1x1", c: "#ffd84d", x: -1, z: -1, y: 19, r: 0 });
-        [[-2, -1], [0, -1], [-1, -2], [-1, 0]].forEach(([x, z]) => o.push({ t: "round", c: "#ff9ec4", x, z, y: 19, r: 0 }));
-        o.push({ t: "flower", c: "#e85d99", x: -1, z: -1, y: 22, r: 0 });
-        o.push({ t: "flower", c: "#d8c8f5", x: 1, z: 1, y: 10, r: 0 }, { t: "flower", c: "#ffffff", x: -2, z: 0, y: 10, r: 0 }, { t: "flower", c: "#ffd84d", x: 0, z: -2, y: 10, r: 0 });
-        return o;
-      },
-      car() {
-        const pk = "#ff9ec4", hot = "#e85d99", lav = "#d8c8f5", blk = "#4a2c3d";
-        return [
-          { t: "round", c: blk, x: -4, z: -2, y: 0, r: 0 }, { t: "round", c: blk, x: -4, z: 1, y: 0, r: 0 },
-          { t: "round", c: blk, x: 2, z: -2, y: 0, r: 0 }, { t: "round", c: blk, x: 2, z: 1, y: 0, r: 0 },
-          { t: "p2x4", c: pk, x: -4, z: -1, y: 1, r: 1 }, { t: "p2x4", c: pk, x: 0, z: -1, y: 1, r: 1 },
-          { t: "p1x2", c: lav, x: 4, z: -2, y: 0, r: 0 }, { t: "p1x2", c: lav, x: 4, z: 0, y: 0, r: 0 },
-          { t: "2x2", c: hot, x: -2, z: -1, y: 2, r: 0 }, { t: "p2x2", c: hot, x: 0, z: -1, y: 2, r: 0 }, { t: "t2x2", c: pk, x: 2, z: -1, y: 2, r: 0 },
-          { t: "round", c: "#fff2b2", x: -2, z: -1, y: 5, r: 0 },
-          { t: "1x1", c: hot, x: -4, z: -1, y: 2, r: 0 }, { t: "1x1", c: hot, x: -4, z: 0, y: 2, r: 0 },
-          { t: "p1x2", c: lav, x: -4, z: -2, y: 5, r: 0 }, { t: "p1x2", c: lav, x: -4, z: 0, y: 5, r: 0 },
-          { t: "flower", c: "#ffffff", x: 0, z: 0, y: 3, r: 0 }
-        ];
-      },
-      castle() {
-        const o = [], wall = "#ffd6e7", tower = "#ff9ec4", roof = "#b89ee6";
-        for (let l = 0; l < 3; l++) {
-          const c = l === 2 ? "#ffffff" : wall, y = l * 3;
-          if (l === 0) o.push({ t: "1x1", c, x: -2, z: -3, y, r: 0 }, { t: "1x1", c: "#4a2c3d", x: -1, z: -3, y, r: 0 }, { t: "1x1", c: "#4a2c3d", x: 0, z: -3, y, r: 0 }, { t: "1x1", c, x: 1, z: -3, y, r: 0 });
-          else o.push({ t: "1x4", c, x: -2, z: -3, y, r: 1 });
-          o.push({ t: "1x4", c, x: -2, z: 2, y, r: 1 }, { t: "1x4", c, x: -3, z: -2, y, r: 0 }, { t: "1x4", c, x: 2, z: -2, y, r: 0 });
-        }
-        [[-4, -4], [2, -4], [-4, 2], [2, 2]].forEach(([x, z]) => {
-          for (let l = 0; l < 5; l++) o.push({ t: "2x2", c: l % 2 ? "#ffb3d1" : tower, x, z, y: l * 3, r: 0 });
-          o.push({ t: "p2x2", c: roof, x, z, y: 15, r: 0 }, { t: "round", c: roof, x, z, y: 16, r: 0 }, { t: "flower", c: "#ffd84d", x, z, y: 19, r: 0 });
-        });
-        [[-2, -2], [0, -2], [-2, 0], [0, 0]].forEach(([x, z]) => o.push({ t: "p2x2", c: "#d8c8f5", x, z, y: 9, r: 0 }));
-        o.push({ t: "2x2", c: tower, x: -1, z: -1, y: 10, r: 0 }, { t: "2x2", c: "#ffb3d1", x: -1, z: -1, y: 13, r: 0 }, { t: "p2x2", c: roof, x: -1, z: -1, y: 16, r: 0 },
-          { t: "round", c: roof, x: -1, z: -1, y: 17, r: 0 }, { t: "round", c: roof, x: -1, z: -1, y: 20, r: 0 }, { t: "flower", c: "#e85d99", x: -1, z: -1, y: 23, r: 0 });
-        return o;
-      }
-    };
-    L.pieces = store.get("cozy_lego_v2", null) || TEMPLATES.flower();
+    const gp = (t, c, x, z, y, r = 0) => ({ t, c, x, z, y, r });
+    const PK = "#ff9ec4", HOT = "#e85d99", PK2 = "#ffb3d1", LAV = "#d8c8f5", LAV2 = "#b89ee6", WHT = "#ffffff", YEL = "#ffd84d", BUT = "#fff2b2", DARK = "#4a2c3d", GRN = "#5fc98f", MNT = "#9be8bc", PCH = "#ffb38a", RED = "#ff6b81";
+    const heartSteps = (() => {
+      const rows = ["....#....", "...###...", "..#####..", ".#######.", "#########", "#########", ".###.###.", "..#...#.."];
+      const row = y => [...rows[y]].flatMap((ch, x) => ch === "#" ? [gp("1x1", y % 2 ? HOT : PK, x - 4, 0, y * 3)] : []);
+      const txt = ["Start at the tip of the heart: one pink 1×1 brick, then three hot-pink 1×1s on top of it.", "Keep it growing — a row of five, then a row of seven. You can already see the shape! 💗", "The widest part: two full rows of nine bricks.", "Last step — the two round bumps on top. Aww, look at that! 🥰"];
+      return [0, 1, 2, 3].map(i => ({ txt: txt[i], p: [...row(i * 2), ...row(i * 2 + 1)] }));
+    })();
+    const corners = [[-4, -4], [2, -4], [-4, 2], [2, 2]];
+    const GUIDES = [
+      { id: "flower", e: "🌸", n: "Flower Pot", lvl: "Easy", steps: [
+        { txt: "Start the pot: put two hot-pink 2×4 bricks side by side.", p: [gp("2x4", HOT, -2, -2, 0), gp("2x4", HOT, 0, -2, 0)] },
+        { txt: "The next layer goes the other way — that's the secret to strong LEGO builds!", p: [gp("2x4", PK2, -2, -2, 3, 1), gp("2x4", PK2, -2, 0, 3, 1)] },
+        { txt: "One more layer, back the first way.", p: [gp("2x4", HOT, -2, -2, 6), gp("2x4", HOT, 0, -2, 6)] },
+        { txt: "Fill it with soil: two dark 2×4 plates on top.", p: [gp("p2x4", DARK, -2, -2, 9), gp("p2x4", DARK, 0, -2, 9)] },
+        { txt: "Grow the stem: stack three green 1×1 bricks in the middle.", p: [gp("1x1", GRN, -1, -1, 10), gp("1x1", GRN, -1, -1, 13), gp("1x1", GRN, -1, -1, 16)] },
+        { txt: "Add two leaves sticking out of the stem. 🍃", p: [gp("p1x2", MNT, 0, -1, 14, 1), gp("p1x2", MNT, -3, -1, 17, 1)] },
+        { txt: "The flower: a yellow 1×1 on top of the stem, then four pink round petals around it.", p: [gp("1x1", YEL, -1, -1, 19), gp("round", PK, -2, -1, 19), gp("round", PK, 0, -1, 19), gp("round", PK, -1, -2, 19), gp("round", PK, -1, 0, 19)] },
+        { txt: "Finish with a flower on top, and plant three tiny flowers in the soil. 🌼", p: [gp("flower", HOT, -1, -1, 22), gp("flower", LAV, 1, 1, 10), gp("flower", WHT, -2, 0, 10), gp("flower", YEL, 0, -2, 10)] }
+      ] },
+      { id: "heart", e: "💗", n: "Pixel Heart", lvl: "Easy", steps: heartSteps },
+      { id: "cake", e: "🎂", n: "Birthday Cake", lvl: "Easy", steps: [
+        { txt: "The bottom of the cake: two pink 2×4 bricks side by side.", p: [gp("2x4", PK, -2, -2, 0), gp("2x4", PK, 0, -2, 0)] },
+        { txt: "Frosting time! Two white 2×4 plates on top.", p: [gp("p2x4", WHT, -2, -2, 3), gp("p2x4", WHT, 0, -2, 3)] },
+        { txt: "The top tier: one lavender 2×2 brick right in the middle.", p: [gp("2x2", LAV, -1, -1, 4)] },
+        { txt: "More frosting: a white 2×2 plate on the top tier.", p: [gp("p2x2", WHT, -1, -1, 7)] },
+        { txt: "Candles! A white round brick on each corner of the bottom tier.", p: [gp("round", WHT, -2, -2, 4), gp("round", WHT, 1, -2, 4), gp("round", WHT, -2, 1, 4), gp("round", WHT, 1, 1, 4)] },
+        { txt: "Light the candles — a yellow flower on each one. 🕯️", p: [gp("flower", YEL, -2, -2, 7), gp("flower", YEL, 1, -2, 7), gp("flower", YEL, -2, 1, 7), gp("flower", YEL, 1, 1, 7)] },
+        { txt: "Cherries on top! 🍒 Make a wish, Mariam.", p: [gp("flower", RED, -1, -1, 8), gp("flower", PK, 0, 0, 8)] }
+      ] },
+      { id: "podium", e: "🏆", n: "F1 Podium", lvl: "Easy", steps: [
+        { txt: "The winner's step: stack three yellow 2×2 bricks.", p: [gp("2x2", YEL, -1, -1, 0), gp("2x2", YEL, -1, -1, 3), gp("2x2", YEL, -1, -1, 6)] },
+        { txt: "P2 on the left: two lavender 2×2 bricks.", p: [gp("2x2", LAV, -3, -1, 0), gp("2x2", LAV, -3, -1, 3)] },
+        { txt: "P3 on the right: one peach 2×2 brick.", p: [gp("2x2", PCH, 1, -1, 0)] },
+        { txt: "Top each step with a plate — hot pink for the winner!", p: [gp("p2x2", HOT, -1, -1, 9), gp("p2x2", WHT, -3, -1, 6), gp("p2x2", WHT, 1, -1, 3)] },
+        { txt: "Trophies! A flower on each step. 🏆 P1 is obviously you.", p: [gp("flower", YEL, -1, -1, 10), gp("flower", LAV, -3, -1, 7), gp("flower", PCH, 1, -1, 4)] }
+      ] },
+      { id: "bench", e: "🌅", n: "Our Spot Bench", lvl: "Easy", steps: [
+        { txt: "Four little legs: dark 1×1 bricks at the corners.", p: [gp("1x1", DARK, -2, -1, 0), gp("1x1", DARK, 1, -1, 0), gp("1x1", DARK, -2, 0, 0), gp("1x1", DARK, 1, 0, 0)] },
+        { txt: "The seat: one pink 2×4 plate laid the long way across the legs.", p: [gp("p2x4", PK, -2, -1, 3, 1)] },
+        { txt: "The backrest: two hot-pink 1×4 bricks stacked along the back.", p: [gp("1x4", HOT, -2, 0, 4, 1), gp("1x4", HOT, -2, 0, 7, 1)] },
+        { txt: "A lamp post for sunset: three lavender round bricks and a yellow flower lamp.", p: [gp("round", LAV, 3, 0, 0), gp("round", LAV, 3, 0, 3), gp("round", LAV, 3, 0, 6), gp("flower", YEL, 3, 0, 9)] },
+        { txt: "Plant some flowers around Our Spot. 🌸", p: [gp("flower", PK, -4, -1, 0), gp("flower", WHT, -4, 1, 0), gp("flower", HOT, 0, -3, 0)] },
+        { txt: "A tiny heart cushion on the seat for us. 💗", p: [gp("1x1", RED, -1, -1, 4)] }
+      ] },
+      { id: "car", e: "🏎️", n: "Pink F1 Car", lvl: "Medium", steps: [
+        { txt: "Four black round wheels — two at the back, two at the front.", p: [gp("round", DARK, -4, -2, 0), gp("round", DARK, -4, 1, 0), gp("round", DARK, 2, -2, 0), gp("round", DARK, 2, 1, 0)] },
+        { txt: "The chassis: two pink 2×4 plates laid the long way between the wheels (they'll float into place).", p: [gp("p2x4", PK, -4, -1, 1, 1), gp("p2x4", PK, 0, -1, 1, 1)] },
+        { txt: "Front wing: two lavender 1×2 plates at the nose.", p: [gp("p1x2", LAV, 4, -2, 0), gp("p1x2", LAV, 4, 0, 0)] },
+        { txt: "The cockpit and nose: a hot-pink 2×2 brick, a 2×2 plate, and a smooth tile at the front.", p: [gp("2x2", HOT, -2, -1, 2), gp("p2x2", HOT, 0, -1, 2), gp("t2x2", PK, 2, -1, 2)] },
+        { txt: "Your driver! A yellow round helmet in the cockpit.", p: [gp("round", BUT, -2, -1, 5)] },
+        { txt: "Rear wing: two hot-pink 1×1 pillars, then two lavender 1×2 plates on top.", p: [gp("1x1", HOT, -4, -1, 2), gp("1x1", HOT, -4, 0, 2), gp("p1x2", LAV, -4, -2, 5), gp("p1x2", LAV, -4, 0, 5)] },
+        { txt: "Finishing touch: a white flower sticker on the nose. Lights out and away we go! 🏁", p: [gp("flower", WHT, 0, 0, 3)] }
+      ] },
+      { id: "castle", e: "🏰", n: "Princess Castle", lvl: "Tricky", steps: [
+        { txt: "The front wall with a door: four 1×1 bricks — the middle two dark for the door.", p: [gp("1x1", "#ffd6e7", -2, -3, 0), gp("1x1", DARK, -1, -3, 0), gp("1x1", DARK, 0, -3, 0), gp("1x1", "#ffd6e7", 1, -3, 0)] },
+        { txt: "The back and side walls: three pale-pink 1×4 bricks.", p: [gp("1x4", "#ffd6e7", -2, 2, 0, 1), gp("1x4", "#ffd6e7", -3, -2, 0), gp("1x4", "#ffd6e7", 2, -2, 0)] },
+        { txt: "Second layer of walls — the front is one long 1×4 over the door.", p: [gp("1x4", "#ffd6e7", -2, -3, 3, 1), gp("1x4", "#ffd6e7", -2, 2, 3, 1), gp("1x4", "#ffd6e7", -3, -2, 3), gp("1x4", "#ffd6e7", 2, -2, 3)] },
+        { txt: "Top layer of walls in white.", p: [gp("1x4", WHT, -2, -3, 6, 1), gp("1x4", WHT, -2, 2, 6, 1), gp("1x4", WHT, -3, -2, 6), gp("1x4", WHT, 2, -2, 6)] },
+        { txt: "Four towers: stack five 2×2 bricks in each corner (tip: try ✨ Place for me if it's a lot!).", p: corners.flatMap(([x, z]) => [0, 1, 2, 3, 4].map(l => gp("2x2", l % 2 ? PK2 : PK, x, z, l * 3))) },
+        { txt: "Tower roofs: a purple plate, a round brick and a yellow flower on each tower.", p: corners.flatMap(([x, z]) => [gp("p2x2", LAV2, x, z, 15), gp("round", LAV2, x, z, 16), gp("flower", YEL, x, z, 19)]) },
+        { txt: "The roof: four lavender 2×2 plates cover the castle.", p: [[-2, -2], [0, -2], [-2, 0], [0, 0]].map(([x, z]) => gp("p2x2", LAV, x, z, 9)) },
+        { txt: "The keep: a tall centre tower with a pointy top and a pink flower flag. Fit for a princess! 👑", p: [gp("2x2", PK, -1, -1, 10), gp("2x2", PK2, -1, -1, 13), gp("p2x2", LAV2, -1, -1, 16), gp("round", LAV2, -1, -1, 17), gp("round", LAV2, -1, -1, 20), gp("flower", HOT, -1, -1, 23)] }
+      ] }
+    ];
+    const guideById = id => GUIDES.find(g => g.id === id);
+    const flatten = g => g.steps.flatMap(s => s.p.map(p => ({ ...p })));
+    L.pieces = store.get("cozy_lego_v2", null) || flatten(GUIDES[0]);
 
     let scene, camera, renderer, controls, root, basePlate, ghost, eraseBox, legoReady = false, raycaster, pointer;
     const pieceGroups = new Map(), hitMeshes = [], anims = [];
@@ -1385,6 +1417,7 @@
       const n = L.pieces.length, txt = `${n} brick${n === 1 ? "" : "s"}`;
       $("#legoCount").textContent = txt; $("#lmCount").textContent = "🧱 " + txt;
       $("#lmUndo").disabled = !L.hist.length; $("#lmRedo").disabled = !L.redo.length;
+      if (G) renderGuide(false);
     };
     const rebuildAll = (animate = false) => {
       anims.length = 0;
@@ -1411,7 +1444,9 @@
       if (Math.abs(n.y) < 0.5) p.addScaledVector(n, 0.5);
       let x = Math.floor(p.x) - Math.floor((f.w - 1) / 2), z = Math.floor(p.z) - Math.floor((f.d - 1) / 2);
       x = Math.max(-HALF, Math.min(HALF - f.w, x)); z = Math.max(-HALF, Math.min(HALF - f.d, z));
-      const y = topAt(x, z, f.w, f.d);
+      let y = topAt(x, z, f.w, f.d);
+      const st = G && !G.done ? curStep() : null;
+      if (st) { const m = remainingOf(st).find(tp => tp.t === L.sel && tp.x === x && tp.z === z && fp(tp.t, tp.r).w === f.w); if (m) y = m.y; }
       return y + TYPES[L.sel].h > MAXH ? null : { x, y, z };
     };
     const refreshGhost = () => {
@@ -1436,6 +1471,101 @@
         ghost.position.set(t.x + f.w / 2, t.y * P + h / 2, t.z + f.d / 2); ghost.visible = true; ghost.userData.t = t;
       }
     };
+    /* ---------- step-by-step guides ---------- */
+    let G = store.get("cozy_guide", null);
+    if (G && !guideById(G.id)) G = null;
+    let guideGroup = null, guideAdvancing = false;
+    const pulseMats = {};
+    const pulseMat = c => pulseMats[c] || (pulseMats[c] = new THREE.MeshStandardMaterial({ color: c, transparent: true, opacity: 0.4, depthWrite: false, emissive: new THREE.Color(c), emissiveIntensity: 0.35 }));
+    const samePiece = (a, b) => a.t === b.t && a.x === b.x && a.z === b.z && a.y === b.y && fp(a.t, a.r).w === fp(b.t, b.r).w;
+    const remainingOf = step => step.p.filter(tp => !L.pieces.some(q => samePiece(q, tp)));
+    const curStep = () => G && guideById(G.id).steps[G.step];
+    const saveGuide = () => store.set("cozy_guide", G);
+    const selectPiece = tp => { L.sel = tp.t; L.color = tp.c; L.rot = tp.r; if (L.mode !== "build") setLegoMode("build"); renderPalette(); refreshGhost(); };
+    const renderGuide = autoSelect => {
+      if (!legoReady) return;
+      if (guideGroup) { scene.remove(guideGroup); guideGroup = null; }
+      const box = $("#lmGuide");
+      if (!G) { box.hidden = true; return; }
+      const g = guideById(G.id), total = g.steps.length;
+      box.hidden = false;
+      if (G.done) {
+        box.innerHTML = `<div class="g-top"><span>${g.e} ${g.n}</span><span>Finished! 🎉</span></div><div class="g-bar"><div style="width:100%"></div></div>
+          <p class="g-text">You built the ${g.n}! So proud of you, ${esc(CONFIG.herName || "beautiful")} 🩷 Snap a photo to keep it forever.</p>
+          <div class="g-btns"><button class="btn mint sm" data-g="photo">📸 Photo</button><button class="btn sm" data-g="restart">↺ Build it again</button><button class="btn primary sm" data-g="exit">Done ♥</button></div>`;
+      } else {
+        const step = g.steps[G.step], rem = remainingOf(step);
+        guideGroup = new THREE.Group();
+        if (!pulseMats.__line) pulseMats.__line = new THREE.LineBasicMaterial({ color: 0xe85d99, transparent: true });
+        rem.forEach(tp => {
+          const pg = buildPiece(tp, pulseMat(tp.c)), T = TYPES[tp.t], f = fp(tp.t, tp.r);
+          const og = geo(`tgt${f.w}x${f.d}x${T.h}`, () => new THREE.EdgesGeometry(new THREE.BoxGeometry(f.w - 0.02, T.h * P + 0.02, f.d - 0.02)));
+          pg.add(new THREE.LineSegments(og, pulseMats.__line));
+          guideGroup.add(pg);
+        });
+        scene.add(guideGroup);
+        const groups = [];
+        step.p.forEach(tp => { const k = tp.t + tp.c + fp(tp.t, tp.r).w; let gr = groups.find(x => x.k === k); if (!gr) groups.push(gr = { k, tp, n: 0, done: 0 }); gr.n++; if (!rem.includes(tp)) gr.done++; });
+        const pct = ((G.step + (step.p.length - rem.length) / step.p.length) / total) * 100;
+        box.innerHTML = `<div class="g-top"><span>${g.e} ${g.n}</span><span>Step ${G.step + 1} of ${total}</span></div>
+          <div class="g-bar"><div style="width:${pct}%"></div></div>
+          <p class="g-text">${step.txt}</p>
+          <div class="g-chips">${groups.map((gr, i) => `<button class="g-chip ${gr.done === gr.n ? "done" : ""}" data-chip="${i}" title="Pick this brick">${pieceIcon(gr.tp.t, gr.tp.c)}<span>${TYPES[gr.tp.t].n} · ${gr.done}/${gr.n}${gr.done === gr.n ? " ✓" : ""}</span></button>`).join("")}</div>
+          <div class="g-btns"><button class="btn sm" data-g="back" ${G.step === 0 ? "disabled" : ""}>◀ Back</button><button class="btn sm sec" data-g="auto">✨ Place for me</button><button class="btn sm" data-g="next">${rem.length ? "Skip ▶" : "Next ▶"}</button><button class="btn sm" data-g="exit" title="Stop the guide (keeps your bricks)">✕</button></div>`;
+        box.querySelectorAll("[data-chip]").forEach(b => b.onclick = () => { const gr = groups[+b.dataset.chip]; selectPiece(rem.find(tp => tp.t === gr.tp.t && tp.c === gr.tp.c) || gr.tp); });
+        if (autoSelect && rem.length) selectPiece(rem[0]);
+      }
+      box.querySelectorAll("[data-g]").forEach(b => b.onclick = () => guideAction(b.dataset.g));
+    };
+    const guideAfterPlace = () => {
+      if (!G || G.done) return;
+      const g = guideById(G.id);
+      renderGuide(true);
+      if (remainingOf(g.steps[G.step]).length || guideAdvancing) return;
+      guideAdvancing = true; sparkleSound();
+      setTimeout(() => {
+        guideAdvancing = false; if (!G || G.done) return;
+        if (G.step < g.steps.length - 1) G.step++;
+        else { G.done = true; [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.3, i * 0.1, "triangle", 0.06)); }
+        saveGuide(); renderGuide(true);
+      }, 750);
+    };
+    const startGuide = id => {
+      snapshot(); G = { id, step: 0 }; saveGuide(); L.pieces = []; rebuildAll();
+      $("#lmIdeas").hidden = true; $("#lmIdeaBanner").classList.remove("on"); fitCamera(false); renderGuide(true);
+    };
+    const buildInstant = id => {
+      snapshot(); G = null; saveGuide(); L.pieces = flatten(guideById(id)); rebuildAll(true); fitCamera(false);
+      $("#lmIdeas").hidden = true;
+      L.pieces.forEach((_, i) => { if (i % 4 === 0 && i < 80) setTimeout(snapSound, i * 35); });
+    };
+    const guideAction = a => {
+      const g = G && guideById(G.id); if (!g) return;
+      if (a === "back") G.step = Math.max(0, G.step - 1);
+      else if (a === "next") { if (G.step < g.steps.length - 1) G.step++; else G.done = true; }
+      else if (a === "auto") {
+        const rem = remainingOf(g.steps[G.step]);
+        if (rem.length) { snapshot(); rem.forEach((tp, i) => { const p = { ...tp }; L.pieces.push(p); addGroup(p, true, i * 70); setTimeout(snapSound, i * 70); }); saveLego(); }
+        guideAfterPlace(); return;
+      }
+      else if (a === "exit") G = null;
+      else if (a === "restart") { startGuide(g.id); return; }
+      else if (a === "photo") { $("#lmPhoto").click(); return; }
+      saveGuide(); renderGuide(true);
+    };
+    const renderIdeas = () => {
+      const box = $("#lmIdeas");
+      box.innerHTML = `<div class="ideas-h"><b class="px">💡 WHAT TO BUILD?</b><button class="btn sm" data-x aria-label="Close">✕</button></div>
+        <p class="ideas-sub"><b>Guide me</b> shows glowing bricks to follow, step by step (it starts on a fresh plate — Undo brings your old build back). <b>Instant</b> pops the finished build in.</p>
+        ${GUIDES.map(g => `<div class="idea"><div class="ie">${g.e}</div><div class="ib"><b>${g.n}</b><small><span class="lvl lvl-${g.lvl.toLowerCase()}">${g.lvl}</span>${g.steps.length} steps · ${flatten(g).length} bricks</small><div class="ibtns"><button class="btn sm primary" data-guide="${g.id}">▶ Guide me</button><button class="btn sm" data-instant="${g.id}">✨ Instant</button></div></div></div>`).join("")}
+        <div class="ideas-h2">🎯 Free-build challenges</div>
+        <ul class="challenges">${IDEAS.map((t, i) => `<li><button data-ch="${i}">${t}</button></li>`).join("")}</ul>`;
+      box.querySelector("[data-x]").onclick = () => { box.hidden = true; };
+      box.querySelectorAll("[data-guide]").forEach(b => b.onclick = () => startGuide(b.dataset.guide));
+      box.querySelectorAll("[data-instant]").forEach(b => b.onclick = () => buildInstant(b.dataset.instant));
+      box.querySelectorAll("[data-ch]").forEach(b => b.onclick = () => { const bn = $("#lmIdeaBanner"); bn.textContent = "🎯 " + IDEAS[+b.dataset.ch]; bn.classList.add("on"); box.hidden = true; sparkleSound(); });
+    };
+
     const onClickStage = ev => {
       onHover(ev);
       if (L.mode === "erase") {
@@ -1446,7 +1576,7 @@
         const t = ghost.userData.t; snapshot();
         const p = { t: L.sel, c: L.color, x: t.x, y: t.y, z: t.z, r: L.rot };
         L.pieces.push(p); addGroup(p, true); saveLego(); snapSound();
-        ghost.visible = false;
+        ghost.visible = false; guideAfterPlace();
         setTimeout(() => onHover(ev), 280);
       }
     };
@@ -1492,10 +1622,11 @@
       L.open = true; $("#legoModal").classList.add("open");
       $("#lmStage").appendChild(renderer.domElement);
       controls.enabled = true; controls.autoRotate = false;
-      sizeRenderer(); fitCamera(false); refreshGhost(); renderPalette(); setLegoMode("build"); saveLego();
+      sizeRenderer(); fitCamera(false); refreshGhost(); renderPalette(); setLegoMode("build"); saveLego(); renderGuide(true);
     };
     const closeLego = () => {
-      L.open = false; $("#legoModal").classList.remove("open");
+      L.open = false; $("#legoModal").classList.remove("open"); $("#lmIdeas").hidden = true;
+      if (guideGroup) { scene.remove(guideGroup); guideGroup = null; }
       if (ghost) ghost.visible = false; eraseBox.visible = false;
       $("#legoPreview").prepend(renderer.domElement);
       controls.enabled = false; controls.autoRotate = true;
@@ -1566,6 +1697,8 @@
           if (t >= 1) { a.g.position.y = a.to; anims.splice(i, 1); }
           else a.g.position.y = a.from + (a.to - a.from) * ease(t);
         }
+        const pu = 0.25 + 0.3 * (1 + Math.sin(now / 220)) / 2;
+        for (const k in pulseMats) pulseMats[k].opacity = k === "__line" ? 0.5 + pu : pu;
         controls.update();
         renderer.render(scene, camera);
       };
@@ -1585,14 +1718,7 @@
         clearTimeout(clearArm); clearArm = null; b.textContent = "🗑 Clear"; b.classList.remove("primary");
         snapshot(); L.pieces = []; rebuildAll(); tone(220, 0.2, 0, "triangle", 0.06);
       };
-      $("#lmTemplate").onchange = e => {
-        const k = e.target.value; e.target.value = ""; if (!k) return;
-        snapshot(); L.pieces = TEMPLATES[k](); rebuildAll(true); fitCamera(false);
-        L.pieces.forEach((_, i) => { if (i % 4 === 0 && i < 80) setTimeout(snapSound, i * 35); });
-      };
-      $("#lmIdea").onclick = () => {
-        const b = $("#lmIdeaBanner"); b.textContent = "💡 " + pick(IDEAS); b.classList.add("on"); sparkleSound();
-      };
+      $("#lmIdea").onclick = () => { const b = $("#lmIdeas"); if (b.hidden) { renderIdeas(); b.hidden = false; } else b.hidden = true; };
       $("#lmPhoto").onclick = () => {
         if (ghost) ghost.visible = false; eraseBox.visible = false;
         renderer.render(scene, camera);
