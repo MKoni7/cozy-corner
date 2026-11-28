@@ -222,3 +222,4 @@ textarea.field { resize: vertical; min-height: 80px; line-height: 1.4; }
 .page .env { min-height: 110px; }
 .drop-zone.drag-over, .cd-photo.drag-over { border-style: solid; border-color: var(--pink-deep); background-color: #ffe3f0; transform: scale(1.02); transition: transform .15s; }
 .field.autofilled { border-color: var(--mint); background: #eafff3; transition: background .3s; }
+.linkish { background: none; border: 0; color: var(--muted); font: inherit; font-size: .8rem; text-decoration: underline dotted; cursor: pointer; margin: -4px 0 8px; }

@@ -276,8 +276,9 @@
     openModal("📸 " + m.title, `${url ? `<img class="mem-big" src="${url}" alt="">` : ""}
       <p style="margin-bottom:6px">${m.happened_on ? niceDate(m.happened_on, { weekday: "long", month: "long", day: "numeric", year: "numeric" }) : ""}</p>
       <p class="letter-body" id="memCap" style="text-align:left"></p>
-      <p class="tz">added by ${esc(nameOf(m.author))}</p><button class="btn" id="memDel">Delete memory</button>`, "wide");
+      <p class="tz">added by ${esc(nameOf(m.author))}</p><div class="mrow"><button class="btn sec" id="memEdit">✏️ Edit</button><button class="btn" id="memDel">Delete memory</button></div>`, "wide");
     box("memCap").textContent = m.caption || "";
+    box("memEdit").onclick = () => memoryForm(m);
     twoTap(box("memDel"), "Sure? Tap again", async () => {
       if (m.photo_path) await sb.storage.from("memories").remove([m.photo_path]);
       await sb.from("memories").delete().eq("id", m.id); closeModal(); renderMemories();
@@ -294,18 +295,27 @@
     img.onerror = () => rej(new Error("photo"));
     img.src = URL.createObjectURL(file);
   });
-  function addMemory() {
-    let file = null;
-    openModal("📸 New memory", `
-      <label class="drop-zone" id="memDrop">📷 Tap, drop or paste a photo<input type="file" accept="image/*" id="memFile" hidden></label>
+  function addMemory() { memoryForm(null); }
+  // add (m = null) or edit an existing memory; photo can be kept, replaced or removed
+  function memoryForm(m) {
+    let file = null, dropPhoto = false;
+    const oldUrl = m && memUrls[m.photo_path];
+    openModal(m ? "✏️ Edit memory" : "📸 New memory", `
+      <label class="drop-zone" id="memDrop" ${oldUrl ? `style="background-image:url('${oldUrl}')"` : ""}>${oldUrl ? "" : "📷 Tap, drop or paste a photo"}<input type="file" accept="image/*" id="memFile" hidden></label>
+      ${oldUrl ? `<button class="linkish" id="memNoPhoto" type="button">Remove photo</button>` : ""}
       <input class="field" id="memTitle" maxlength="80" placeholder="Title (e.g. Sunset at Our Spot)">
-      <input class="field" type="date" id="memDate" value="${torDate()}">
+      <input class="field" type="date" id="memDate" value="${m ? m.happened_on || "" : torDate()}">
       <textarea class="field" id="memText" maxlength="500" placeholder="What happened? 💭"></textarea>
       <div class="err" id="memErr"></div>
-      <button class="btn primary" id="memSave">Save memory 💞</button>`, "wide");
+      <button class="btn primary" id="memSave">${m ? "Save changes 💞" : "Save memory 💞"}</button>`, "wide");
+    if (m) { box("memTitle").value = m.title; box("memText").value = m.caption || ""; }
+    const zone = box("memDrop"), label = t => { if (zone.firstChild && zone.firstChild.nodeType === 3) zone.firstChild.textContent = t; else zone.insertBefore(document.createTextNode(t), zone.firstChild); };
+    if (box("memNoPhoto")) box("memNoPhoto").onclick = () => {
+      file = null; dropPhoto = true; zone.style.backgroundImage = ""; label("📷 Tap, drop or paste a photo"); box("memNoPhoto").remove();
+    };
     box("memFile").onchange = e => {
-      file = e.target.files[0]; if (!file) return;
-      const z = box("memDrop"); z.style.backgroundImage = `url(${URL.createObjectURL(file)})`; z.firstChild.textContent = "";
+      file = e.target.files[0]; if (!file) return; dropPhoto = false;
+      zone.style.backgroundImage = `url(${URL.createObjectURL(file)})`; label("");
       const picked = file;
       if (window.cozyPhotoDate) cozyPhotoDate(picked).then(d => { const el = box("memDate"); if (d && el && file === picked) { el.value = d; el.classList.add("autofilled"); setTimeout(() => el.classList.remove("autofilled"), 1200); } });
     };
@@ -313,15 +323,17 @@
       const title = box("memTitle").value.trim(); if (!title) { box("memErr").textContent = "Give it a little title 🩷"; return; }
       box("memSave").disabled = true; box("memErr").textContent = "Saving…";
       try {
-        let photo_path = null;
+        let photo_path = m ? m.photo_path : null;
         if (file) {
           const blob = await shrink(file);
           photo_path = `${me.id}/${Date.now()}.jpg`;
           const { error } = await sb.storage.from("memories").upload(photo_path, blob, { contentType: "image/jpeg" });
           if (error) throw error;
-        }
-        const { error } = await sb.from("memories").insert({ title, caption: box("memText").value.trim() || null, happened_on: box("memDate").value || null, photo_path });
+        } else if (dropPhoto) photo_path = null;
+        const row = { title, caption: box("memText").value.trim() || null, happened_on: box("memDate").value || null, photo_path };
+        const { error } = m ? await sb.from("memories").update(row).eq("id", m.id) : await sb.from("memories").insert(row);
         if (error) throw error;
+        if (m && m.photo_path && m.photo_path !== photo_path) await sb.storage.from("memories").remove([m.photo_path]);
         closeModal(); sparkleSound(); renderMemories();
       } catch (err) {
         const e = box("memErr"); if (e) e.textContent = "Couldn't save: " + (err.message || "try again");

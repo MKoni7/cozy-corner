@@ -5,6 +5,35 @@
 (() => {
   const imgInput = () => document.querySelector('#modal.open input[type=file][accept^="image"]');
   const firstImage = list => [...(list || [])].find(f => f.type.startsWith("image/"));
+  const isHeic = f => /hei[cf]/i.test(f.type) || /\.hei[cf]$/i.test(f.name || "");
+
+  // HEIC (iPhone photos): Chrome/Firefox can't show them, so convert to JPEG before the
+  // page's own handler sees the file. The original is remembered for reading the date.
+  const origOf = new WeakMap();
+  let heicLib = null;
+  const loadHeic = () => heicLib || (heicLib = new Promise((res, rej) => {
+    const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js";
+    sc.onload = () => res(window.heic2any); sc.onerror = () => { heicLib = null; rej(new Error("heic")); }; document.head.appendChild(sc);
+  }));
+  const decodes = f => createImageBitmap(f).then(b => { b.close && b.close(); return true; }, () => false);
+  document.addEventListener("change", async e => {
+    const input = e.target;
+    if (!(input instanceof HTMLInputElement) || input.type !== "file" || !/^image/.test(input.accept)) return;
+    const f = input.files[0]; if (!f || origOf.has(f) || !isHeic(f)) return;
+    e.stopImmediatePropagation();
+    if (await decodes(f)) { origOf.set(f, f); input.dispatchEvent(new Event("change", { bubbles: true })); return; } // Safari: fine as is
+    const lab = input.closest("label"), txt = lab && lab.firstChild && lab.firstChild.nodeType === 3 ? lab.firstChild : null, was = txt && txt.textContent;
+    if (txt) txt.textContent = "Converting photo…";
+    try {
+      const out = await (await loadHeic())({ blob: f, toType: "image/jpeg", quality: 0.9 });
+      const jpg = new File([Array.isArray(out) ? out[0] : out], f.name.replace(/\.hei[cf]$/i, "") + ".jpg", { type: "image/jpeg" });
+      origOf.set(jpg, f); deliver(input, jpg);
+    } catch (err) {
+      console.log("[cozy] heic convert failed", err);
+      if (txt) txt.textContent = "Couldn't read that photo 😕 try another";
+      setTimeout(() => { if (txt && txt.textContent.startsWith("Couldn't")) txt.textContent = was; }, 3000);
+    }
+  }, true);
   const deliver = (input, file) => {
     const dt = new DataTransfer(); dt.items.add(file);
     input.files = dt.files; input.dispatchEvent(new Event("change", { bubbles: true }));
@@ -20,7 +49,9 @@
   document.addEventListener("dragleave", e => { if (!e.relatedTarget) setHover(null); });
   document.addEventListener("drop", e => {
     const input = imgInput(); setHover(null); if (!input) return;
-    const f = firstImage(e.dataTransfer.files); if (!f) return;
+    const fl = [...e.dataTransfer.files];
+    console.log("[cozy] drop", [...e.dataTransfer.types].join(","), fl.map(f => `${f.name} ${f.type || "?"} ${f.size}`).join(" | ") || "no files");
+    const f = firstImage(fl) || fl.find(isHeic); if (!f) return;
     e.preventDefault(); deliver(input, f);
   });
 
@@ -66,6 +97,7 @@
   }
   window.cozyPhotoDate = async file => {
     try {
+      file = origOf.get(file) || file;
       const buf = await file.slice(0, 40 * 1024 * 1024).arrayBuffer(), v = new DataView(buf);
       let d = null;
       try { d = jpegDate(v); } catch (_) {}
