@@ -220,3 +220,5 @@ textarea.field { resize: vertical; min-height: 80px; line-height: 1.4; }
 .page .envs { min-height: 150px; }
 .page .envs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .page .env { min-height: 110px; }
+.drop-zone.drag-over, .cd-photo.drag-over { border-style: solid; border-color: var(--pink-deep); background-color: #ffe3f0; transform: scale(1.02); transition: transform .15s; }
+.field.autofilled { border-color: var(--mint); background: #eafff3; transition: background .3s; }

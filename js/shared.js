@@ -297,7 +297,7 @@
   function addMemory() {
     let file = null;
     openModal("📸 New memory", `
-      <label class="drop-zone" id="memDrop">📷 Tap to choose a photo<input type="file" accept="image/*" id="memFile" hidden></label>
+      <label class="drop-zone" id="memDrop">📷 Tap, drop or paste a photo<input type="file" accept="image/*" id="memFile" hidden></label>
       <input class="field" id="memTitle" maxlength="80" placeholder="Title (e.g. Sunset at Our Spot)">
       <input class="field" type="date" id="memDate" value="${torDate()}">
       <textarea class="field" id="memText" maxlength="500" placeholder="What happened? 💭"></textarea>
@@ -306,6 +306,8 @@
     box("memFile").onchange = e => {
       file = e.target.files[0]; if (!file) return;
       const z = box("memDrop"); z.style.backgroundImage = `url(${URL.createObjectURL(file)})`; z.firstChild.textContent = "";
+      const picked = file;
+      if (window.cozyPhotoDate) cozyPhotoDate(picked).then(d => { const el = box("memDate"); if (d && el && file === picked) { el.value = d; el.classList.add("autofilled"); setTimeout(() => el.classList.remove("autofilled"), 1200); } });
     };
     box("memSave").onclick = async () => {
       const title = box("memTitle").value.trim(); if (!title) { box("memErr").textContent = "Give it a little title 🩷"; return; }
