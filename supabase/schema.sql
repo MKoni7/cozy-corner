@@ -1,0 +1,154 @@
+-- Cozy Corner backend (Supabase). Only two logins exist (Moh = 'him', Mariam = 'her');
+-- public sign-ups are disabled in Auth settings, so "authenticated" means one of you two.
+
+-- ---------- people ----------
+create table if not exists public.profiles (
+  id uuid primary key references auth.users on delete cascade,
+  name text not null,
+  role text not null check (role in ('him', 'her'))
+);
+
+create or replace function public.is_him() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.profiles where id = auth.uid() and role = 'him')
+$$;
+
+create or replace function public.toronto_today() returns date
+language sql stable as $$ select (now() at time zone 'America/Toronto')::date $$;
+
+-- ---------- shared tables ----------
+create table if not exists public.board (
+  id bigint generated always as identity primary key,
+  author uuid not null default auth.uid() references auth.users on delete cascade,
+  body text not null check (char_length(body) between 1 and 500),
+  color text not null default 'pink',
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.daily_notes (
+  id bigint generated always as identity primary key,
+  show_on date not null unique,
+  body text not null check (char_length(body) between 1 and 1500),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.reasons (
+  id bigint generated always as identity primary key,
+  body text not null check (char_length(body) between 1 and 300),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.memories (
+  id bigint generated always as identity primary key,
+  title text not null check (char_length(title) between 1 and 80),
+  caption text check (char_length(caption) <= 500),
+  happened_on date,
+  photo_path text,
+  author uuid not null default auth.uid() references auth.users on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.list_items (
+  id bigint generated always as identity primary key,
+  list text not null check (list in ('bucket', 'watch')),
+  body text not null check (char_length(body) between 1 and 200),
+  done boolean not null default false,
+  done_at timestamptz,
+  author uuid not null default auth.uid() references auth.users on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.lego_sets (
+  id bigint generated always as identity primary key,
+  set_num text check (char_length(set_num) <= 20),
+  name text not null check (char_length(name) between 1 and 120),
+  status text not null check (status in ('want', 'have')),
+  author uuid not null default auth.uid() references auth.users on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+-- ---------- row level security ----------
+alter table public.profiles    enable row level security;
+alter table public.board       enable row level security;
+alter table public.daily_notes enable row level security;
+alter table public.reasons     enable row level security;
+alter table public.memories    enable row level security;
+alter table public.list_items  enable row level security;
+alter table public.lego_sets   enable row level security;
+
+create policy "members read profiles" on public.profiles for select to authenticated using (true);
+
+create policy "members use board"  on public.board      for all to authenticated using (true) with check (true);
+create policy "members use memories" on public.memories for all to authenticated using (true) with check (true);
+create policy "members use lists"  on public.list_items for all to authenticated using (true) with check (true);
+create policy "members use lego"   on public.lego_sets  for all to authenticated using (true) with check (true);
+
+-- daily notes: Mariam only sees notes whose day has arrived (Toronto time); Moh sees and writes all.
+create policy "read unlocked notes" on public.daily_notes for select to authenticated
+  using (show_on <= public.toronto_today() or public.is_him());
+create policy "him writes notes" on public.daily_notes for all to authenticated
+  using (public.is_him()) with check (public.is_him());
+
+-- love jar: both read, Moh writes.
+create policy "read reasons" on public.reasons for select to authenticated using (true);
+create policy "him writes reasons" on public.reasons for all to authenticated
+  using (public.is_him()) with check (public.is_him());
+
+-- the "Grant API access to new tables automatically" option is off, so grant explicitly
+grant usage on schema public to authenticated;
+grant select on public.profiles to authenticated;
+grant select, insert, update, delete on public.board, public.daily_notes, public.reasons,
+  public.memories, public.list_items, public.lego_sets to authenticated;
+revoke all on function public.is_him() from public, anon;
+grant execute on function public.is_him() to authenticated;
+
+-- ---------- photo storage (private) ----------
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('memories', 'memories', false, 5242880, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do nothing;
+
+create policy "members read photos"   on storage.objects for select to authenticated using (bucket_id = 'memories');
+create policy "members upload photos" on storage.objects for insert to authenticated with check (bucket_id = 'memories');
+create policy "members delete photos" on storage.objects for delete to authenticated using (bucket_id = 'memories');
+
+-- ---------- live updates for the note board ----------
+alter publication supabase_realtime add table public.board;
+
+-- ---------- iPhone widget feed (Scriptable) ----------
+-- The widget can't log in, so it calls this function with a long secret token.
+-- It only ever returns today's daily note and the latest board note.
+create schema if not exists private;
+create table if not exists private.widget_tokens (token text primary key);
+
+create or replace function public.widget_feed(t text) returns json
+language sql stable security definer set search_path = public, private as $$
+  select case when exists (select 1 from private.widget_tokens where token = t) then
+    json_build_object(
+      'daily', (select body from public.daily_notes where show_on = public.toronto_today()),
+      'board', (select json_build_object('body', b.body, 'from', p.name, 'at', b.created_at)
+                from public.board b left join public.profiles p on p.id = b.author
+                order by b.created_at desc limit 1)
+    )
+  end
+$$;
+revoke all on function public.widget_feed(text) from public;
+grant execute on function public.widget_feed(text) to anon, authenticated;
+
+-- ---------- auto-create a profile when a login is created in the dashboard ----------
+-- emails starting with "moh@" are Moh ('him'); anything else is Mariam ('her').
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.profiles (id, name, role)
+  values (new.id,
+          case when new.email ilike 'moh@%' then 'Moh' else 'Mariam' end,
+          case when new.email ilike 'moh@%' then 'him' else 'her' end)
+  on conflict (id) do nothing;
+  return new;
+end $$;
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- widget token (value is NOT stored in this repo):
+-- insert into private.widget_tokens values (replace(gen_random_uuid()::text,'-','') || replace(gen_random_uuid()::text,'-','')) returning token;
