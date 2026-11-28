@@ -2,7 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffd6e7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Cozy Corner" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="icons/favicon-64.png" />
   <title>Cozy Corner ✨</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -476,6 +484,7 @@
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
     }
   </style>
+  <link rel="stylesheet" href="css/app.css" />
 </head>
 <body>
   <div class="bg-weather">
@@ -491,14 +500,24 @@
         <h1 class="px" id="siteTitle">Cozy Corner ✨</h1>
         <p id="siteSub"></p>
       </div>
-      <div class="pills">
-        <button class="pill" data-mood="day">☀️ Morning</button>
-        <button class="pill" data-mood="rain">🌧️ Rainy</button>
-        <button class="pill" data-mood="night">🌙 Night</button>
+      <div class="top-right">
+        <nav class="topnav" aria-label="Sections">
+          <button data-go="home">🏠 Home</button>
+          <button data-go="us">💌 Us<i class="ndot"></i></button>
+          <button data-go="memories">📸 Memories</button>
+          <button data-go="lists">📝 Lists</button>
+          <button data-go="play">🧱 Play</button>
+        </nav>
+        <div class="pills">
+          <button class="pill" data-mood="day">☀️</button>
+          <button class="pill" data-mood="rain">🌧️</button>
+          <button class="pill" data-mood="night">🌙</button>
+        </div>
+        <button class="acct" data-acct aria-label="Account">🔐</button>
       </div>
     </header>
 
-    <main class="grid">
+    <main class="grid view" data-view="home">
       <!-- Desk shelf -->
       <section class="card c-shelf">
         <div class="head"><h2 class="px">🎀 Desk Shelf</h2><span class="badge">Your little helpers ✨</span></div>
@@ -602,6 +621,7 @@
             <div class="m-actions" id="mActionsToday">
               <button class="btn sm primary" id="mShuffle">🎲 Another</button>
               <button class="btn sm" id="mChange">🔗 Pick a song</button>
+              <button class="btn sm sec" id="mOurs" title="Play our shared playlist">💞 Ours</button>
               <button class="btn sm sec" id="mChime" title="Play a little lo-fi chime">✨ Chime</button>
               <a class="btn sm mint" id="plLink" target="_blank" rel="noopener noreferrer">Playlist ↗</a>
             </div>
@@ -617,13 +637,65 @@
         </div>
       </section>
 
-      <!-- Open when -->
+      <!-- Today: daily note + pet -->
+      <section class="card c-today">
+        <div class="head"><h2 class="px">🌷 Today</h2><span class="badge" id="todayBadge">just for you</span></div>
+        <div class="today-wrap">
+          <div class="today-note" id="todayNote"></div>
+          <div class="pet-box" id="petBox"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Us -->
+    <main class="view page" data-view="us">
+      <section class="card c-board" style="min-height:380px">
+        <div class="head"><h2 class="px">📌 Our Note Board</h2><span class="badge">💌 live</span></div>
+        <div id="boardBox" style="display:flex;flex-direction:column;flex:1;min-height:0"></div>
+      </section>
+      <section class="card c-jar">
+        <div class="head"><h2 class="px">🫙 Love Jar</h2><span class="badge">💗 reasons</span></div>
+        <div id="jarBox"></div>
+      </section>
       <section class="card c-env">
         <div class="head"><h2 class="px">💌 Open When...</h2><span class="badge" id="envBadge">4 letters</span></div>
         <div class="envs" id="envs"></div>
       </section>
     </main>
+
+    <!-- Memories -->
+    <main class="view page" data-view="memories">
+      <section class="card c-mem" style="grid-column:1/-1">
+        <div class="head"><h2 class="px">📸 Our Memories</h2><span class="badge">💞 timeline</span></div>
+        <div id="memBox"></div>
+      </section>
+    </main>
+
+    <!-- Lists -->
+    <main class="view page" data-view="lists">
+      <section class="card c-lists">
+        <div class="head"><h2 class="px">📝 Our Lists</h2><span class="badge">✨ together</span></div>
+        <div id="listBox"></div>
+      </section>
+    </main>
+
+    <!-- Play -->
+    <main class="view page" data-view="play">
+      <div id="legoSlot" style="display:contents"></div>
+      <section class="card c-sets">
+        <div class="head"><h2 class="px">🧱 LEGO Shelf</h2><span class="badge">🎁 wishlist</span></div>
+        <div id="setBox"></div>
+      </section>
+    </main>
   </div>
+
+  <nav class="tabbar" aria-label="Sections">
+    <button data-go="home"><span>🏠</span>Home</button>
+    <button data-go="us"><span>💌</span>Us<i class="ndot"></i></button>
+    <button data-go="memories"><span>📸</span>Memories</button>
+    <button data-go="lists"><span>📝</span>Lists</button>
+    <button data-go="play"><span>🧱</span>Play</button>
+  </nav>
 
   <!-- Shared modal -->
   <div class="modal" id="modal">
@@ -684,7 +756,12 @@
       herName: "Mariam",           // e.g. "Sarah" — used in the greeting ("beautiful" if empty)
       togetherSince: "",           // e.g. "2024-02-14" — adds your anniversary to Countdowns + "together N days"
       spotifyClientId: "",         // optional: Spotify app Client ID → enables the "Live" tab (what she's playing right now)
-      playlistUrl: "https://open.spotify.com",
+      playlistUrl: "https://open.spotify.com/playlist/58yABxRNdwv0LhWmQp6Kl8",
+      ourPlaylist: "58yABxRNdwv0LhWmQp6Kl8",   // our shared playlist (Spotify id) — the "💞 Ours" button plays it
+      birthday: "02-02",                       // her birthday (MM-DD) — the site throws her a surprise party that day
+      petPick: null,                           // set to e.g. "bunny" to pre-choose her pet; null lets her adopt one
+      supabase: { url: "https://buesvmkfgktyytsqbrgu.supabase.co", key: "sb_publishable_TN9jsFSDrwmYzghysGT3uQ_EmSfu_fA" },
+      accounts: { Mariam: "mariam@cozy-corner.app", Moh: "moh@cozy-corner.app" },
       songs: [
         { id: "1k2pQc5i348DCHwbn5KTdc", title: "Pink Pony Club", artist: "Chappell Roan" },
         { id: "1dGr1c8CrMLDpV6mPbImSI", title: "Lover", artist: "Taylor Swift" },
@@ -751,9 +828,9 @@
     $("#siteTitle").textContent = CONFIG.siteTitle;
     const greet = () => {
       const h = new Date().getHours();
-      const g = h < 5 ? "Up late" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+      const g = CONFIG.greetOverride || (h < 5 ? "Up late" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening");
       const date = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
-      $("#siteSub").textContent = `${g}, ${CONFIG.herName || "beautiful"} 🩷 · ${date}`;
+      $("#siteSub").textContent = `${g}, ${CONFIG.greetName || CONFIG.herName || "beautiful"} 🩷 · ${date}`;
     };
     greet(); setInterval(greet, 60000);
 
@@ -938,8 +1015,8 @@
         <div class="ck-sec"><div class="ck-h">✍️ One good thing today</div><input class="ck-note" id="ckNote" maxlength="120" placeholder="Today I'm grateful for…"></div>
         <div class="ck-sec"><div class="ck-h">📆 This week <span>💧 goal streak: ${streak} day${streak === 1 ? "" : "s"}</span></div>
           <div class="week">${[6, 5, 4, 3, 2, 1, 0].map(k => { const x = ckDay(n - k), date = new Date((n - k) * 864e5 + 12 * 3600e3); return `<div class="${k === 0 ? "today" : ""}" title="${x.note ? esc(x.note) : ""}"><small>${date.toLocaleDateString(undefined, { weekday: "short", timeZone: "UTC" })}</small><span>${x.mood == null ? "·" : CK_MOODS[x.mood]}</span><i style="--w:${Math.min(1, x.water / g) * 100}%"></i></div>`; }).join("")}</div></div>`;
-      body.querySelectorAll(".glass").forEach(b => b.onclick = () => { const w = +b.dataset.w; d.water = d.water === w ? w - 1 : w; ckSave(n, d); tone(660 + d.water * 40, 0.12, 0, "sine", 0.05); if (d.water === g) sparkleSound(); renderCk(); renderCkTag(); });
-      body.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { d.mood = +b.dataset.m; ckSave(n, d); tone(880, 0.1, 0, "triangle", 0.04); renderCk(); renderCkTag(); });
+      body.querySelectorAll(".glass").forEach(b => b.onclick = () => { const w = +b.dataset.w; d.water = d.water === w ? w - 1 : w; ckSave(n, d); tone(660 + d.water * 40, 0.12, 0, "sine", 0.05); if (d.water === g) sparkleSound(); renderCk(); renderCkTag(); document.dispatchEvent(new Event("cozy:care")); });
+      body.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { d.mood = +b.dataset.m; ckSave(n, d); tone(880, 0.1, 0, "triangle", 0.04); renderCk(); renderCkTag(); document.dispatchEvent(new Event("cozy:care")); });
       $("#ckSleep").oninput = e => { d.sleep = +e.target.value; ckSave(n, d); $("#ckSleepLbl").textContent = d.sleep + " h"; };
       const note = $("#ckNote"); note.value = d.note; note.oninput = () => { d.note = note.value; ckSave(n, d); };
     };
@@ -1663,6 +1740,13 @@
         else if (k === "b") setLegoMode("build");
       } else if (e.key === "Escape" && modal.classList.contains("open")) closeModal();
     });
+    $("#mOurs").onclick = () => { $("#mKicker").textContent = "Our playlist 💞"; loadSong({ type: "playlist", id: CONFIG.ourPlaylist, title: "Our playlist 💞", artist: "Moh & Mariam" }); };
   </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+  <script src="js/pet-sprites.js"></script>
+  <script src="js/seasonal.js"></script>
+  <script src="js/pet.js"></script>
+  <script src="js/shared.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>

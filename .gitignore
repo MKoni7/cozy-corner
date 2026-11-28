@@ -1,0 +1,5 @@
+.DS_Store
+_*.html
+_mock.js
+node_modules/
+.env*
