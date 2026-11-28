@@ -159,7 +159,7 @@
     }
     .frame::before { content: ''; position: absolute; top: -7px; left: 14px; width: 18px; height: 9px; background: rgba(216,200,245,.85); transform: rotate(4deg); }
     .frame .pic { width: 100%; height: 100%; background: linear-gradient(180deg, #ffc4dc, #ffe1b8 60%, #a9dcff 60%); background-size: cover; background-position: center; display: grid; place-items: center; font-size: .9rem; border: 1.5px solid rgba(74,44,61,.4); }
-    .books { display: flex; align-items: flex-end; gap: 2px; margin-bottom: 2px; }
+    .books, .trinket .obj.books { display: flex; align-items: flex-end; gap: 2px; margin-bottom: 2px; padding: 0 4px; }
     .book { width: 12px; border: 2px solid var(--border); border-radius: 2px; position: relative; }
     .book::after { content: ''; position: absolute; left: 2px; right: 2px; top: 6px; height: 2px; background: rgba(255,255,255,.75); }
     .book.lean { transform: rotate(10deg); transform-origin: bottom left; margin-left: 2px; }
@@ -397,31 +397,72 @@
     .timer-sub { font-size: .72rem; font-weight: 700; color: var(--muted); margin-top: 8px; }
     .laps { font-size: .78rem; font-weight: 700; color: var(--muted); margin-top: 10px; }
 
-    /* Snowglobe */
-    .globe { position: relative; width: 210px; margin: 0 auto 12px; cursor: pointer; }
-    .globe canvas { display: block; width: 210px; height: 210px; border-radius: 50%; border: 3px solid var(--border); background: radial-gradient(circle at 35% 30%, #ffffff 0, #e1f2ff 40%, #ffd9ec 100%); position: relative; z-index: 1; }
-    .globe .gbase { width: 160px; height: 34px; margin: -10px auto 0; background: linear-gradient(180deg, var(--lav-deep), #9a7fd0); border: 3px solid var(--border); border-radius: 8px 8px 14px 14px; position: relative; color: #fff; font-family: 'Press Start 2P'; font-size: .45rem; display: grid; place-items: center; padding-top: 6px; }
-    .globe.shake canvas { animation: shakeGlobe .5s ease; }
-    @keyframes shakeGlobe { 0%,100% { transform: rotate(0); } 20% { transform: rotate(-9deg); } 45% { transform: rotate(8deg); } 70% { transform: rotate(-5deg); } }
-
-    /* Mockingjay */
-    .pin-big { width: 110px; height: 110px; margin: 0 auto 8px; display: block; filter: drop-shadow(3px 3px 0 rgba(74,44,61,.35)); }
-    .pin-big.sing { animation: wobble .5s ease 3; }
-    .keys { display: flex; gap: 10px; justify-content: center; margin: 12px 0 8px; }
-    .key { width: 54px; height: 54px; border-radius: 50%; border: 3px solid var(--border); cursor: pointer; font-weight: 700; font-size: 1.1rem; box-shadow: 2.5px 2.5px 0 var(--border); transition: transform .1s; }
-    .key.lit { transform: scale(1.15); filter: brightness(1.1); box-shadow: 0 0 14px #ffd86b; }
-    .game-msg { font-size: .8rem; font-weight: 700; color: var(--muted); min-height: 1.3em; }
-
-    /* Our spot */
-    .polaroid { background: #fff; border: 3px solid var(--border); padding: 10px 10px 4px; width: 230px; margin: 0 auto 10px; transform: rotate(-2deg); box-shadow: 4px 4px 0 var(--border); }
-    .polaroid .photo { width: 100%; aspect-ratio: 1; background: linear-gradient(180deg, #ffc4dc 0, #ffe1b8 55%, #9fd6f5 55%, #c4e7ff 100%); background-size: cover; background-position: center; border: 2px solid var(--border); display: grid; place-items: center; font-size: 2.4rem; }
-    .polaroid .cap { font-family: 'Caveat'; font-size: 1.35rem; padding: 6px 2px 4px; outline: none; min-height: 1.6em; }
-    .together { font-family: 'Press Start 2P'; font-size: .55rem !important; color: var(--pink-deep); margin: 0 0 10px; line-height: 1.6; }
-    .slot { border: 2.5px dashed var(--pink-deep); border-radius: 10px; padding: 10px; font-weight: 700; margin: 0 0 10px; background: #fff7fb; min-height: 3.2em; display: grid; place-items: center; }
-    .slot.roll { color: var(--muted); }
-    .saved { list-style: none; margin: 10px 0 0; padding: 0; text-align: left; font-size: .8rem; font-weight: 600; }
-    .saved li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 8px; border-bottom: 1.5px dashed #f0cfe0; }
-    .saved button { border: none; background: none; cursor: pointer; color: var(--muted); font-weight: 700; }
+    .mcard.wide { max-width: 520px; }
+    .mtabs { display: flex; gap: 6px; justify-content: center; margin-bottom: 12px; flex-wrap: wrap; }
+    .mtabs button { font-weight: 700; font-size: .78rem; padding: 5px 12px; border-radius: 999px; border: 2.5px solid var(--border); background: #fff; cursor: pointer; box-shadow: 2px 2px 0 var(--border); }
+    .mtabs button.active { background: var(--pink); color: #fff; }
+    .mcard .tz { font-size: .7rem; color: var(--muted); font-weight: 600; margin: 8px 0; }
+    .sess { border: 2.5px solid var(--border); border-radius: 12px; overflow: hidden; margin: 10px 0 4px; }
+    .sess-row { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; font-size: .8rem; font-weight: 600; border-bottom: 1.5px dashed #f0cfe0; text-align: left; }
+    .sess-row:last-child { border-bottom: none; }
+    .sess-row span:first-child { flex: 1; }
+    .sess-row.past { opacity: .45; }
+    .sess-row.next { background: var(--butter); }
+    .race-card { background: linear-gradient(135deg, #ffe3ef, #efe3ff); border: 2.5px solid var(--border); border-radius: 14px; padding: 12px; }
+    .race-flag { font-size: 2rem; line-height: 1; }
+    .race-name { font-weight: 700; font-size: 1.1rem; margin-top: 4px; }
+    .race-sub { font-size: .75rem; color: var(--muted); font-weight: 600; }
+    .race-count { font-size: 1.3rem; color: var(--pink-deep); margin: 10px 0 6px; }
+    .season { text-align: left; margin-top: 12px; }
+    .season summary { cursor: pointer; font-weight: 700; font-size: .82rem; margin-bottom: 6px; }
+    .season .sess-row { border: none; padding: 4px 6px; }
+    .wx-now { display: flex; gap: 14px; align-items: center; text-align: left; background: linear-gradient(135deg, #e1f2ff, #ffe3ef); border: 2.5px solid var(--border); border-radius: 14px; padding: 12px; }
+    .wx-ic { font-size: 3rem; }
+    .wx-temp { font-family: 'Press Start 2P'; font-size: 1.3rem; margin-bottom: 6px; }
+    .wx-sub { font-size: .74rem; color: var(--muted); font-weight: 600; line-height: 1.5; }
+    .wx-wear { text-align: left; font-size: .82rem; font-weight: 600; background: var(--butter); border: 2px solid var(--border); border-radius: 10px; padding: 8px 10px; margin: 10px 0; }
+    .wx-hours { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-bottom: 10px; }
+    .wx-hours div { display: flex; flex-direction: column; align-items: center; gap: 2px; background: #fff7fb; border: 2px solid #f0cfe0; border-radius: 10px; padding: 5px 0; font-size: .8rem; }
+    .wx-hours small { font-size: .6rem; color: var(--muted); font-weight: 700; }
+    .wx-days { border: 2.5px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .wx-auto { display: flex; gap: 6px; align-items: center; justify-content: center; font-size: .78rem; font-weight: 700; margin-top: 10px; cursor: pointer; }
+    .ck-cheer { font-size: .82rem; color: var(--muted); }
+    .ck-sec { text-align: left; margin-bottom: 12px; }
+    .ck-h { font-weight: 700; font-size: .82rem; margin-bottom: 6px; display: flex; justify-content: space-between; gap: 8px; }
+    .ck-h span { color: var(--muted); font-size: .74rem; }
+    .glasses { display: flex; gap: 6px; flex-wrap: wrap; }
+    .glass { width: 30px; height: 38px; border: 2.5px solid var(--border); border-top-width: 1.5px; border-radius: 3px 3px 9px 9px; background: #fff; cursor: pointer; position: relative; overflow: hidden; padding: 0; }
+    .glass::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: linear-gradient(180deg, #a9dcff, #6fc0f5); transition: height .25s; }
+    .glass.full::after { height: 75%; }
+    .moods { display: flex; gap: 8px; }
+    .moods button { font-size: 1.5rem; width: 46px; height: 46px; border-radius: 12px; border: 2.5px solid var(--border); background: #fff; cursor: pointer; filter: grayscale(.6); opacity: .7; }
+    .moods button.active { background: var(--pink-soft); filter: none; opacity: 1; transform: scale(1.08); box-shadow: 2px 2px 0 var(--border); }
+    .mrow input[type=range] { flex: 1; accent-color: var(--pink-deep); }
+    .ck-note { width: 100%; padding: 8px 10px; border: 2px solid var(--border); border-radius: 10px; font-family: 'Quicksand'; font-weight: 600; font-size: .85rem; }
+    .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .week div { display: flex; flex-direction: column; align-items: center; gap: 3px; border: 2px solid #f0cfe0; border-radius: 10px; padding: 5px 0 6px; background: #fff; }
+    .week div.today { border-color: var(--pink-deep); background: #fff7fb; }
+    .week small { font-size: .62rem; font-weight: 700; color: var(--muted); }
+    .week i { width: 70%; height: 6px; border-radius: 99px; background: linear-gradient(90deg, #6fc0f5 var(--w), #e8eef5 var(--w)); border: 1px solid #b9cde0; }
+    .notepad { width: 100%; height: 300px; resize: vertical; border: 2.5px solid var(--border); border-radius: 12px; padding: 0 12px; font-family: 'Quicksand'; font-weight: 600; font-size: .9rem; line-height: 28px; color: var(--ink); background: repeating-linear-gradient(180deg, #fffdf9 0 27px, #f3dde7 27px 28px); background-attachment: local; outline: none; }
+    .notepad:focus { border-color: var(--pink-deep); }
+    .cd-top { display: flex; gap: 14px; align-items: center; text-align: left; margin-bottom: 12px; }
+    .cd-photo { width: 84px; height: 84px; flex-shrink: 0; border: 3px solid var(--border); border-bottom-width: 12px; background: linear-gradient(180deg, #ffc4dc, #ffe1b8 55%, #9fd6f5 55%) center / cover; display: grid; place-items: center; font-size: 1.4rem; cursor: pointer; transform: rotate(-3deg); box-shadow: 3px 3px 0 var(--border); }
+    .cd-hello { font-weight: 700; font-size: .9rem; margin-bottom: 4px; }
+    .together { font-family: 'Press Start 2P'; font-size: .5rem; color: var(--pink-deep); line-height: 1.6; }
+    .cd-list { list-style: none; margin: 0 0 10px; padding: 0; text-align: left; max-height: 300px; overflow-y: auto; }
+    .cd-list li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 2px solid var(--border); border-radius: 12px; margin-bottom: 6px; background: #fff7fb; }
+    .cd-list li.past { opacity: .5; }
+    .cd-e { font-size: 1.5rem; }
+    .cd-b { flex: 1; min-width: 0; }
+    .cd-b b { display: block; font-size: .88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cd-b small { font-size: .7rem; color: var(--muted); font-weight: 600; }
+    .cd-days { font-family: 'Press Start 2P'; font-size: .55rem; color: #fff; background: var(--pink-deep); border: 2px solid var(--border); border-radius: 8px; padding: 6px 7px; white-space: nowrap; }
+    .cd-del { border: none; background: none; cursor: pointer; color: var(--muted); font-weight: 700; font-size: 1rem; }
+    .cd-add { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; border-top: 2px dashed #f0cfe0; padding-top: 10px; }
+    .cd-add input, .cd-add select { border: 2px solid var(--border); border-radius: 8px; padding: 5px 7px; font-family: 'Quicksand'; font-weight: 600; font-size: .8rem; }
+    .cd-add #cdName { flex: 1; min-width: 100px; }
+    .cd-yr { font-size: .74rem; font-weight: 700; display: flex; gap: 4px; align-items: center; }
 
     @media (max-height: 760px) and (min-width: 881px) {
       .top { padding: 7px 16px; }
@@ -442,7 +483,7 @@
       .c-shelf, .c-lego, .c-todo, .c-music, .c-env { grid-column: auto; grid-row: auto; }
       .shelf-scene { min-height: 190px; }
       .shelf-row { flex-wrap: wrap; padding-top: 6px; }
-      .books, .plant { display: none; }
+      .plant { display: none; }
       .lego-preview { min-height: 240px; }
       .dn-page { min-height: 300px; }
       .music { flex-direction: column; align-items: stretch; }
@@ -486,11 +527,11 @@
     <main class="grid">
       <!-- Desk shelf -->
       <section class="card c-shelf">
-        <div class="head"><h2 class="px">🎀 Desk Shelf</h2><span class="badge">Tap a trinket ✨</span></div>
+        <div class="head"><h2 class="px">🎀 Desk Shelf</h2><span class="badge">Your little helpers ✨</span></div>
         <div class="shelf-scene">
           <div class="lights" id="lights"></div>
           <div class="shelf-row">
-            <button class="trinket" id="btnF1" aria-label="Pink F1 pit stop timer">
+            <button class="trinket" id="btnF1" aria-label="F1 race weekend and focus timer">
               <span class="live" id="f1Live">25:00</span>
               <svg class="obj" width="84" height="48" viewBox="0 0 32 18" shape-rendering="crispEdges">
                 <rect x="1" y="4" width="5" height="2" fill="#e85d99"/><rect x="2" y="6" width="2" height="4" fill="#4a2c3d"/>
@@ -501,14 +542,14 @@
                 <rect x="5" y="11" width="5" height="6" fill="#4a2c3d"/><rect x="7" y="13" width="1" height="2" fill="#d8c8f5"/>
                 <rect x="21" y="11" width="5" height="6" fill="#4a2c3d"/><rect x="23" y="13" width="1" height="2" fill="#d8c8f5"/>
               </svg>
-              <span class="tag">🏎️ Pit Stop Timer</span>
+              <span class="tag" id="f1Tag">🏁 F1</span>
             </button>
-            <div class="books" aria-hidden="true">
+            <button class="trinket" id="btnNotes" aria-label="Notes"><div class="obj books">
               <div class="book" style="height:46px;background:#18151b"></div>
               <div class="book" style="height:54px;background:#f0b347"></div>
               <div class="book lean" style="height:42px;background:#ff9ec4"></div>
-            </div>
-            <button class="trinket" id="btnDisney" aria-label="Disney magic snowglobe">
+            </div><span class="tag">📝 Notes</span></button>
+            <button class="trinket" id="btnWx" aria-label="Weather in Burlington">
               <svg class="obj" width="56" height="60" viewBox="0 0 24 26" shape-rendering="crispEdges">
                 <circle cx="12" cy="11" r="10" fill="#e5f4ff" stroke="#4a2c3d" stroke-width="1.2"/>
                 <rect x="8" y="10" width="8" height="7" fill="#ffb3d1"/><rect x="6.5" y="7" width="2.5" height="10" fill="#ffd6e7"/><rect x="15" y="7" width="2.5" height="10" fill="#ffd6e7"/>
@@ -518,10 +559,10 @@
                 <rect x="5" y="4" width="1" height="3" fill="#fff"/><rect x="18" y="9" width="1" height="1" fill="#fff"/><rect x="4" y="12" width="1" height="1" fill="#fff"/><rect x="19" y="14" width="1" height="1" fill="#fff"/>
                 <rect x="4" y="20" width="16" height="5" rx="1" fill="#b89ee6" stroke="#4a2c3d" stroke-width="1"/><rect x="6" y="21" width="12" height="1" fill="#d8c8f5"/>
               </svg>
-              <span class="tag">🏰 Magic Globe</span>
+              <span class="tag" id="wxTag">🔮 Weather</span>
             </button>
-            <button class="trinket" id="btnHunger" aria-label="Mockingjay pin">
-              <span class="dot" id="mjDot"></span>
+            <button class="trinket" id="btnCheck" aria-label="Daily check-in">
+              <span class="dot" id="ckDot"></span>
               <svg class="obj" width="54" height="54" viewBox="0 0 24 24">
                 <circle cx="12" cy="12" r="10.5" fill="#ffe48a" stroke="#4a2c3d" stroke-width="1.3"/>
                 <circle cx="12" cy="12" r="8.4" fill="none" stroke="#d99a2b" stroke-width="1"/>
@@ -529,16 +570,16 @@
                 <path d="M6 17.5 L18 15" stroke="#4a2c3d" stroke-width=".8"/>
                 <rect x="6" y="6" width="2" height="1.2" fill="#fff" opacity=".85"/>
               </svg>
-              <span class="tag">🕊️ Whistle &amp; Cheer</span>
+              <span class="tag" id="ckTag">💧 Check-in</span>
             </button>
             <svg class="plant" width="30" height="40" viewBox="0 0 15 20" shape-rendering="crispEdges" aria-hidden="true" style="margin-bottom:2px">
               <rect x="7" y="4" width="1" height="9" fill="#7fd8a6"/><rect x="3" y="6" width="4" height="2" fill="#9be8bc"/><rect x="8" y="8" width="4" height="2" fill="#9be8bc"/>
               <rect x="5" y="1" width="5" height="3" fill="#ff9ec4"/><rect x="6" y="2" width="3" height="1" fill="#ffe46b"/>
               <rect x="3" y="13" width="9" height="7" fill="#d8c8f5" stroke="#4a2c3d" stroke-width=".8"/>
             </svg>
-            <button class="trinket" id="btnSpot" aria-label="Our spot photo">
+            <button class="trinket" id="btnSpot" aria-label="Countdowns">
               <div class="obj frame"><div class="pic" id="framePic">🩷</div></div>
-              <span class="tag">📍 Our Spot</span>
+              <span class="tag" id="cdTag">📅 Countdowns</span>
             </button>
           </div>
           <div class="plank"></div>
@@ -680,7 +721,7 @@
     const CONFIG = {
       siteTitle: "Cozy Corner ✨",
       herName: "Mariam",           // e.g. "Sarah" — used in the greeting ("beautiful" if empty)
-      togetherSince: "",           // e.g. "2024-02-14" — shows "together for N days" in Our Spot
+      togetherSince: "",           // e.g. "2024-02-14" — adds your anniversary to Countdowns + "together N days"
       spotifyClientId: "",         // optional: Spotify app Client ID → enables the "Live" tab (what she's playing right now)
       playlistUrl: "https://open.spotify.com",
       songs: [
@@ -707,14 +748,6 @@
         { icon: "✨", title: "Open when you need a smile", body: "Remember how cute you look when you're hyper-focused on a LEGO build? That's my favorite view in the world." },
         { icon: "🗝️", title: "Open when you want a secret", body: "Meet me at Our Spot in Burlington soon—next time we go, snacks and playlist duty are 100% on me." }
       ],
-      magicQuotes: [
-        "You make even an ordinary Tuesday feel like a fairytale. ✨",
-        "Reminder: you are smart, gorgeous, and way stronger than you think. 🏰",
-        "Sending you a pocketful of pixie dust for the rest of today. 🩷",
-        "If you were a Disney princess, the castle would be made of LEGO. 🧱",
-        "Your laugh is my favourite song. 🎶",
-        "Happily ever after starts with today being a little bit cozy. ☁️"
-      ],
       cheers: [
         "May the odds be ever in your favor today—you've got this! 🕊️",
         "District 12's #1 champion: nothing on your To-Do Note stands a chance.",
@@ -722,15 +755,8 @@
         "Girl on fire 🔥 — today's tasks are just the tributes you outlast.",
         "Real or not real? You're amazing. Real. 💛"
       ],
-      dateIdeas: [
-        "Golden hour walk at Our Spot in Burlington + iced coffees ☕",
-        "Build a new LEGO set together while blasting your favorite playlist 🧱",
-        "Cozy movie marathon with snacks and zero chores 🍿",
-        "Drive down to the water at Our Spot and watch the sky change colors 🌅",
-        "Disney movie night + pillow fort 🏰",
-        "Watch the next F1 race together with matching snacks 🏎️",
-        "Hunger Games marathon — loser makes the popcorn 🕊️"
-      ]
+      weather: { name: "Burlington, ON", lat: 43.3255, lon: -79.799 },
+      waterGoal: 8
     };
 
     /* ---------- helpers ---------- */
@@ -780,8 +806,8 @@
       document.body.className = "mood-" + m;
     };
     const hr = new Date().getHours();
-    setMood(store.get("cozy_mood", null) || (hr >= 19 || hr < 6 ? "night" : "day"));
-    document.querySelectorAll(".pill").forEach(b => b.onclick = () => { setMood(b.dataset.mood); store.set("cozy_mood", b.dataset.mood); });
+    setMood((!store.get("cozy_wx_mood", true) && store.get("cozy_mood", null)) || (hr >= 19 || hr < 6 ? "night" : "day"));
+    document.querySelectorAll(".pill").forEach(b => b.onclick = () => { setMood(b.dataset.mood); store.set("cozy_mood", b.dataset.mood); store.set("cozy_wx_mood", false); });
 
     /* ---------- fairy lights ---------- */
     (() => {
@@ -920,9 +946,9 @@
         lightsBusy = false; pitGo();
       }, 5 * 380 + 600);
     };
-    $("#btnF1").onclick = () => {
+    const pitTabHTML = () => {
       const C = (2 * Math.PI * 80).toFixed(1);
-      openModal("🏎️ Pit Stop Focus Timer", `
+      return `
         <div class="lights5" id="pitLights"><i></i><i></i><i></i><i></i><i></i></div>
         <div class="ring-wrap">
           <svg viewBox="0 0 190 190">
@@ -936,11 +962,13 @@
         <p id="pitMsg" style="font-size:.85rem;margin-bottom:10px">Pick a stint, then wait for lights out.</p>
         <div class="mrow" style="margin-bottom:8px">
           <button class="btn" data-pm="focus">🏎️ 25m Focus</button>
-          <button class="btn" data-pm="pit">🔧 5m Pit Stop</button>
-          <button class="btn" data-pm="long">🚨 15m Safety Car</button>
+          <button class="btn" data-pm="pit">🔧 5m Break</button>
+          <button class="btn" data-pm="long">🚨 15m Long break</button>
         </div>
         <div class="mrow"><button class="btn primary" id="pitStart">🚦 Start</button><button class="btn" id="pitReset">↺ Reset</button></div>
-        <div class="laps" id="pitLaps"></div>`);
+        <div class="laps" id="pitLaps"></div>`;
+    };
+    const bindPit = () => {
       document.querySelectorAll("[data-pm]").forEach(b => b.onclick = () => {
         if (lightsBusy) return;
         pit.mode = b.dataset.pm; pit.total = pit.left = PIT_MODES[pit.mode].s; pit.end = null; savePit(); pitUI();
@@ -949,176 +977,253 @@
       $("#pitReset").onclick = () => { if (lightsBusy) return; pit.end = null; pit.left = pit.total; savePit(); pitUI(); };
       pitUI();
     };
+    const fmtDay = d => d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+    const fmtTime = d => d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+    const until = ms => { if (ms <= 0) return "now"; const m = Math.floor(ms / 6e4), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60; return d ? `${d}d ${h}h` : h ? `${h}h ${mm}m` : `${mm}m`; };
+    const downloadFile = (name, text, type) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
 
     /* =====================================================
-       🏰 Disney snowglobe
+       🏎️ F1 Corner — next race weekend (live) + focus timer
        ===================================================== */
-    $("#btnDisney").onclick = () => {
-      openModal("🏰 Disney Magic Snowglobe", `
-        <div class="globe" id="globe"><canvas id="globeCv" width="420" height="420"></canvas><div class="gbase">BIBBIDI ✦ BOBBIDI</div></div>
-        <p id="magicText">${esc(pick(CONFIG.magicQuotes))}</p>
-        <button class="btn primary" id="shakeBtn">✨ Shake it!</button>
-        <div class="laps" id="shakeCount"></div>`);
-      const cv = $("#globeCv"), g = cv.getContext("2d"), R = 200, cx = 210, cy = 210, floor = cy + 150;
-      const cols = ["#ffffff", "#ffd6e7", "#ff9ec4", "#fff2b2", "#d8c8f5"];
-      const parts = Array.from({ length: 140 }, () => ({ x: cx + (Math.random() - 0.5) * 260, y: floor - Math.random() * 30, vx: 0, vy: 0, r: 2 + Math.random() * 4, c: pick(cols), star: Math.random() < .25 }));
-      let shakes = store.get("cozy_shakes", 0), alive = true;
-      $("#shakeCount").textContent = `Shaken ${shakes} times ✨`;
-      const drawStar = (x, y, r) => { g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr = i % 2 ? r * 0.4 : r * 1.4; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fill(); };
-      const loop = () => {
-        if (!alive) return;
-        g.clearRect(0, 0, 420, 420);
-        g.fillStyle = "rgba(255,255,255,.9)"; g.beginPath(); g.ellipse(cx, floor + 6, 165, 34, 0, 0, Math.PI * 2); g.fill();
-        g.font = "150px serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("🏰", cx, cy + 50);
-        for (const p of parts) {
-          p.vy += 0.035; p.vx *= 0.985; p.vy *= 0.985;
-          p.x += p.vx; p.y += p.vy;
-          const dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy), lim = R - 8 - p.r;
-          if (d > lim) { const nx = dx / d, ny = dy / d; p.x = cx + nx * lim; p.y = cy + ny * lim; const dot = p.vx * nx + p.vy * ny; p.vx = (p.vx - 2 * dot * nx) * 0.4; p.vy = (p.vy - 2 * dot * ny) * 0.4; }
-          if (p.y > floor) { p.y = floor; p.vy *= -0.2; p.vx *= 0.8; }
-          g.fillStyle = p.c;
-          if (p.star) drawStar(p.x, p.y, p.r); else { g.beginPath(); g.arc(p.x, p.y, p.r, 0, Math.PI * 2); g.fill(); }
-        }
-        g.fillStyle = "rgba(255,255,255,.35)"; g.beginPath(); g.ellipse(130, 110, 26, 58, -0.6, 0, Math.PI * 2); g.fill();
-        requestAnimationFrame(loop);
+    const F1_SESS = [["FirstPractice", "Practice 1"], ["SecondPractice", "Practice 2"], ["ThirdPractice", "Practice 3"], ["SprintQualifying", "Sprint Qualifying"], ["SprintShootout", "Sprint Shootout"], ["Sprint", "Sprint"], ["Qualifying", "Qualifying"]];
+    const FLAGS = { Australia: "🇦🇺", China: "🇨🇳", Japan: "🇯🇵", Bahrain: "🇧🇭", "Saudi Arabia": "🇸🇦", USA: "🇺🇸", "United States": "🇺🇸", Italy: "🇮🇹", Monaco: "🇲🇨", Spain: "🇪🇸", Canada: "🇨🇦", Austria: "🇦🇹", UK: "🇬🇧", "United Kingdom": "🇬🇧", Belgium: "🇧🇪", Hungary: "🇭🇺", Netherlands: "🇳🇱", Azerbaijan: "🇦🇿", Singapore: "🇸🇬", Mexico: "🇲🇽", Brazil: "🇧🇷", Qatar: "🇶🇦", UAE: "🇦🇪", "United Arab Emirates": "🇦🇪", Portugal: "🇵🇹", France: "🇫🇷", Germany: "🇩🇪", Turkey: "🇹🇷", Argentina: "🇦🇷", Thailand: "🇹🇭", Korea: "🇰🇷", "South Africa": "🇿🇦" };
+    const f1Date = (d, t) => new Date(`${d}T${t || "12:00:00Z"}`);
+    const raceStart = r => f1Date(r.date, r.time);
+    const raceSessions = r => [...F1_SESS.filter(([k]) => r[k]).map(([k, n]) => ({ n, at: f1Date(r[k].date, r[k].time) })), { n: "Race 🏁", at: raceStart(r) }].sort((a, b) => a.at - b.at);
+    let f1 = store.get("cozy_f1", null);
+    const nextRace = () => f1 && f1.races.find(r => raceStart(r).getTime() + 3 * 3600e3 > Date.now());
+    const raceStatus = r => { const st = raceStart(r).getTime(), now = Date.now(); return now >= st && now < st + 2.5 * 3600e3 ? "LIVE 🔴" : until(st - now); };
+    const renderF1Tag = () => { const r = nextRace(); $("#f1Tag").textContent = r ? `🏁 ${raceStatus(r)}` : "🏎️ F1"; };
+    const loadF1 = async () => {
+      if (f1 && Date.now() - f1.t < 6 * 3600e3 && nextRace()) { renderF1Tag(); return; }
+      try {
+        const get = async season => (await (await fetch(`https://api.jolpi.ca/ergast/f1/${season}.json?limit=40`)).json()).MRData.RaceTable;
+        let t = await get("current");
+        if (!t.Races.some(r => raceStart(r).getTime() + 3 * 3600e3 > Date.now())) { try { const n = await get(+t.season + 1); if (n.Races.length) t = n; } catch {} }
+        f1 = { t: Date.now(), season: t.season, races: t.Races }; store.set("cozy_f1", f1);
+      } catch {}
+      renderF1Tag();
+    };
+    const icsFor = r => {
+      const pad = n => String(n).padStart(2, "0");
+      const z = d => `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`;
+      const ev = raceSessions(r).map((x, i) => {
+        const name = x.n.replace(" 🏁", ""), end = new Date(x.at.getTime() + (name === "Race" ? 2 : 1) * 3600e3);
+        return `BEGIN:VEVENT\r\nUID:${r.season}-${r.round}-${i}@cozy-corner\r\nDTSTAMP:${z(new Date())}\r\nDTSTART:${z(x.at)}\r\nDTEND:${z(end)}\r\nSUMMARY:${r.raceName} - ${name}\r\nLOCATION:${r.Circuit.circuitName}\r\nEND:VEVENT`;
+      }).join("\r\n");
+      return `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Cozy Corner//F1//EN\r\n${ev}\r\nEND:VCALENDAR\r\n`;
+    };
+    let f1Tab = "race";
+    const renderRaceTab = () => {
+      const body = $("#f1Body"); if (!body) return;
+      const r = nextRace();
+      if (!f1) { body.innerHTML = `<p>Loading the F1 calendar… 🏎️</p>`; loadF1().then(() => { if (f1Tab === "race") renderRaceTab(); }); return; }
+      if (!r) { body.innerHTML = `<p>No upcoming races found — F1 is on its winter break. ❄️ Check back soon!</p>`; return; }
+      const now = Date.now(), sess = raceSessions(r), nextIdx = sess.findIndex(x => x.at.getTime() + 3600e3 > now);
+      body.innerHTML = `
+        <div class="race-card">
+          <div class="race-flag">${FLAGS[r.Circuit.Location.country] || "🏁"}</div>
+          <div class="race-name">${esc(r.raceName)}</div>
+          <div class="race-sub">Round ${r.round} of ${f1.races.length} · ${esc(r.Circuit.circuitName)}, ${esc(r.Circuit.Location.locality)}</div>
+          <div class="px race-count" id="f1Count">${raceStatus(r)}</div>
+          <div class="race-sub">until lights out · ${fmtDay(raceStart(r))} at ${fmtTime(raceStart(r))}</div>
+        </div>
+        <div class="sess">${sess.map((x, i) => `<div class="sess-row ${x.at.getTime() + 3600e3 < now ? "past" : ""} ${i === nextIdx ? "next" : ""}"><span>${x.n}</span><span>${fmtDay(x.at)}</span><b>${fmtTime(x.at)}</b></div>`).join("")}</div>
+        <p class="tz">All times are in your time zone (${esc(Intl.DateTimeFormat().resolvedOptions().timeZone || "local")}).</p>
+        <div class="mrow"><button class="btn primary" id="f1Ics">📅 Add this weekend to my calendar</button></div>
+        <details class="season"><summary>🗓️ Full ${f1.season} calendar</summary>${f1.races.map(x => `<div class="sess-row ${raceStart(x).getTime() + 3 * 3600e3 < now ? "past" : ""} ${x === r ? "next" : ""}"><span>${FLAGS[x.Circuit.Location.country] || "🏁"} ${esc(x.raceName.replace(" Grand Prix", " GP"))}</span><b>${fmtDay(raceStart(x))}</b></div>`).join("")}</details>`;
+      $("#f1Ics").onclick = () => downloadFile(`${r.raceName.replace(/\s+/g, "-")}.ics`, icsFor(r), "text/calendar");
+    };
+    const showF1Tab = tab => {
+      f1Tab = tab;
+      document.querySelectorAll("#f1Tabs button").forEach(b => b.classList.toggle("active", b.dataset.t === tab));
+      if (tab === "race") renderRaceTab(); else { $("#f1Body").innerHTML = pitTabHTML(); bindPit(); }
+    };
+    $("#btnF1").onclick = () => {
+      openModal("🏎️ F1 Corner", `<div class="mtabs" id="f1Tabs"><button data-t="race">🏁 Race Weekend</button><button data-t="focus">⏱️ Focus Timer</button></div><div id="f1Body"></div>`, "wide");
+      document.querySelectorAll("#f1Tabs button").forEach(b => b.onclick = () => showF1Tab(b.dataset.t));
+      showF1Tab(pit.end ? "focus" : "race");
+    };
+    setInterval(() => { renderF1Tag(); const c = $("#f1Count"), r = nextRace(); if (c && r) c.textContent = raceStatus(r); }, 30000);
+    loadF1();
+
+    /* =====================================================
+       🔮 Weather (live from Open-Meteo, no key needed)
+       ===================================================== */
+    const WMO = c => c === 0 ? ["☀️", "Clear"] : c <= 2 ? ["⛅", "Partly cloudy"] : c === 3 ? ["☁️", "Cloudy"] : c <= 48 ? ["🌫️", "Foggy"] : c <= 57 ? ["🌦️", "Drizzle"] : c <= 67 ? ["🌧️", "Rain"] : c <= 77 ? ["❄️", "Snow"] : c <= 82 ? ["🌧️", "Showers"] : c <= 86 ? ["🌨️", "Snow showers"] : ["⛈️", "Thunderstorms"];
+    const wxIcon = (c, day = 1) => !day && c <= 1 ? "🌙" : !day && c === 2 ? "☁️" : WMO(c)[0];
+    const isWet = c => c >= 51;
+    const isSnow = c => (c >= 71 && c <= 77) || c === 85 || c === 86;
+    let wx = store.get("cozy_wx", null);
+    const wxT = t => new Date(Date.parse(t + "Z") - (wx.utc_offset_seconds || 0) * 1000);
+    const autoSky = () => store.get("cozy_wx_mood", true);
+    const applyWxMood = () => { if (!wx || !autoSky()) return; const c = wx.current; setMood(isWet(c.weather_code) ? "rain" : c.is_day ? "day" : "night"); };
+    const renderWxTag = () => { if (!wx) return; const c = wx.current; $("#wxTag").textContent = `${wxIcon(c.weather_code, c.is_day)} ${Math.round(c.temperature_2m)}°C`; };
+    const wearTip = () => {
+      const f = wx.current.apparent_temperature, c = wx.current.weather_code, rain = wx.daily.precipitation_probability_max[0] || 0;
+      let t = f < -10 ? "Bundle up: big coat, hat, scarf & mittens 🧣🧤" : f < 0 ? "Winter coat and a scarf 🧣" : f < 8 ? "Warm jacket and cozy layers 🧥" : f < 15 ? "A light jacket or your comfiest hoodie" : f < 22 ? "T-shirt with a light layer 👕" : "Sundress & sunscreen kind of day ☀️";
+      if (isSnow(c)) t += " · wear boots ❄️"; else if (isWet(c) || rain >= 50) t += " · bring an umbrella ☂️";
+      return t;
+    };
+    const renderWx = () => {
+      const body = $("#wxBody"); if (!body) return;
+      if (!wx) { body.innerHTML = "<p>Checking the sky… ☁️</p>"; return; }
+      const c = wx.current, d = wx.daily, h = wx.hourly, now = Date.now();
+      let start = h.time.findIndex(t => wxT(t).getTime() > now - 3600e3); if (start < 0) start = 0;
+      const hours = [0, 1, 2, 3, 4, 5, 6, 7].map(k => start + k * 2).filter(i => i < h.time.length);
+      const ago = now - wx.t < 6e4 ? "just now" : until(now - wx.t) + " ago";
+      body.innerHTML = `
+        <div class="wx-now"><div class="wx-ic">${wxIcon(c.weather_code, c.is_day)}</div><div>
+          <div class="wx-temp">${Math.round(c.temperature_2m)}°C</div>
+          <div class="wx-sub">${WMO(c.weather_code)[1]} · feels like ${Math.round(c.apparent_temperature)}° · wind ${Math.round(c.wind_speed_10m)} km/h</div>
+          <div class="wx-sub">High ${Math.round(d.temperature_2m_max[0])}° · Low ${Math.round(d.temperature_2m_min[0])}° · 🌅 ${fmtTime(wxT(d.sunrise[0]))} · 🌇 ${fmtTime(wxT(d.sunset[0]))}</div></div></div>
+        <div class="wx-wear">👗 <b>What to wear:</b> ${wearTip()}</div>
+        <div class="wx-hours">${hours.map(i => `<div><small>${i === start ? "Now" : wxT(h.time[i]).toLocaleTimeString(undefined, { hour: "numeric" })}</small><span>${wxIcon(h.weather_code[i], h.is_day[i])}</span><b>${Math.round(h.temperature_2m[i])}°</b><small>💧${h.precipitation_probability[i] ?? 0}%</small></div>`).join("")}</div>
+        <div class="wx-days">${[0, 1, 2, 3, 4].map(i => `<div class="sess-row"><span>${i === 0 ? "Today" : wxT(d.time[i] + "T12:00").toLocaleDateString(undefined, { weekday: "long" })}</span><span>${wxIcon(d.weather_code[i])} 💧${d.precipitation_probability_max[i] ?? 0}%</span><b>${Math.round(d.temperature_2m_max[i])}° / ${Math.round(d.temperature_2m_min[i])}°</b></div>`).join("")}</div>
+        <label class="wx-auto"><input type="checkbox" id="wxAuto" ${autoSky() ? "checked" : ""}> Match the page's sky to the real weather</label>
+        <p class="tz">${esc(CONFIG.weather.name)} · updated ${ago}</p>`;
+      $("#wxAuto").onchange = e => { store.set("cozy_wx_mood", e.target.checked); if (e.target.checked) applyWxMood(); };
+    };
+    const loadWx = async () => {
+      try {
+        const { lat, lon } = CONFIG.weather;
+        const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=auto&forecast_days=6`);
+        if (r.ok) { wx = await r.json(); wx.t = Date.now(); store.set("cozy_wx", wx); }
+      } catch {}
+      renderWxTag(); applyWxMood(); renderWx();
+    };
+    $("#btnWx").onclick = () => {
+      openModal(`🔮 ${CONFIG.weather.name}`, `<div id="wxBody"></div>`, "wide");
+      renderWx(); if (!wx || Date.now() - wx.t > 15 * 6e4) loadWx();
+    };
+    if (wx && Date.now() - wx.t < 15 * 6e4) { renderWxTag(); applyWxMood(); } else loadWx();
+    setInterval(loadWx, 20 * 6e4);
+
+    /* =====================================================
+       🕊️ Daily check-in — water, mood, sleep, one good thing
+       ===================================================== */
+    const CK_MOODS = ["😢", "😕", "😐", "🙂", "🥰"];
+    const ckAll = () => store.get("cozy_checkin", {});
+    const ckDay = (n = dayNum()) => Object.assign({ water: 0, mood: null, sleep: null, note: "" }, ckAll()[n]);
+    const ckSave = (n, v) => { const a = ckAll(); a[n] = v; Object.keys(a).map(Number).sort((x, y) => y - x).slice(60).forEach(k => delete a[k]); store.set("cozy_checkin", a); };
+    const renderCkTag = () => { const d = ckDay(); $("#ckTag").textContent = `💧 ${d.water}/${CONFIG.waterGoal}`; $("#ckDot").classList.toggle("on", d.mood == null); };
+    const waterStreak = () => { let n = 0, k = dayNum(); if (ckDay(k).water < CONFIG.waterGoal) k--; while (ckDay(k).water >= CONFIG.waterGoal) { n++; k--; } return n; };
+    const renderCk = () => {
+      const body = $("#ckBody"); if (!body) return;
+      const n = dayNum(), d = ckDay(n), g = CONFIG.waterGoal, streak = waterStreak();
+      body.innerHTML = `
+        <p class="ck-cheer">${esc(CONFIG.cheers[n % CONFIG.cheers.length])}</p>
+        <div class="ck-sec"><div class="ck-h">💧 Water <span>${d.water} / ${g} glasses</span></div>
+          <div class="glasses">${Array.from({ length: g }, (_, i) => `<button class="glass ${i < d.water ? "full" : ""}" data-w="${i + 1}" aria-label="${i + 1} glasses"></button>`).join("")}</div></div>
+        <div class="ck-sec"><div class="ck-h">💗 How are you feeling?</div><div class="moods">${CK_MOODS.map((m, i) => `<button class="${d.mood === i ? "active" : ""}" data-m="${i}">${m}</button>`).join("")}</div></div>
+        <div class="ck-sec"><div class="ck-h">😴 Sleep last night <span id="ckSleepLbl">${d.sleep == null ? "—" : d.sleep + " h"}</span></div>
+          <div class="mrow"><input type="range" min="0" max="12" step="0.5" value="${d.sleep ?? 8}" id="ckSleep" aria-label="Hours of sleep"></div></div>
+        <div class="ck-sec"><div class="ck-h">✍️ One good thing today</div><input class="ck-note" id="ckNote" maxlength="120" placeholder="Today I'm grateful for…"></div>
+        <div class="ck-sec"><div class="ck-h">📆 This week <span>💧 goal streak: ${streak} day${streak === 1 ? "" : "s"}</span></div>
+          <div class="week">${[6, 5, 4, 3, 2, 1, 0].map(k => { const x = ckDay(n - k), date = new Date((n - k) * 864e5 + 12 * 3600e3); return `<div class="${k === 0 ? "today" : ""}" title="${x.note ? esc(x.note) : ""}"><small>${date.toLocaleDateString(undefined, { weekday: "short", timeZone: "UTC" })}</small><span>${x.mood == null ? "·" : CK_MOODS[x.mood]}</span><i style="--w:${Math.min(1, x.water / g) * 100}%"></i></div>`; }).join("")}</div></div>`;
+      body.querySelectorAll(".glass").forEach(b => b.onclick = () => { const w = +b.dataset.w; d.water = d.water === w ? w - 1 : w; ckSave(n, d); tone(660 + d.water * 40, 0.12, 0, "sine", 0.05); if (d.water === g) sparkleSound(); renderCk(); renderCkTag(); });
+      body.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { d.mood = +b.dataset.m; ckSave(n, d); tone(880, 0.1, 0, "triangle", 0.04); renderCk(); renderCkTag(); });
+      $("#ckSleep").oninput = e => { d.sleep = +e.target.value; ckSave(n, d); $("#ckSleepLbl").textContent = d.sleep + " h"; };
+      const note = $("#ckNote"); note.value = d.note; note.oninput = () => { d.note = note.value; ckSave(n, d); };
+    };
+    $("#btnCheck").onclick = () => { openModal("🕊️ Daily Check-in", `<div id="ckBody"></div>`, "wide"); renderCk(); };
+
+    /* =====================================================
+       📚 Notes — auto-saving notepad with tabs
+       ===================================================== */
+    const NOTE_TABS = ["📝 Notes", "🛒 Shopping", "💡 Ideas"];
+    let noteTab = 0;
+    $("#btnNotes").onclick = () => {
+      openModal("📚 Notes", `<div class="mtabs" id="noteTabs"></div><textarea class="notepad" id="notepad" placeholder="Write anything… it saves by itself ✨"></textarea><p class="tz" id="noteSaved">Saved on this device ✓</p>`, "wide");
+      let tmr;
+      const draw = () => {
+        $("#noteTabs").innerHTML = NOTE_TABS.map((t, i) => `<button class="${i === noteTab ? "active" : ""}" data-i="${i}">${t}</button>`).join("");
+        $("#noteTabs").querySelectorAll("button").forEach(b => b.onclick = () => { noteTab = +b.dataset.i; draw(); });
+        const ta = $("#notepad"); ta.value = store.get("cozy_notes", {})[noteTab] || ""; ta.focus();
       };
-      loop();
-      onModalClose = () => { alive = false; };
-      const shake = () => {
-        const gl = $("#globe"); gl.classList.remove("shake"); void gl.offsetWidth; gl.classList.add("shake");
-        parts.forEach(p => { p.vx += (Math.random() - .5) * 18; p.vy -= 4 + Math.random() * 12; });
-        $("#magicText").textContent = pick(CONFIG.magicQuotes);
-        shakes++; store.set("cozy_shakes", shakes); $("#shakeCount").textContent = `Shaken ${shakes} times ✨`;
-        sparkleSound();
+      $("#notepad").oninput = e => {
+        const notes = store.get("cozy_notes", {}); notes[noteTab] = e.target.value; store.set("cozy_notes", notes);
+        $("#noteSaved").textContent = "Saving…"; clearTimeout(tmr);
+        tmr = setTimeout(() => { const el = $("#noteSaved"); if (el) el.textContent = "Saved on this device ✓"; }, 500);
       };
-      $("#shakeBtn").onclick = shake; $("#globe").onclick = shake;
-      setTimeout(shake, 250);
+      draw();
     };
 
     /* =====================================================
-       🕊️ Mockingjay — whistle + repeat-it game
+       📅 Countdowns (in the photo frame)
        ===================================================== */
-    const MJ = [{ n: "G", f: 784, c: "#ffd86b" }, { n: "B♭", f: 932.33, c: "#ffb3d1" }, { n: "A", f: 880, c: "#d8c8f5" }, { n: "D", f: 587.33, c: "#9be8bc" }];
-    const updateMjDot = () => $("#mjDot").classList.toggle("on", store.get("cozy_mj_seen", 0) !== dayNum());
-    updateMjDot();
-    $("#btnHunger").onclick = () => {
-      store.set("cozy_mj_seen", dayNum()); updateMjDot();
-      const cheer = CONFIG.cheers[dayNum() % CONFIG.cheers.length];
-      const keyOrder = [3, 0, 2, 1]; // low → high: D G A B♭
-      openModal("🕊️ Mockingjay Cheer", `
-        <svg class="pin-big" id="pinBig" viewBox="0 0 24 24">${$("#btnHunger svg").innerHTML}</svg>
-        <p style="font-size:.7rem;color:var(--muted);margin-bottom:4px;letter-spacing:1px">TODAY'S CHEER</p>
-        <p id="cheerText">${esc(cheer)}</p>
-        <button class="btn primary" id="whistleBtn">🎵 Hear Rue's whistle</button>
-        <div class="keys" id="mjKeys">${keyOrder.map(i => `<button class="key" data-k="${i}" style="background:${MJ[i].c}">${MJ[i].n}</button>`).join("")}</div>
-        <div class="game-msg" id="mjMsg">…then whistle it back on the keys ↑</div>
-        <div class="laps" id="mjWins"></div>`);
-      const melody = [0, 1, 2, 3];
-      let input = [], busy = false, alive = true;
-      onModalClose = () => { alive = false; };
-      const wins = () => $("#mjWins").textContent = `Mockingjays answered you ${store.get("cozy_mj_wins", 0)} times 🕊️`;
-      wins();
-      const lightKey = (i, delay) => setTimeout(() => {
-        const k = document.querySelector(`[data-k="${i}"]`); if (!k) return;
-        k.classList.add("lit"); setTimeout(() => k.classList.remove("lit"), 220);
-      }, delay * 1000);
-      const playMelody = (oct = 1) => {
-        if (!alive) return;
-        busy = true; $("#pinBig").classList.add("sing");
-        melody.forEach((i, j) => { const d = j * 0.32; tone(MJ[i].f * oct, j === 3 ? 0.55 : 0.28, d, "sine", 0.08); lightKey(i, d); });
-        setTimeout(() => { busy = false; const p = $("#pinBig"); if (p) p.classList.remove("sing"); }, 1600);
-      };
-      $("#whistleBtn").onclick = () => { input = []; $("#mjMsg").textContent = "Your turn — whistle it back! 🎶"; playMelody(); };
-      document.querySelectorAll("#mjKeys .key").forEach(k => k.onclick = () => {
-        if (busy) return;
-        const i = +k.dataset.k; tone(MJ[i].f, 0.3, 0, "sine", 0.08); lightKey(i, 0);
-        input.push(i);
-        const pos = input.length - 1;
-        if (input[pos] !== melody[pos]) { input = []; $("#mjMsg").textContent = "Not quite… listen again 🕊️"; return; }
-        if (input.length === melody.length) {
-          input = []; store.set("cozy_mj_wins", store.get("cozy_mj_wins", 0) + 1); wins();
-          $("#mjMsg").textContent = "The mockingjays sing it back! 🕊️✨";
-          $("#cheerText").textContent = pick(CONFIG.cheers);
-          setTimeout(() => playMelody(2), 350);
-        } else $("#mjMsg").textContent = "♪ ".repeat(input.length) + "keep going…";
-      });
-      playMelody();
+    const CD_EMOJI = ["📅", "✈️", "🎂", "💍", "💗", "🎄", "🎉", "🎟️", "🏎️", "🧱", "🌅", "🎓", "🏖️", "🎬"];
+    const cdList = () => store.get("cozy_countdowns", null) || [
+      ...(CONFIG.togetherSince ? [{ id: 1, name: "Our anniversary", emoji: "💍", date: CONFIG.togetherSince, yearly: true }] : []),
+      { id: 2, name: "Christmas", emoji: "🎄", date: "2026-12-25", yearly: true },
+      { id: 3, name: "New Year's Eve", emoji: "🎉", date: "2026-12-31", yearly: true }
+    ];
+    const today0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+    const cdNext = e => {
+      const [y, m, dd] = e.date.split("-").map(Number), t = today0();
+      let o = new Date(y, m - 1, dd);
+      if (e.yearly) { o = new Date(t.getFullYear(), m - 1, dd); if (o < t) o = new Date(t.getFullYear() + 1, m - 1, dd); }
+      return { at: o, days: Math.round((o - t) / 864e5) };
     };
-
-    /* =====================================================
-       📍 Our Spot — photo, caption, date idea spinner
-       ===================================================== */
+    const cdSorted = () => cdList().map(e => ({ ...e, ...cdNext(e) })).sort((a, b) => (a.days < 0) - (b.days < 0) || (a.days < 0 ? b.days - a.days : a.days - b.days));
+    const renderCdTag = () => { const n = cdSorted().find(e => e.days >= 0); $("#cdTag").textContent = n ? `${n.emoji} ${n.days === 0 ? "today!" : n.days + "d"}` : "📅 Countdowns"; };
+    const daysLabel = n => n === 0 ? "Today! 🎉" : n === 1 ? "Tomorrow" : n > 0 ? `${n} days` : `${-n}d ago`;
     const paintFrame = () => {
       const ph = store.get("cozy_photo", null), el = $("#framePic");
       if (ph) { el.style.backgroundImage = `url(${ph})`; el.textContent = ""; } else { el.style.backgroundImage = ""; el.textContent = "🩷"; }
     };
-    paintFrame();
     $("#btnSpot").onclick = () => {
       const ph = store.get("cozy_photo", null);
-      let days = "";
-      if (CONFIG.togetherSince) {
-        const n = Math.floor((Date.now() - new Date(CONFIG.togetherSince + "T00:00:00")) / 864e5);
-        if (n >= 0) days = `<p class="together">💞 Together for ${n} days 💞</p>`;
-      }
-      openModal("📍 Our Spot · Burlington", `
-        <div class="polaroid">
-          <div class="photo" id="spotPhoto" style="${ph ? `background-image:url(${ph})` : ""}">${ph ? "" : "🌅"}</div>
-          <div class="cap" id="spotCap" contenteditable="true" spellcheck="false" title="Tap to write a caption"></div>
+      let together = "";
+      if (CONFIG.togetherSince) { const n = Math.floor((today0() - new Date(CONFIG.togetherSince + "T00:00:00")) / 864e5); if (n >= 0) together = `<div class="together">💞 Together ${n} days 💞</div>`; }
+      openModal("📅 Countdowns", `
+        <div class="cd-top">
+          <label class="cd-photo" id="spotPhoto" style="${ph ? `background-image:url(${ph})` : ""}" title="Add our photo">${ph ? "" : "📷"}<input type="file" accept="image/*" id="spotFile" hidden></label>
+          <div><div class="cd-hello">Things to look forward to, ${esc(CONFIG.herName || "beautiful")} ✨</div>${together}<p class="tz" style="text-align:left;margin:4px 0 0">Tap the photo to change it — it shows on the shelf too.</p></div>
         </div>
-        ${days}
-        <div class="mrow" style="margin-bottom:12px">
-          <label class="btn sec" style="cursor:pointer">📷 ${ph ? "Change photo" : "Add our photo"}<input type="file" accept="image/*" id="spotFile" hidden></label>
-        </div>
-        <div class="slot" id="dateSlot">Spin for our next date ✨</div>
-        <div class="mrow"><button class="btn primary" id="dateSpin">🎲 Spin a date</button><button class="btn" id="dateSave" disabled>♥ Save it</button></div>
-        <ul class="saved" id="savedDates"></ul>`);
-      const cap = $("#spotCap");
-      cap.textContent = store.get("cozy_caption", "our spot, our sunsets ♥");
-      cap.oninput = () => store.set("cozy_caption", cap.textContent.slice(0, 60));
+        <ul class="cd-list" id="cdList"></ul>
+        <form class="cd-add" id="cdAdd">
+          <select id="cdEmoji" aria-label="Emoji">${CD_EMOJI.map(e => `<option>${e}</option>`).join("")}</select>
+          <input id="cdName" placeholder="What are you counting down to?" maxlength="40" required>
+          <input type="date" id="cdDate" required aria-label="Date">
+          <label class="cd-yr"><input type="checkbox" id="cdYearly"> Every year</label>
+          <button class="btn primary sm">Add</button>
+        </form>`, "wide");
       $("#spotFile").onchange = e => {
         const f = e.target.files[0]; if (!f) return;
         const img = new Image();
         img.onload = () => {
-          const s = Math.min(1, 640 / Math.max(img.width, img.height)), c = document.createElement("canvas");
-          c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+          const k = Math.min(1, 640 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+          c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
           c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
           const url = c.toDataURL("image/jpeg", 0.82);
           store.set("cozy_photo", url);
-          const p = $("#spotPhoto"); p.style.backgroundImage = `url(${url})`; p.textContent = "";
+          const p = $("#spotPhoto"); p.style.backgroundImage = `url(${url})`; p.firstChild.nodeType === 3 && (p.firstChild.textContent = "");
           paintFrame(); URL.revokeObjectURL(img.src);
         };
         img.src = URL.createObjectURL(f);
       };
-      let current = null;
-      const renderSaved = () => {
-        const list = store.get("cozy_dates", []), ul = $("#savedDates"); ul.innerHTML = "";
-        if (list.length) ul.insertAdjacentHTML("beforeend", `<li style="border:none;color:var(--pink-deep);font-weight:700">Our date bucket list 📝</li>`);
-        list.forEach((d, i) => {
-          const li = document.createElement("li"); li.innerHTML = `<span></span><button aria-label="Remove">×</button>`;
-          li.querySelector("span").textContent = d;
-          li.querySelector("button").onclick = () => { list.splice(i, 1); store.set("cozy_dates", list); renderSaved(); };
+      const draw = () => {
+        const ul = $("#cdList"), list = cdSorted();
+        ul.innerHTML = list.length ? "" : `<li>Nothing yet — add a trip, a birthday or a concert ✈️</li>`;
+        list.forEach(e => {
+          const li = document.createElement("li"); if (e.days < 0) li.className = "past";
+          li.innerHTML = `<span class="cd-e">${e.emoji}</span><div class="cd-b"><b></b><small>${e.at.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" })}${e.yearly ? " · every year" : ""}</small></div><span class="cd-days">${daysLabel(e.days)}</span><button class="cd-del" aria-label="Remove">×</button>`;
+          li.querySelector("b").textContent = e.name;
+          li.querySelector(".cd-del").onclick = () => { store.set("cozy_countdowns", cdList().filter(x => x.id !== e.id)); draw(); renderCdTag(); };
           ul.appendChild(li);
         });
       };
-      renderSaved();
-      $("#dateSpin").onclick = () => {
-        const slot = $("#dateSlot"); slot.classList.add("roll"); $("#dateSpin").disabled = true;
-        let n = 0;
-        const step = () => {
-          if (!$("#dateSlot")) return;
-          slot.textContent = pick(CONFIG.dateIdeas); tone(600 + n * 30, 0.04, 0, "square", 0.02); n++;
-          if (n < 14) setTimeout(step, 50 + n * 12);
-          else { current = slot.textContent; slot.classList.remove("roll"); $("#dateSpin").disabled = false; $("#dateSave").disabled = false; sparkleSound(); }
-        };
-        step();
+      $("#cdAdd").onsubmit = ev => {
+        ev.preventDefault();
+        const name = $("#cdName").value.trim(), date = $("#cdDate").value; if (!name || !date) return;
+        store.set("cozy_countdowns", [...cdList(), { id: Date.now(), name, emoji: $("#cdEmoji").value, date, yearly: $("#cdYearly").checked }]);
+        $("#cdName").value = ""; $("#cdDate").value = ""; $("#cdYearly").checked = false; draw(); renderCdTag(); sparkleSound();
       };
-      $("#dateSave").onclick = () => {
-        if (!current) return;
-        const list = store.get("cozy_dates", []);
-        if (!list.includes(current)) { list.push(current); store.set("cozy_dates", list); renderSaved(); }
-        $("#dateSave").disabled = true;
-      };
+      draw();
     };
+    paintFrame(); renderCkTag(); renderCdTag();
+    setInterval(() => { renderCkTag(); renderCdTag(); }, 60000);
 
     /* =====================================================
        🎵 Song of the Day — Spotify embed + vinyl
