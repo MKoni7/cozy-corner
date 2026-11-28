@@ -144,12 +144,6 @@
       border-radius: 6px; padding: 2px 6px; white-space: nowrap; margin-bottom: 4px; box-shadow: 1.5px 1.5px 0 var(--border);
     }
     .trinket:hover .tag { background: var(--butter); }
-    .live {
-      position: absolute; top: -8px; right: -10px; font-family: 'Press Start 2P', monospace; font-size: .5rem;
-      background: var(--pink-deep); color: #fff; border: 2px solid var(--border); border-radius: 6px; padding: 3px 4px;
-      display: none; animation: pulse 1s infinite alternate;
-    }
-    .live.on { display: block; }
     .dot { position: absolute; top: -2px; right: calc(50% - 32px); width: 10px; height: 10px; border-radius: 50%; background: var(--pink-deep); border: 2px solid #fff; display: none; }
     .dot.on { display: block; animation: pulse 1s infinite alternate; }
     @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.12); } }
@@ -385,18 +379,6 @@
     .letter-body { font-family: 'Caveat', cursive; font-size: 1.55rem; line-height: 32px !important; margin: 0 0 6px !important; color: #3d2834; font-weight: 500 !important; }
     .letter-sign { font-family: 'Caveat'; font-size: 1.4rem; text-align: right; color: var(--pink-deep); margin: 0 !important; }
 
-    /* F1 timer */
-    .lights5 { display: flex; gap: 8px; justify-content: center; margin: 2px auto 10px; background: #2b2230; padding: 7px 10px; border-radius: 10px; border: 2.5px solid var(--border); width: max-content; }
-    .lights5 i { width: 18px; height: 18px; border-radius: 50%; background: #4a3a4f; border: 2px solid #000; transition: background .1s; }
-    .lights5 i.on { background: #ff3b5c; box-shadow: 0 0 10px #ff3b5c; }
-    .lights5.go i { background: #5dff9a; box-shadow: 0 0 10px #5dff9a; }
-    .ring-wrap { position: relative; width: 190px; height: 190px; margin: 0 auto 10px; }
-    .ring-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-    .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-    .timer-big { font-size: 1.5rem; color: var(--ink); }
-    .timer-sub { font-size: .72rem; font-weight: 700; color: var(--muted); margin-top: 8px; }
-    .laps { font-size: .78rem; font-weight: 700; color: var(--muted); margin-top: 10px; }
-
     .mcard.wide { max-width: 520px; }
     .mtabs { display: flex; gap: 6px; justify-content: center; margin-bottom: 12px; flex-wrap: wrap; }
     .mtabs button { font-weight: 700; font-size: .78rem; padding: 5px 12px; border-radius: 999px; border: 2.5px solid var(--border); background: #fff; cursor: pointer; box-shadow: 2px 2px 0 var(--border); }
@@ -408,14 +390,6 @@
     .sess-row span:first-child { flex: 1; }
     .sess-row.past { opacity: .45; }
     .sess-row.next { background: var(--butter); }
-    .race-card { background: linear-gradient(135deg, #ffe3ef, #efe3ff); border: 2.5px solid var(--border); border-radius: 14px; padding: 12px; }
-    .race-flag { font-size: 2rem; line-height: 1; }
-    .race-name { font-weight: 700; font-size: 1.1rem; margin-top: 4px; }
-    .race-sub { font-size: .75rem; color: var(--muted); font-weight: 600; }
-    .race-count { font-size: 1.3rem; color: var(--pink-deep); margin: 10px 0 6px; }
-    .season { text-align: left; margin-top: 12px; }
-    .season summary { cursor: pointer; font-weight: 700; font-size: .82rem; margin-bottom: 6px; }
-    .season .sess-row { border: none; padding: 4px 6px; }
     .wx-now { display: flex; gap: 14px; align-items: center; text-align: left; background: linear-gradient(135deg, #e1f2ff, #ffe3ef); border: 2.5px solid var(--border); border-radius: 14px; padding: 12px; }
     .wx-ic { font-size: 3rem; }
     .wx-temp { font-family: 'Press Start 2P'; font-size: 1.3rem; margin-bottom: 6px; }
@@ -531,19 +505,6 @@
         <div class="shelf-scene">
           <div class="lights" id="lights"></div>
           <div class="shelf-row">
-            <button class="trinket" id="btnF1" aria-label="F1 race weekend and focus timer">
-              <span class="live" id="f1Live">25:00</span>
-              <svg class="obj" width="84" height="48" viewBox="0 0 32 18" shape-rendering="crispEdges">
-                <rect x="1" y="4" width="5" height="2" fill="#e85d99"/><rect x="2" y="6" width="2" height="4" fill="#4a2c3d"/>
-                <rect x="3" y="9" width="23" height="4" fill="#ff85b3"/><rect x="26" y="10" width="3" height="3" fill="#ff85b3"/>
-                <rect x="28" y="12" width="4" height="2" fill="#e85d99"/><rect x="3" y="12" width="26" height="1" fill="#e85d99"/>
-                <rect x="10" y="6" width="9" height="3" fill="#ffb3d1"/><rect x="13" y="4" width="4" height="3" fill="#fff2b2"/><rect x="15" y="5" width="2" height="1" fill="#4a2c3d"/>
-                <rect x="19" y="10" width="2" height="1" fill="#fff"/><rect x="20" y="11" width="1" height="1" fill="#fff"/><rect x="18" y="10" width="1" height="1" fill="#fff"/>
-                <rect x="5" y="11" width="5" height="6" fill="#4a2c3d"/><rect x="7" y="13" width="1" height="2" fill="#d8c8f5"/>
-                <rect x="21" y="11" width="5" height="6" fill="#4a2c3d"/><rect x="23" y="13" width="1" height="2" fill="#d8c8f5"/>
-              </svg>
-              <span class="tag" id="f1Tag">🏁 F1</span>
-            </button>
             <button class="trinket" id="btnNotes" aria-label="Notes"><div class="obj books">
               <div class="book" style="height:46px;background:#18151b"></div>
               <div class="book" style="height:54px;background:#f0b347"></div>
@@ -900,152 +861,8 @@
     $("#todoIn").onkeydown = e => { if (e.key === "Enter") addTodo(); };
     $("#clearDone").onclick = () => { todos = todos.filter(t => !t.done); renderTodos(); };
 
-    /* =====================================================
-       🏎️ Pink F1 — Pit Stop focus timer
-       ===================================================== */
-    const PIT_MODES = { focus: { s: 25 * 60, n: "Focus Stint" }, pit: { s: 5 * 60, n: "Pit Stop" }, long: { s: 15 * 60, n: "Safety Car" } };
-    const pit = Object.assign({ mode: "focus", total: 1500, left: 1500, end: null }, store.get("cozy_pit", {}));
-    const lapsToday = () => { const l = store.get("cozy_laps", {}); return l.day === dayNum() ? l.n : 0; };
-    const pitLeft = () => pit.end ? Math.max(0, Math.round((pit.end - Date.now()) / 1000)) : pit.left;
-    const savePit = () => store.set("cozy_pit", pit);
-    let lightsBusy = false;
-    const pitUI = () => {
-      const l = pitLeft(), live = $("#f1Live");
-      live.classList.toggle("on", !!pit.end); live.textContent = fmt(l);
-      const clock = $("#pitClock"); if (!clock) return;
-      clock.textContent = fmt(l);
-      const prog = 1 - l / pit.total, C = 2 * Math.PI * 80;
-      $("#pitArc").setAttribute("stroke-dashoffset", (C * (1 - prog)).toFixed(1));
-      $("#pitCar").setAttribute("transform", `rotate(${prog * 360} 95 95)`);
-      if (!lightsBusy) $("#pitStart").textContent = pit.end ? "⏸ Pause" : (l === 0 ? "🔁 Again" : (l < pit.total ? "▶ Resume" : "🚦 Start"));
-      $("#pitSub").textContent = PIT_MODES[pit.mode].n;
-      $("#pitLaps").textContent = `🏁 Laps finished today: ${lapsToday()}`;
-      document.querySelectorAll("[data-pm]").forEach(b => b.classList.toggle("primary", b.dataset.pm === pit.mode));
-    };
-    const pitFinish = () => {
-      pit.end = null; pit.left = 0; savePit();
-      if (pit.mode === "focus") store.set("cozy_laps", { day: dayNum(), n: lapsToday() + 1 });
-      [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.35, i * 0.18, "triangle", 0.07));
-      const msg = $("#pitMsg"); if (msg) msg.textContent = pit.mode === "focus" ? "🏁 Chequered flag! Box, box — time for a pit stop. 🩷" : "🟢 Green flag! Back out on track, champ.";
-      pitUI();
-    };
-    setInterval(() => { if (pit.end && pitLeft() <= 0) pitFinish(); pitUI(); }, 500);
-    const pitGo = () => { pit.end = Date.now() + pit.left * 1000; savePit(); pitUI(); };
-    const pitStartStop = () => {
-      if (lightsBusy) return;
-      if (pit.end) { pit.left = pitLeft(); pit.end = null; savePit(); pitUI(); return; }
-      if (pit.left === 0) pit.left = pit.total;
-      const lights = $("#pitLights");
-      if (!lights || pit.left < pit.total) { pitGo(); return; }
-      lightsBusy = true; $("#pitStart").textContent = "🚦 …";
-      const bulbs = [...lights.children]; lights.classList.remove("go");
-      bulbs.forEach((b, i) => setTimeout(() => { b.classList.add("on"); tone(440, 0.15, 0, "square", 0.03); }, i * 380));
-      setTimeout(() => {
-        bulbs.forEach(b => b.classList.remove("on")); lights.classList.add("go"); tone(880, 0.4, 0, "square", 0.04);
-        const msg = $("#pitMsg"); if (msg) msg.textContent = "Lights out and away we go! 🏎️💨";
-        lightsBusy = false; pitGo();
-      }, 5 * 380 + 600);
-    };
-    const pitTabHTML = () => {
-      const C = (2 * Math.PI * 80).toFixed(1);
-      return `
-        <div class="lights5" id="pitLights"><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="ring-wrap">
-          <svg viewBox="0 0 190 190">
-            <circle cx="95" cy="95" r="80" fill="none" stroke="#ffd6e7" stroke-width="16"/>
-            <circle cx="95" cy="95" r="80" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="8 8"/>
-            <circle id="pitArc" cx="95" cy="95" r="80" fill="none" stroke="#e85d99" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}"/>
-            <g id="pitCar"><g transform="translate(175 95) rotate(90)"><rect x="-7" y="-4" width="14" height="8" rx="2" fill="#ff85b3" stroke="#4a2c3d" stroke-width="1.5"/><rect x="-2" y="-6" width="4" height="3" fill="#fff2b2" stroke="#4a2c3d" stroke-width="1"/></g></g>
-          </svg>
-          <div class="ring-center"><div class="px timer-big" id="pitClock">25:00</div><div class="timer-sub" id="pitSub"></div></div>
-        </div>
-        <p id="pitMsg" style="font-size:.85rem;margin-bottom:10px">Pick a stint, then wait for lights out.</p>
-        <div class="mrow" style="margin-bottom:8px">
-          <button class="btn" data-pm="focus">🏎️ 25m Focus</button>
-          <button class="btn" data-pm="pit">🔧 5m Break</button>
-          <button class="btn" data-pm="long">🚨 15m Long break</button>
-        </div>
-        <div class="mrow"><button class="btn primary" id="pitStart">🚦 Start</button><button class="btn" id="pitReset">↺ Reset</button></div>
-        <div class="laps" id="pitLaps"></div>`;
-    };
-    const bindPit = () => {
-      document.querySelectorAll("[data-pm]").forEach(b => b.onclick = () => {
-        if (lightsBusy) return;
-        pit.mode = b.dataset.pm; pit.total = pit.left = PIT_MODES[pit.mode].s; pit.end = null; savePit(); pitUI();
-      });
-      $("#pitStart").onclick = pitStartStop;
-      $("#pitReset").onclick = () => { if (lightsBusy) return; pit.end = null; pit.left = pit.total; savePit(); pitUI(); };
-      pitUI();
-    };
-    const fmtDay = d => d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
     const fmtTime = d => d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
     const until = ms => { if (ms <= 0) return "now"; const m = Math.floor(ms / 6e4), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60; return d ? `${d}d ${h}h` : h ? `${h}h ${mm}m` : `${mm}m`; };
-    const downloadFile = (name, text, type) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
-
-    /* =====================================================
-       🏎️ F1 Corner — next race weekend (live) + focus timer
-       ===================================================== */
-    const F1_SESS = [["FirstPractice", "Practice 1"], ["SecondPractice", "Practice 2"], ["ThirdPractice", "Practice 3"], ["SprintQualifying", "Sprint Qualifying"], ["SprintShootout", "Sprint Shootout"], ["Sprint", "Sprint"], ["Qualifying", "Qualifying"]];
-    const FLAGS = { Australia: "🇦🇺", China: "🇨🇳", Japan: "🇯🇵", Bahrain: "🇧🇭", "Saudi Arabia": "🇸🇦", USA: "🇺🇸", "United States": "🇺🇸", Italy: "🇮🇹", Monaco: "🇲🇨", Spain: "🇪🇸", Canada: "🇨🇦", Austria: "🇦🇹", UK: "🇬🇧", "United Kingdom": "🇬🇧", Belgium: "🇧🇪", Hungary: "🇭🇺", Netherlands: "🇳🇱", Azerbaijan: "🇦🇿", Singapore: "🇸🇬", Mexico: "🇲🇽", Brazil: "🇧🇷", Qatar: "🇶🇦", UAE: "🇦🇪", "United Arab Emirates": "🇦🇪", Portugal: "🇵🇹", France: "🇫🇷", Germany: "🇩🇪", Turkey: "🇹🇷", Argentina: "🇦🇷", Thailand: "🇹🇭", Korea: "🇰🇷", "South Africa": "🇿🇦" };
-    const f1Date = (d, t) => new Date(`${d}T${t || "12:00:00Z"}`);
-    const raceStart = r => f1Date(r.date, r.time);
-    const raceSessions = r => [...F1_SESS.filter(([k]) => r[k]).map(([k, n]) => ({ n, at: f1Date(r[k].date, r[k].time) })), { n: "Race 🏁", at: raceStart(r) }].sort((a, b) => a.at - b.at);
-    let f1 = store.get("cozy_f1", null);
-    const nextRace = () => f1 && f1.races.find(r => raceStart(r).getTime() + 3 * 3600e3 > Date.now());
-    const raceStatus = r => { const st = raceStart(r).getTime(), now = Date.now(); return now >= st && now < st + 2.5 * 3600e3 ? "LIVE 🔴" : until(st - now); };
-    const renderF1Tag = () => { const r = nextRace(); $("#f1Tag").textContent = r ? `🏁 ${raceStatus(r)}` : "🏎️ F1"; };
-    const loadF1 = async () => {
-      if (f1 && Date.now() - f1.t < 6 * 3600e3 && nextRace()) { renderF1Tag(); return; }
-      try {
-        const get = async season => (await (await fetch(`https://api.jolpi.ca/ergast/f1/${season}.json?limit=40`)).json()).MRData.RaceTable;
-        let t = await get("current");
-        if (!t.Races.some(r => raceStart(r).getTime() + 3 * 3600e3 > Date.now())) { try { const n = await get(+t.season + 1); if (n.Races.length) t = n; } catch {} }
-        f1 = { t: Date.now(), season: t.season, races: t.Races }; store.set("cozy_f1", f1);
-      } catch {}
-      renderF1Tag();
-    };
-    const icsFor = r => {
-      const pad = n => String(n).padStart(2, "0");
-      const z = d => `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`;
-      const ev = raceSessions(r).map((x, i) => {
-        const name = x.n.replace(" 🏁", ""), end = new Date(x.at.getTime() + (name === "Race" ? 2 : 1) * 3600e3);
-        return `BEGIN:VEVENT\r\nUID:${r.season}-${r.round}-${i}@cozy-corner\r\nDTSTAMP:${z(new Date())}\r\nDTSTART:${z(x.at)}\r\nDTEND:${z(end)}\r\nSUMMARY:${r.raceName} - ${name}\r\nLOCATION:${r.Circuit.circuitName}\r\nEND:VEVENT`;
-      }).join("\r\n");
-      return `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Cozy Corner//F1//EN\r\n${ev}\r\nEND:VCALENDAR\r\n`;
-    };
-    let f1Tab = "race";
-    const renderRaceTab = () => {
-      const body = $("#f1Body"); if (!body) return;
-      const r = nextRace();
-      if (!f1) { body.innerHTML = `<p>Loading the F1 calendar… 🏎️</p>`; loadF1().then(() => { if (f1Tab === "race") renderRaceTab(); }); return; }
-      if (!r) { body.innerHTML = `<p>No upcoming races found — F1 is on its winter break. ❄️ Check back soon!</p>`; return; }
-      const now = Date.now(), sess = raceSessions(r), nextIdx = sess.findIndex(x => x.at.getTime() + 3600e3 > now);
-      body.innerHTML = `
-        <div class="race-card">
-          <div class="race-flag">${FLAGS[r.Circuit.Location.country] || "🏁"}</div>
-          <div class="race-name">${esc(r.raceName)}</div>
-          <div class="race-sub">Round ${r.round} of ${f1.races.length} · ${esc(r.Circuit.circuitName)}, ${esc(r.Circuit.Location.locality)}</div>
-          <div class="px race-count" id="f1Count">${raceStatus(r)}</div>
-          <div class="race-sub">until lights out · ${fmtDay(raceStart(r))} at ${fmtTime(raceStart(r))}</div>
-        </div>
-        <div class="sess">${sess.map((x, i) => `<div class="sess-row ${x.at.getTime() + 3600e3 < now ? "past" : ""} ${i === nextIdx ? "next" : ""}"><span>${x.n}</span><span>${fmtDay(x.at)}</span><b>${fmtTime(x.at)}</b></div>`).join("")}</div>
-        <p class="tz">All times are in your time zone (${esc(Intl.DateTimeFormat().resolvedOptions().timeZone || "local")}).</p>
-        <div class="mrow"><button class="btn primary" id="f1Ics">📅 Add this weekend to my calendar</button></div>
-        <details class="season"><summary>🗓️ Full ${f1.season} calendar</summary>${f1.races.map(x => `<div class="sess-row ${raceStart(x).getTime() + 3 * 3600e3 < now ? "past" : ""} ${x === r ? "next" : ""}"><span>${FLAGS[x.Circuit.Location.country] || "🏁"} ${esc(x.raceName.replace(" Grand Prix", " GP"))}</span><b>${fmtDay(raceStart(x))}</b></div>`).join("")}</details>`;
-      $("#f1Ics").onclick = () => downloadFile(`${r.raceName.replace(/\s+/g, "-")}.ics`, icsFor(r), "text/calendar");
-    };
-    const showF1Tab = tab => {
-      f1Tab = tab;
-      document.querySelectorAll("#f1Tabs button").forEach(b => b.classList.toggle("active", b.dataset.t === tab));
-      if (tab === "race") renderRaceTab(); else { $("#f1Body").innerHTML = pitTabHTML(); bindPit(); }
-    };
-    $("#btnF1").onclick = () => {
-      openModal("🏎️ F1 Corner", `<div class="mtabs" id="f1Tabs"><button data-t="race">🏁 Race Weekend</button><button data-t="focus">⏱️ Focus Timer</button></div><div id="f1Body"></div>`, "wide");
-      document.querySelectorAll("#f1Tabs button").forEach(b => b.onclick = () => showF1Tab(b.dataset.t));
-      showF1Tab(pit.end ? "focus" : "race");
-    };
-    setInterval(() => { renderF1Tag(); const c = $("#f1Count"), r = nextRace(); if (c && r) c.textContent = raceStatus(r); }, 30000);
-    loadF1();
 
     /* =====================================================
        🔮 Weather (live from Open-Meteo, no key needed)
