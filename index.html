@@ -129,9 +129,10 @@
     .lego-box {
       flex: 1; position: relative; background: linear-gradient(180deg, #fff4f8, #ffe5f0);
       border: 2.5px solid var(--border); border-radius: 10px; min-height: 0; overflow: hidden;
-      cursor: grab;
+      cursor: grab; touch-action: none;
     }
     .lego-box:active { cursor: grabbing; }
+    .lego-box canvas { display: block; }
     .lego-hint {
       position: absolute; bottom: 6px; left: 8px; font-size: 0.68rem; font-weight: 700;
       color: var(--muted); pointer-events: none; background: rgba(255,255,255,0.75);
@@ -222,8 +223,12 @@
     @media (max-width: 880px) {
       body { overflow: auto; }
       .wrap { height: auto; }
-      .grid { grid-template-rows: auto; }
-      .c-shelf, .c-lego, .c-todo, .c-music, .c-env { grid-column: span 12; grid-row: auto; }
+      .top { flex-wrap: wrap; }
+      .grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+      .c-shelf, .c-lego, .c-todo, .c-music, .c-env { grid-column: auto; grid-row: auto; }
+      .shelf { flex-wrap: wrap; }
+      .trinket { flex: 1 1 40%; min-width: 0; }
+      .dn-paper { min-height: 160px; }
       .lego-box { min-height: 240px; }
       .envs { grid-template-columns: repeat(2, 1fr); }
     }
@@ -408,7 +413,8 @@
       todos.forEach((t, i) => {
         if (t.done) done++;
         const li = document.createElement("li"); if (t.done) li.className = "done";
-        li.innerHTML = `<label style="display:flex;align-items:center;gap:8px;flex:1;cursor:pointer"><input type="checkbox" ${t.done?"checked":""}/><span>${t.text}</span></label><button style="border:none;background:none;cursor:pointer;font-weight:700;color:#8c6e7e">×</button>`;
+        li.innerHTML = `<label style="display:flex;align-items:center;gap:8px;flex:1;cursor:pointer"><input type="checkbox" ${t.done?"checked":""}/><span></span></label><button style="border:none;background:none;cursor:pointer;font-weight:700;color:#8c6e7e">×</button>`;
+        li.querySelector("span").textContent = t.text;
         li.querySelector("input").onchange = e => { t.done = e.target.checked; renderTodos(); };
         li.querySelector("button").onclick = () => { todos.splice(i,1); renderTodos(); };
         list.appendChild(li);
@@ -625,6 +631,12 @@
         rootGroup.rotation.x = Math.max(-0.5, Math.min(0.6, rootGroup.rotation.x + (e.clientY - py) * 0.008));
         px = e.clientX; py = e.clientY;
       });
+
+      new ResizeObserver(() => {
+        const w = wrap.clientWidth, h = wrap.clientHeight;
+        if (!w || !h) return;
+        camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h);
+      }).observe(wrap);
 
       const animate = () => {
         requestAnimationFrame(animate);
