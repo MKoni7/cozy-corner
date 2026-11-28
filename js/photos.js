@@ -56,15 +56,24 @@
     }
     return null;
   }
+  // valid "YYYY-MM-DD" strings from EXIF (2023:07:14 18:30:00) and XMP (DateTimeOriginal="2023-07-14T18:30") text
+  const ok = (y, m, d) => y > "1990" && y <= String(new Date().getFullYear() + 1) && m >= "01" && m <= "12" && d >= "01" && d <= "31";
+  function textDates(txt) {
+    const out = [];
+    for (const m of txt.matchAll(/(\d{4}):(\d\d):(\d\d) \d\d:\d\d:\d\d/g)) if (ok(m[1], m[2], m[3])) out.push(`${m[1]}-${m[2]}-${m[3]}`);
+    for (const m of txt.matchAll(/(?:DateTimeOriginal|DateCreated|CreateDate)\W{1,4}(\d{4})-(\d\d)-(\d\d)/g)) if (ok(m[1], m[2], m[3])) out.push(`${m[1]}-${m[2]}-${m[3]}`);
+    return out.sort()[0] || null; // earliest = taken (later ones are usually "edited")
+  }
   window.cozyPhotoDate = async file => {
     try {
-      const buf = await file.slice(0, 256 * 1024).arrayBuffer(), v = new DataView(buf);
+      const buf = await file.slice(0, 40 * 1024 * 1024).arrayBuffer(), v = new DataView(buf);
       let d = null;
       try { d = jpegDate(v); } catch (_) {}
-      if (!d) { const m = /(\d{4}:\d\d:\d\d) \d\d:\d\d:\d\d/.exec(new TextDecoder("latin1").decode(buf)); d = m && fmt(m[1]); }
+      if (!d) d = textDates(new TextDecoder("latin1").decode(buf));
       if (!d && file.lastModified && Date.now() - file.lastModified > 36e5) {
         const t = new Date(file.lastModified); d = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
       }
+      console.log("[cozy] photo date", file.name, file.type, file.size, "->", d);
       return d;
     } catch (_) { return null; }
   };
