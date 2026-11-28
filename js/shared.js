@@ -68,9 +68,9 @@
   /* ---------- today's note ---------- */
   async function renderToday() {
     const el = box("todayNote"); if (!el) return;
-    if (!sb) { el.innerHTML = `<div class="tn-kicker">💌 Today's note</div><div class="tn-sealed">Coming soon 🩷</div>`; return; }
+    if (!sb) { el.innerHTML = `<div class="tn-kicker">💌 Today's note</div><div class="tn-sealed"><div class="tn-msg">Coming soon 🩷</div></div>`; return; }
     if (!me) {
-      el.innerHTML = `<div class="tn-kicker">💌 Today's note</div><div class="tn-sealed" data-login><span class="tn-env">💌</span>A note from Moh is waiting…<span class="btn sm primary">Log in to open</span></div>`;
+      el.innerHTML = `<div class="tn-kicker">💌 Today's note</div><div class="tn-sealed" data-login><span class="tn-env">💌</span><div class="tn-msg">A note from Moh is waiting…<span class="btn sm primary">Log in to open</span></div></div>`;
       el.querySelector("[data-login]").onclick = openLogin; return;
     }
     const today = torDate();
@@ -81,15 +81,15 @@
         <div class="tn-actions"><button class="btn sm primary" id="tnWrite">✍️ Write her notes</button></div>`;
       box("tnWrite").onclick = openWriter;
     } else if (!data) {
-      el.innerHTML = `<div class="tn-kicker"><span>💌 Today's note</span><button id="tnPast">past notes</button></div><div class="tn-sealed"><span class="tn-env">🌙</span>No new note today… but worddd 🩷</div>`;
+      el.innerHTML = `<div class="tn-kicker"><span>💌 Today's note</span><button id="tnPast">past notes</button></div><div class="tn-sealed quiet"><span class="tn-env">🌙</span><div class="tn-msg">No new note today…<br>but worddd 🩷</div></div>`;
     } else if (store.get("cozy_note_opened", "") !== today) {
-      el.innerHTML = `<div class="tn-kicker"><span>💌 Today's note from Moh</span><button id="tnPast">past notes</button></div><div class="tn-sealed" id="tnOpen"><span class="tn-env">💌</span>You have a new note! Tap to open</div>`;
+      el.innerHTML = `<div class="tn-kicker"><span>💌 From Moh</span><button id="tnPast">past notes</button></div><div class="tn-sealed" id="tnOpen"><span class="tn-env">💌</span><div class="tn-msg">You have a new note!<span class="btn sm primary">Tap to open</span></div></div>`;
       box("tnOpen").onclick = () => {
         store.set("cozy_note_opened", today); sparkleSound(); renderToday();
         openModal("💌 Today's note", `<p class="letter-body">${esc(data.body)}</p><p class="letter-sign">— Moh ♥</p>`, "letter");
       };
     } else {
-      el.innerHTML = `<div class="tn-kicker"><span>💌 Today's note from Moh</span><button id="tnPast">past notes</button></div><div class="tn-body">${esc(data.body)}</div>`;
+      el.innerHTML = `<div class="tn-kicker"><span>💌 From Moh</span><button id="tnPast">past notes</button></div><div class="tn-body">${esc(data.body)}</div>`;
     }
     const past = box("tnPast"); if (past) past.onclick = openPastNotes;
   }
@@ -104,12 +104,13 @@
     let sel = today;
     openModal("✍️ Notes for Mariam", `
       <p class="tz" style="margin-top:0">Each note unlocks on its day (Toronto time). She can't see future ones — the database hides them.</p>
+      <div class="days-head">${["S", "M", "T", "W", "T", "F", "S"].map(d => `<span>${d}</span>`).join("")}</div>
       <div class="days" id="dayGrid"></div>
-      <div class="add-row"><input type="date" id="wDate" aria-label="Any date"><button class="btn sm" id="wPick">Go</button></div>
-      <div class="tz" id="wLabel" style="text-align:left;font-weight:700"></div>
+      <label class="w-jump">Later date <input type="date" id="wDate" min="${today}"></label>
+      <div class="w-label" id="wLabel"></div>
       <textarea class="field" id="wBody" maxlength="1500" placeholder="Write something sweet… (worddd 🩷)" style="min-height:130px"></textarea>
       <div class="mrow"><button class="btn primary" id="wSave">Save note 💌</button><button class="btn" id="wDel">Delete</button></div>
-      <div class="err" id="wMsg"></div>`, "wide");
+      <div class="w-msg" id="wMsg"></div>`, "wide");
     let notes = {};
     const load = async () => {
       const { data } = await sb.from("daily_notes").select("show_on, body").gte("show_on", today).order("show_on").limit(400);
@@ -118,16 +119,20 @@
     };
     const draw = () => {
       const g = box("dayGrid"); if (!g) return;
-      g.innerHTML = Array.from({ length: 28 }, (_, i) => addDays(today, i)).map(d => `<button data-d="${d}" class="${notes[d] ? "has" : ""} ${d === sel ? "sel" : ""} ${d === today ? "today" : ""}"><small>${niceDate(d, { weekday: "narrow" })}</small>${+d.slice(8)}</button>`).join("");
+      const lead = new Date(today + "T12:00:00").getDay();
+      g.innerHTML = "<span></span>".repeat(lead) + Array.from({ length: 35 - lead }, (_, i) => addDays(today, i)).map(d => `<button data-d="${d}" class="${notes[d] ? "has" : ""} ${d === sel ? "sel" : ""} ${d === today ? "today" : ""}">${+d.slice(8) === 1 || d === today ? `<small>${niceDate(d, { month: "short" })}</small>` : ""}${+d.slice(8)}</button>`).join("");
       g.querySelectorAll("button").forEach(b => b.onclick = () => { sel = b.dataset.d; draw(); });
-      box("wLabel").textContent = `${niceDate(sel, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}${notes[sel] ? " · saved ✓" : ""} — ${Object.keys(notes).length} upcoming note${Object.keys(notes).length === 1 ? "" : "s"}`;
+      const n = Object.keys(notes).length;
+      box("wLabel").innerHTML = `<b>${niceDate(sel, { weekday: "long", month: "long", day: "numeric" })}</b>${notes[sel] ? ` <span class="ok">saved ✓</span>` : ""}<span class="cnt">${n} upcoming note${n === 1 ? "" : "s"}</span>`;
+      box("wDate").value = sel;
       box("wBody").value = notes[sel] || "";
     };
-    box("wPick").onclick = () => { if (box("wDate").value) { sel = box("wDate").value; draw(); } };
+    box("wDate").onchange = () => { const v = box("wDate").value; if (v && v >= today) { sel = v; draw(); } };
+    let msgT; const msg = t => { box("wMsg").textContent = t; clearTimeout(msgT); msgT = setTimeout(() => box("wMsg") && (box("wMsg").textContent = ""), 2500); };
     box("wSave").onclick = async () => {
       const body = box("wBody").value.trim(); if (!body) return;
       const { error } = await sb.from("daily_notes").upsert({ show_on: sel, body }, { onConflict: "show_on" });
-      box("wMsg").textContent = error ? "Couldn't save: " + error.message : "Saved 💌";
+      msg(error ? "Couldn't save: " + error.message : "Saved 💌");
       if (!error) { notes[sel] = body; draw(); renderToday(); sparkleSound(); }
     };
     twoTap(box("wDel"), "Sure?", async () => {

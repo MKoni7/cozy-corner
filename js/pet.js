@@ -47,7 +47,7 @@
   function render() {
     let p = load();
     if (!p) {
-      el.innerHTML = `<div class="pet-head"><span>🐾 Your pet</span></div><div class="egg"><span>🥚</span>A little friend is waiting to be adopted!<button class="btn primary sm" id="adoptBtn">Meet them 💗</button></div>`;
+      el.innerHTML = `<div class="pet-head"><span>🐾 Your pet</span></div><div class="egg"><span>🥚</span><div class="egg-msg">A little friend is waiting to be adopted!<button class="btn primary sm" id="adoptBtn">Meet them 💗</button></div></div>`;
       el.querySelector("#adoptBtn").onclick = openAdopt; return;
     }
     p = tick(p); save(p);

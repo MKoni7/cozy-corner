@@ -20,12 +20,15 @@
 
 /* ===== Today's note ===== */
 .today-note { position: relative; border: 2.5px solid var(--border); border-radius: 12px; background: linear-gradient(135deg, #fff7fb, #ffeef6); padding: 10px 12px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
-.tn-kicker { font-size: .66rem; font-weight: 700; color: var(--pink-deep); text-transform: uppercase; letter-spacing: 1px; display: flex; justify-content: space-between; gap: 6px; }
-.tn-kicker button { border: none; background: none; color: var(--muted); font-weight: 700; font-size: .66rem; cursor: pointer; text-transform: none; letter-spacing: 0; padding: 0; }
+.tn-kicker { flex-shrink: 0; font-size: .66rem; font-weight: 700; color: var(--pink-deep); text-transform: uppercase; letter-spacing: 1px; display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.tn-kicker span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tn-kicker button { flex-shrink: 0; white-space: nowrap; border: none; background: none; color: var(--muted); font-weight: 700; font-size: .66rem; cursor: pointer; text-transform: none; letter-spacing: 0; padding: 0; text-decoration: underline dotted; text-underline-offset: 2px; }
 .tn-body { flex: 1; min-height: 0; overflow-y: auto; font-family: 'Caveat', cursive; font-size: 1.3rem; line-height: 1.25; margin-top: 4px; color: #3d2834; white-space: pre-wrap; }
-.tn-sealed { flex: 1; display: grid; place-items: center; cursor: pointer; text-align: center; font-weight: 700; font-size: .8rem; color: var(--muted); gap: 4px; }
-.tn-env { font-size: 2.4rem; animation: bob 2s ease-in-out infinite; display: block; }
-.tn-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.tn-sealed { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 12px; cursor: pointer; font-weight: 700; font-size: .8rem; color: var(--muted); line-height: 1.3; }
+.tn-sealed.quiet { cursor: default; }
+.tn-msg { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.tn-env { font-size: 2rem; line-height: 1; animation: bob 2s ease-in-out infinite; flex-shrink: 0; }
+.tn-actions { flex-shrink: 0; display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; padding: 0 3px 3px 0; }
 
 /* ===== Pet ===== */
 .pet-box { border: 2.5px solid var(--border); border-radius: 12px; background: linear-gradient(180deg, #e9f6ff, #fff0f7); padding: 8px 10px; display: flex; flex-direction: column; min-height: 0; position: relative; overflow: hidden; }
@@ -48,7 +51,7 @@
 .pet-zz { position: absolute; top: 6px; right: 6px; font-family: 'Press Start 2P'; font-size: .55rem; color: var(--lav-deep); animation: zz 2s ease-in-out infinite; }
 @keyframes zz { 0%, 100% { transform: translateY(0); opacity: .4; } 50% { transform: translateY(-5px); opacity: 1; } }
 .pet-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
-.pet-say { font-size: .72rem; font-weight: 700; background: #fff; border: 2px solid var(--border); border-radius: 10px; padding: 4px 7px; position: relative; line-height: 1.25; }
+.pet-say { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: .72rem; font-weight: 700; background: #fff; border: 2px solid var(--border); border-radius: 10px; padding: 4px 7px; position: relative; line-height: 1.25; }
 .bar { display: flex; align-items: center; gap: 5px; font-size: .62rem; font-weight: 700; }
 .bar i { flex: 1; height: 8px; border: 2px solid var(--border); border-radius: 99px; background: #fff; overflow: hidden; position: relative; }
 .bar i::after { content: ''; position: absolute; inset: 0; width: var(--v); background: var(--c, var(--pink)); transition: width .4s; }
@@ -61,8 +64,9 @@
 .adopt-grid button.sel { background: var(--butter); box-shadow: 3px 3px 0 var(--pink-deep); border-color: var(--pink-deep); }
 .adopt-grid .pet-svg { width: 52px; height: auto; }
 .adopt-name { width: 100%; padding: 8px 10px; border: 2.5px solid var(--border); border-radius: 10px; font-family: 'Quicksand'; font-weight: 700; font-size: .9rem; margin-bottom: 10px; text-align: center; }
-.egg { flex: 1; display: grid; place-items: center; text-align: center; font-weight: 700; font-size: .78rem; color: var(--muted); gap: 6px; }
-.egg span { font-size: 2.2rem; animation: wobble 1.4s ease-in-out infinite; display: inline-block; }
+.egg { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 12px; font-weight: 700; font-size: .78rem; color: var(--muted); line-height: 1.3; }
+.egg > span { font-size: 2.2rem; line-height: 1; animation: wobble 1.4s ease-in-out infinite; display: inline-block; flex-shrink: 0; }
+.egg-msg { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; max-width: 170px; }
 
 /* ===== Shared cards ===== */
 .signin-card { display: grid; place-items: center; text-align: center; gap: 8px; padding: 14px; font-weight: 600; color: var(--muted); font-size: .85rem; }
@@ -71,6 +75,7 @@
 .who button { flex: 1; max-width: 150px; border: 2.5px solid var(--border); border-radius: 14px; background: #fff; padding: 10px; font-weight: 700; cursor: pointer; font-size: .9rem; }
 .who button.sel { background: var(--pink); color: #fff; box-shadow: 3px 3px 0 var(--border); }
 .field { width: 100%; padding: 9px 11px; border: 2.5px solid var(--border); border-radius: 10px; font-family: 'Quicksand'; font-weight: 600; font-size: .9rem; margin-bottom: 10px; background: #fff; color: var(--ink); }
+.field:focus { outline: none; border-color: var(--pink-deep); }
 textarea.field { resize: vertical; min-height: 80px; line-height: 1.4; }
 .err { color: #d6336c; font-weight: 700; font-size: .78rem; min-height: 1.2em; margin: -4px 0 8px; }
 
@@ -140,12 +145,23 @@ textarea.field { resize: vertical; min-height: 80px; line-height: 1.4; }
 .set .row2 .btn { flex: 1; justify-content: center; padding: 3px 6px; font-size: .66rem; }
 
 /* daily note writer */
-.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 10px; }
-.days button { border: 2px solid var(--border); border-radius: 9px; background: #fff; padding: 4px 0; cursor: pointer; font-weight: 700; font-size: .68rem; display: flex; flex-direction: column; align-items: center; }
-.days button small { font-size: .56rem; color: var(--muted); }
+.days-head, .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.days-head { margin-bottom: 4px; font-size: .62rem; font-weight: 700; color: var(--muted); }
+.days { margin-bottom: 12px; }
+.days button { position: relative; height: 38px; border: 2px solid var(--border); border-radius: 9px; background: #fff; padding: 0; cursor: pointer; font-family: 'Quicksand'; font-weight: 700; font-size: .8rem; color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
+.days button small { font-size: .52rem; color: var(--pink-deep); text-transform: uppercase; }
+.w-jump { display: flex; align-items: center; justify-content: flex-end; gap: 8px; font-size: .72rem; font-weight: 700; color: var(--muted); margin-bottom: 10px; }
+.w-jump input { border: 2px solid var(--border); border-radius: 8px; padding: 4px 8px; font-family: 'Quicksand'; font-weight: 700; font-size: .78rem; color: var(--ink); background: #fff; }
+.w-label { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; text-align: left; font-size: .82rem; margin-bottom: 6px; }
+.w-label .ok { color: #2f9e62; font-size: .72rem; font-weight: 700; }
+.w-label .cnt { margin-left: auto; font-size: .7rem; color: var(--muted); font-weight: 700; }
+.w-msg { min-height: 1.3em; margin-top: 10px; text-align: center; font-weight: 700; font-size: .8rem; color: var(--pink-deep); }
 .days button.has { background: var(--mint); }
-.days button.sel { outline: 3px solid var(--pink-deep); outline-offset: 1px; }
 .days button.today { border-color: var(--pink-deep); }
+.days button.sel { background: var(--pink); color: #fff; box-shadow: 2px 2px 0 var(--border); }
+.days button.sel small { color: #fff; }
+.days button.has::after { content: ''; position: absolute; bottom: 3px; width: 5px; height: 5px; border-radius: 50%; background: #2f9e62; }
+.days button.sel.has { background: var(--pink); }
 .past-notes { text-align: left; max-height: 55vh; overflow-y: auto; }
 .past-notes div { border-bottom: 1.5px dashed #f0cfe0; padding: 8px 2px; }
 .past-notes small { font-size: .7rem; color: var(--muted); font-weight: 700; }
