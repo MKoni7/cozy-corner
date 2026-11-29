@@ -116,7 +116,7 @@ alter publication supabase_realtime add table public.board;
 
 -- ---------- iPhone widget feed (Scriptable) ----------
 -- The widget can't log in, so it calls this function with a long secret token.
--- It only ever returns today's daily note and the latest board note.
+-- It only returns today's daily note, the latest board note, and Mariam's to-dos and pet.
 create schema if not exists private;
 create table if not exists private.widget_tokens (token text primary key);
 
@@ -127,7 +127,12 @@ language sql stable security definer set search_path = public, private as $$
       'daily', (select body from public.daily_notes where show_on = public.toronto_today()),
       'board', (select json_build_object('body', b.body, 'from', p.name, 'at', b.created_at)
                 from public.board b left join public.profiles p on p.id = b.author
-                order by b.created_at desc limit 1)
+                order by b.created_at desc limit 1),
+      'todos', (select s.value from public.user_state s join public.profiles p on p.id = s.user_id
+                where p.role = 'her' and s.key = 'cozy_todos'),
+      'pet',   (select json_build_object('type', s.value->>'type', 'name', s.value->>'name', 'xp', s.value->'xp')
+                from public.user_state s join public.profiles p on p.id = s.user_id
+                where p.role = 'her' and s.key = 'cozy_pet' and s.value is not null and s.value <> 'null'::jsonb)
     )
   end
 $$;
