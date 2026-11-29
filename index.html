@@ -484,7 +484,7 @@
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
     }
   </style>
-  <link rel="stylesheet" href="css/app.css?v=10" />
+  <link rel="stylesheet" href="css/app.css?v=11" />
 </head>
 <body>
   <div class="bg-weather">
@@ -1079,7 +1079,7 @@
         <form class="cd-add" id="cdAdd">
           <select id="cdEmoji" aria-label="Emoji">${CD_EMOJI.map(e => `<option>${e}</option>`).join("")}</select>
           <input id="cdName" placeholder="What are you counting down to?" maxlength="40" required>
-          <input type="date" id="cdDate" required aria-label="Date">
+          <input type="date" id="cdDate" max="9999-12-31" required aria-label="Date">
           <label class="cd-yr"><input type="checkbox" id="cdYearly"> Every year</label>
           <button class="btn primary sm">Add</button>
         </form>`, "wide");
@@ -1743,11 +1743,11 @@
     $("#mOurs").onclick = () => { $("#mKicker").textContent = "Our playlist 💞"; loadSong({ type: "playlist", id: CONFIG.ourPlaylist, title: "Our playlist 💞", artist: "Moh & Mariam" }); };
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-  <script src="js/pet-sprites.js?v=10"></script>
-  <script src="js/seasonal.js?v=10"></script>
-  <script src="js/pet.js?v=10"></script>
-  <script src="js/photos.js?v=10"></script>
-  <script src="js/shared.js?v=10"></script>
-  <script src="js/app.js?v=10"></script>
+  <script src="js/pet-sprites.js?v=11"></script>
+  <script src="js/seasonal.js?v=11"></script>
+  <script src="js/pet.js?v=11"></script>
+  <script src="js/photos.js?v=11"></script>
+  <script src="js/shared.js?v=11"></script>
+  <script src="js/app.js?v=11"></script>
 </body>
 </html>

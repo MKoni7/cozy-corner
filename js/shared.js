@@ -106,7 +106,7 @@
       <p class="tz" style="margin-top:0">Each note unlocks on its day (Toronto time). She can't see future ones — the database hides them.</p>
       <div class="days-head">${["S", "M", "T", "W", "T", "F", "S"].map(d => `<span>${d}</span>`).join("")}</div>
       <div class="days" id="dayGrid"></div>
-      <label class="w-jump">Later date <input type="date" id="wDate" min="${today}"></label>
+      <label class="w-jump">Later date <input type="date" id="wDate" min="${today}" max="9999-12-31"></label>
       <div class="w-label" id="wLabel"></div>
       <textarea class="field" id="wBody" maxlength="1500" placeholder="Write something sweet… (worddd 🩷)" style="min-height:130px"></textarea>
       <div class="mrow"><button class="btn primary" id="wSave">Save note 💌</button><button class="btn" id="wDel">Delete</button></div>
@@ -355,7 +355,7 @@
       <label class="drop-zone" id="memDrop" ${oldUrl ? `style="background-image:url('${oldUrl}')"` : ""}>${oldUrl ? "" : "📷 Tap, drop or paste a photo"}<input type="file" accept="image/*" id="memFile" hidden></label>
       ${oldUrl ? `<button class="linkish" id="memNoPhoto" type="button">Remove photo</button>` : ""}
       <input class="field" id="memTitle" maxlength="80" placeholder="Title (e.g. Sunset at Our Spot)">
-      <input class="field" type="date" id="memDate" value="${m ? m.happened_on || "" : torDate()}">
+      <input class="field" type="date" id="memDate" max="9999-12-31" value="${m ? m.happened_on || "" : torDate()}">
       <textarea class="field" id="memText" maxlength="500" placeholder="What happened? 💭"></textarea>
       <div class="err" id="memErr"></div>
       <button class="btn primary" id="memSave">${m ? "Save changes 💞" : "Save memory 💞"}</button>`, "wide");
