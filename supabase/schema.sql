@@ -152,3 +152,18 @@ create trigger on_auth_user_created after insert on auth.users
 
 -- widget token (value is NOT stored in this repo):
 -- insert into private.widget_tokens values (replace(gen_random_uuid()::text,'-','') || replace(gen_random_uuid()::text,'-','')) returning token;
+
+-- ---------- memory comments ----------
+create table if not exists public.memory_comments (
+  id bigint generated always as identity primary key,
+  memory_id bigint not null references public.memories on delete cascade,
+  author uuid not null default auth.uid() references auth.users on delete cascade,
+  body text not null check (char_length(body) between 1 and 300),
+  created_at timestamptz not null default now()
+);
+create index if not exists memory_comments_memory_idx on public.memory_comments (memory_id, created_at);
+alter table public.memory_comments enable row level security;
+create policy "members read comments" on public.memory_comments for select to authenticated using (true);
+create policy "members add own comments" on public.memory_comments for insert to authenticated with check (author = auth.uid());
+create policy "authors delete own comments" on public.memory_comments for delete to authenticated using (author = auth.uid());
+grant select, insert, delete on public.memory_comments to authenticated;
