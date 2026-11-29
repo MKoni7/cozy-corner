@@ -4,12 +4,21 @@
   const SNACKS = ["🍓", "🥟", "🍙", "🧁", "🥕", "🍡"];
   const NAMES = ["Mochi", "Boba", "Dumpling", "Bao", "Momo", "Taro", "Sesame", "Peach", "Tofu", "Lychee"];
   const clamp = v => Math.max(0, Math.min(100, v));
-  const load = () => store.get("cozy_pet", null);
+  const load = () => { const p = store.get("cozy_pet", null); if (p && p.type === "frog") p.type = "fox"; return p; }; // Froggy was replaced by Fox
   const save = p => store.set("cozy_pet", p);
   const level = p => 1 + Math.floor((p.xp || 0) / 30);
   const asleep = () => { const h = new Date().getHours(); return h >= 23 || h < 7; };
   const accessory = p => window.COZY_THEME_ACC || (level(p) >= 8 ? "👑" : level(p) >= 5 ? "🌸" : level(p) >= 3 ? "🎀" : "");
   let feeding = false, sayIdx = 0;
+  const petSize = p => Math.min(69, 42 + (level(p) - 1) * 3); // grows a little wider every level up to 10 (and taller once it has a body)
+  const GLOW = { 2: "rosy cheeks", 3: "a little bow 🎀", 4: "a little body with legs, and sparkly eyes ✨", 5: "a flower 🌸", 6: "a heart mark 💗", 7: "arms, longer legs and a soft glow", 8: "a crown 👑", 9: "twinkles ✨", 10: "a golden outline 🌟" };
+  function levelUp(p, delay = 400) {
+    const L = level(p), n = esc(p.name), acc = accessory(p);
+    const what = L <= 10 ? `${n} grew a little bigger and got ${GLOW[L] || "even cuter"}!` : `${n} is fully grown and glowing 🌟 Keep spoiling them!`;
+    sparkleSound();
+    setTimeout(() => openModal("🎉 Level up!", `<div class="lvup"><span class="lvup-pet" style="--ps:${Math.round(petSize(p) * 1.5)}px">${petSVG(p.type, { level: L })}${acc ? `<span class="pet-acc">${acc}</span>` : ""}</span></div><p><b>Level ${L}!</b> ${what}</p>${L < 10 ? `<p class="lvup-next">Next at level ${L + 1}: ${GLOW[L + 1]}</p>` : ""}`), delay);
+  }
+
 
   function tick(p) {
     const now = Date.now(), h = Math.max(0, (now - (p.t || now)) / 3600e3);
@@ -41,11 +50,11 @@
   /* ---------- the pet wanders the whole screen ---------- */
   const roam = (() => {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const S = 64;
+    let S = 64, SH = 64;
     let root = null, body, bubble, x = 0, y = 0, timer = 0, sayT = 0, key = "", sleeping = false, drag = null;
     const bounds = () => {
       const vw = document.documentElement.clientWidth, vh = innerHeight, mob = vw <= 880;
-      return { x0: 6, x1: vw - S - 6, y0: mob ? 70 : 56, y1: vh - S - (mob ? 96 : 10) };
+      return { x0: 6, x1: vw - S - 6, y0: mob ? 70 : 56, y1: vh - SH - (mob ? 96 : 10) };
     };
     const clampXY = (tx, ty) => { const b = bounds(); return [Math.min(Math.max(tx, b.x0), b.x1), Math.min(Math.max(ty, b.y0), b.y1)]; };
     const place = ms => { root.style.transitionDuration = ms + "ms"; root.style.transform = `translate(${x}px, ${y}px)`; };
@@ -114,7 +123,7 @@
       document.body.appendChild(root);
       // first appearance: hop out of the pet card
       const r = el.getBoundingClientRect(), b = bounds();
-      [x, y] = r.bottom > 0 && r.top < innerHeight ? clampXY(r.left + 20, r.bottom - S - 10) : [b.x1, b.y1];
+      [x, y] = r.bottom > 0 && r.top < innerHeight ? clampXY(r.left + 20, r.bottom - SH - 10) : [b.x1, b.y1];
       place(0);
       addEventListener("resize", () => { if (!root) return; [x, y] = clampXY(x, y); place(0); });
       document.addEventListener("visibilitychange", () => { if (!document.hidden && !sleeping) schedule(1500); });
@@ -123,11 +132,17 @@
     return {
       update(p, m) {
         if (!root) make();
-        const k = p.type + "|" + accessory(p) + "|" + m;
+        const L = level(p), k = p.type + "|" + accessory(p) + "|" + m + "|" + L;
         if (k !== key) {
+          const grew = key && L > +key.split("|")[3];
           key = k;
-          const acc = accessory(p);
-          body.innerHTML = petSVG(p.type) + (acc ? `<span class="pet-acc">${acc}</span>` : "");
+          const acc = accessory(p), size = petSize(p);
+          body.innerHTML = petSVG(p.type, { level: L }) + (acc ? `<span class="pet-acc">${acc}</span>` : "");
+          const vb = body.querySelector("svg").viewBox.baseVal;
+          S = size + 4; SH = Math.round(size * vb.height / vb.width) + 4; root.style.width = S + "px"; root.style.height = SH + "px"; root.style.setProperty("--ps", size + "px");
+          root.classList.toggle("lv-glow", L >= 7); root.classList.toggle("lv-twinkle", L >= 9);
+          if (grew) { root.classList.remove("grow"); void root.offsetWidth; root.classList.add("grow"); }
+          [x, y] = clampXY(x, y); place(0);
           root.classList.toggle("sleep", m === "sleep");
           root.setAttribute("aria-label", p.name);
         }
@@ -167,7 +182,7 @@
     const m = mood(p);
     el.innerHTML = `
       <div class="pet-head">
-        <span class="pet-name"><span class="pet-mini">${petSVG(p.type)}</span><b>${esc(p.name)}</b><span class="pet-day">day ${p.days || 1}</span></span>
+        <span class="pet-name"><span class="pet-mini">${petSVG(p.type, { level: level(p) })}</span><b>${esc(p.name)}</b><span class="pet-day">day ${p.days || 1}</span></span>
         <span class="pet-head-r"><span class="pet-mood">${moodChip[m]}</span><span class="lv">LV ${level(p)}</span></span>
       </div>
       <div class="pet-bars">
@@ -189,7 +204,7 @@
     if (a === "eat") { p.full = clamp(p.full + 22); p.xp = (p.xp || 0) + 2; save(p); render(); fx(snack, 2); roam.say(`yum ${snack}!`); tone(520, .06, 0, "square", .03); tone(660, .06, .1, "square", .03); }
     if (a === "pet") { p.love = clamp(p.love + 6); p.xp = (p.xp || 0) + 1; save(p); sayIdx++; render(); fx(asleep() ? "💤" : "💗", 3); roam.say(line(p)); tone(880, .12, 0, "sine", .04); }
     if (a === "play") { openGame(); return; }
-    if (level(p) > before) { sparkleSound(); setTimeout(() => openModal("🎉 Level up!", `<div style="font-size:3rem">${accessory(p) || "⭐"}</div><p>${esc(p.name)} reached level ${level(p)}!${level(p) === 3 ? " They earned a little bow 🎀" : level(p) === 5 ? " They earned a flower 🌸" : level(p) === 8 ? " They earned a crown 👑" : ""}</p>`), 400); }
+    if (level(p) > before) levelUp(p, 400);
   }
   /* ---------- Play: a random little game, with or against the pet ---------- */
   let gid = 0, lastGame = -1;
@@ -204,11 +219,11 @@
     const said = { win: [`you beat me!! rematch 😤`, `ok you're too good 🥺`, `${n} demands a rematch!`], lose: [`hehe ${n} wins 😝`, `gg! ${n} is the champion 👑`, `better luck next time 💗`], tie: [`a tie?! again! 🤝`, `great minds think alike 🤝`], done: [`we make a great team 🩷`, `that was so fun!!`, `again again! 🧶`] }[result];
     setTimeout(() => { fx(won ? "🏆" : result === "lose" ? "😝" : "🧶"); fx("✨", 2); roam.zoomies(3); roam.say(pick(said)); }, 250);
     tone(700, .08, 0, "triangle", .05); tone(1050, .1, .08, "triangle", .05);
-    if (level(p) > before) { sparkleSound(); setTimeout(() => openModal("🎉 Level up!", `<div style="font-size:3rem">${accessory(p) || "⭐"}</div><p>${esc(n)} reached level ${level(p)}!</p>`), 900); }
+    if (level(p) > before) levelUp(p, 900);
   }
   // shared frame: pet avatar + speech line on top, game area, then result/footer
   function frame(p, how, title) {
-    return `<div class="pg"><div class="pg-top"><span class="pg-pet">${petSVG(p.type)}</span><span class="pg-say" id="pgSay">${how}</span></div>
+    return `<div class="pg"><div class="pg-top"><span class="pg-pet">${petSVG(p.type, { level: level(p) })}</span><span class="pg-say" id="pgSay">${how}</span></div>
       <div class="pg-area" id="pgArea"></div><div class="pg-score" id="pgScore"></div>
       <div class="pg-end" id="pgEnd" hidden><b id="pgRes"></b><div class="pg-end-btns"><button class="btn primary sm" id="pgAgain">🎲 Another game</button><button class="btn sm" id="pgSame">↻ Same again</button></div></div></div>`;
   }

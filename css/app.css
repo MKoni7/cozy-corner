@@ -66,7 +66,7 @@
 /* the pet walking around the screen */
 .pet-roam { position: fixed; left: 0; top: 0; z-index: 30; width: 64px; height: 64px; display: grid; place-items: end center; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; transition-property: transform; transition-timing-function: linear; will-change: transform; }
 .pet-roam::after { content: ''; position: absolute; bottom: -3px; left: 12px; right: 12px; height: 7px; border-radius: 50%; background: rgba(61, 40, 52, .18); z-index: -1; }
-.pet-roam .pet-svg { width: 60px; height: auto; filter: drop-shadow(0 0 1.5px #fff); }
+.pet-roam .pet-svg { width: var(--ps, 60px); transition: width .5s cubic-bezier(.3,1.6,.5,1); height: auto; filter: drop-shadow(0 0 1.5px #fff); }
 .pet-roam .pet-body { transform-origin: bottom center; animation: hop 2.4s ease-in-out infinite; }
 .pet-roam.left .pet-svg { transform: scaleX(-1); }
 .pet-roam.walking .pet-body { animation: waddle .3s ease-in-out infinite alternate; }
@@ -330,3 +330,25 @@ textarea.field { resize: vertical; min-height: 80px; line-height: 1.4; }
 .mem-c { position: relative; }
 .mem-c::before { content: '♥'; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 1.2rem; opacity: .8; }
 .mem-c.up::before, .mem-c.done::before { display: none; }
+
+/* level glow-ups */
+.pet-roam.lv-glow .pet-svg { filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 7px rgba(255,170,210,.85)); }
+.pet-roam.lv-twinkle::before, .pet-roam.lv-twinkle::after { content: "✦"; position: absolute; color: #ffd36b; font-size: .8rem; pointer-events: none; animation: twinkle 2.4s ease-in-out infinite; text-shadow: 0 0 4px #fff; }
+.pet-roam.lv-twinkle::before { left: -6px; top: 10%; }
+.pet-roam.lv-twinkle::after { right: -6px; bottom: 30%; animation-delay: 1.2s; }
+@keyframes twinkle { 0%,100% { opacity: 0; transform: scale(.4) rotate(0); } 50% { opacity: 1; transform: scale(1.1) rotate(90deg); } }
+.pet-roam.grow .pet-svg { animation: growPop .7s ease-out; }
+@keyframes growPop { 0% { transform: scale(.8); } 50% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.lvup { display: flex; justify-content: center; margin: 4px 0 8px; }
+.lvup-pet { position: relative; display: inline-block; }
+.lvup-pet .pet-svg { width: var(--ps, 80px); height: auto; animation: growPop .8s ease-out; }
+.lvup-next { color: var(--muted); font-size: .85rem; }
+
+/* leg frames: stand still, step left/right while walking */
+.pet-legs.f1, .pet-legs.f2 { display: none; }
+.pet-roam.walking .pet-legs.f0 { display: none; }
+.pet-roam.walking .pet-legs.f1, .pet-roam.walking .pet-legs.f2 { display: inline; animation: legA .36s infinite; }
+.pet-roam.walking .pet-legs.f2 { animation-name: legB; }
+@keyframes legA { 0%, 49.9% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes legB { 0%, 49.9% { opacity: 0; } 50%, 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pet-roam.walking .pet-legs.f0 { display: inline; } .pet-roam.walking .pet-legs.f1, .pet-roam.walking .pet-legs.f2 { display: none; } }
