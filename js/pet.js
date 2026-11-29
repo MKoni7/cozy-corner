@@ -188,9 +188,149 @@
     if (a === "call") { roam.call(); return; }
     if (a === "eat") { p.full = clamp(p.full + 22); p.xp = (p.xp || 0) + 2; save(p); render(); fx(snack, 2); roam.say(`yum ${snack}!`); tone(520, .06, 0, "square", .03); tone(660, .06, .1, "square", .03); }
     if (a === "pet") { p.love = clamp(p.love + 6); p.xp = (p.xp || 0) + 1; save(p); sayIdx++; render(); fx(asleep() ? "💤" : "💗", 3); roam.say(line(p)); tone(880, .12, 0, "sine", .04); }
-    if (a === "play") { p.love = clamp(p.love + 12); p.full = clamp(p.full - 4); p.xp = (p.xp || 0) + 3; save(p); sayIdx++; render(); fx("🧶"); fx("✨", 2); roam.zoomies(); tone(700, .08, 0, "triangle", .05); tone(1050, .1, .08, "triangle", .05); }
+    if (a === "play") { openGame(); return; }
     if (level(p) > before) { sparkleSound(); setTimeout(() => openModal("🎉 Level up!", `<div style="font-size:3rem">${accessory(p) || "⭐"}</div><p>${esc(p.name)} reached level ${level(p)}!${level(p) === 3 ? " They earned a little bow 🎀" : level(p) === 5 ? " They earned a flower 🌸" : level(p) === 8 ? " They earned a crown 👑" : ""}</p>`), 400); }
   }
+  /* ---------- Play: a random little game, with or against the pet ---------- */
+  let gid = 0, lastGame = -1;
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const wait = (ms, g, f) => setTimeout(() => { if (g === gid) f(); }, ms);
+  function reward(result) {
+    const p = tick(load()); if (!p) return;
+    const before = level(p), won = result === "win";
+    p.love = clamp(p.love + (won ? 16 : 12)); p.full = clamp(p.full - 4); p.xp = (p.xp || 0) + (won ? 5 : 3);
+    save(p); render();
+    const n = p.name;
+    const said = { win: [`you beat me!! rematch 😤`, `ok you're too good 🥺`, `${n} demands a rematch!`], lose: [`hehe ${n} wins 😝`, `gg! ${n} is the champion 👑`, `better luck next time 💗`], tie: [`a tie?! again! 🤝`, `great minds think alike 🤝`], done: [`we make a great team 🩷`, `that was so fun!!`, `again again! 🧶`] }[result];
+    setTimeout(() => { fx(won ? "🏆" : result === "lose" ? "😝" : "🧶"); fx("✨", 2); roam.zoomies(3); roam.say(pick(said)); }, 250);
+    tone(700, .08, 0, "triangle", .05); tone(1050, .1, .08, "triangle", .05);
+    if (level(p) > before) { sparkleSound(); setTimeout(() => openModal("🎉 Level up!", `<div style="font-size:3rem">${accessory(p) || "⭐"}</div><p>${esc(n)} reached level ${level(p)}!</p>`), 900); }
+  }
+  // shared frame: pet avatar + speech line on top, game area, then result/footer
+  function frame(p, how, title) {
+    return `<div class="pg"><div class="pg-top"><span class="pg-pet">${petSVG(p.type)}</span><span class="pg-say" id="pgSay">${how}</span></div>
+      <div class="pg-area" id="pgArea"></div><div class="pg-score" id="pgScore"></div>
+      <div class="pg-end" id="pgEnd" hidden><b id="pgRes"></b><div class="pg-end-btns"><button class="btn primary sm" id="pgAgain">🎲 Another game</button><button class="btn sm" id="pgSame">↻ Same again</button></div></div></div>`;
+  }
+  const GAMES = [
+    { name: "Rock Paper Scissors", tag: "vs", how: n => `Best of 3 against ${n}! Pick one 👇`, run: rps },
+    { name: "Tic-Tac-Toe", tag: "vs", how: n => `You're ❌, ${n} is ⭕. Get 3 in a row!`, run: ttt },
+    { name: "Memory Match", tag: "with", how: n => `Find all the pairs with ${n}! Flip two cards at a time.`, run: memory },
+    { name: "Guess My Number", tag: "with", how: n => `${n} is thinking of a number from 1 to 20. You get 5 guesses!`, run: guess }
+  ];
+  function openGame(idx) {
+    const p = load(); if (!p) return;
+    if (idx == null) { do idx = Math.floor(Math.random() * GAMES.length); while (GAMES.length > 1 && idx === lastGame); }
+    lastGame = idx; const G = GAMES[idx], g = ++gid;
+    openModal(`🎲 ${G.name} ${G.tag === "vs" ? "vs" : "with"} ${p.name}`, frame(p, G.how(esc(p.name))), "wide pg-card");
+    const $q = id => document.getElementById(id);
+    const api = {
+      area: $q("pgArea"), say: t => { $q("pgSay").textContent = t; }, score: h => { $q("pgScore").innerHTML = h; },
+      g, name: p.name,
+      end(result, text) {
+        if (g !== gid) return;
+        $q("pgRes").textContent = text; $q("pgEnd").hidden = false; reward(result);
+        api.say({ win: "nooo you got me! 🥺", lose: "hehe I win! 😝", tie: "a tie! again? 🤝", done: "we did it together! 🩷" }[result]);
+        if (result === "win") sparkleSound();
+      }
+    };
+    $q("pgAgain").onclick = () => openGame();
+    $q("pgSame").onclick = () => openGame(idx);
+    G.run(api);
+  }
+
+  function rps(G) {
+    const H = [["✊", "Rock"], ["✋", "Paper"], ["✌️", "Scissors"]];
+    let me = 0, pet = 0, over = false;
+    G.area.innerHTML = `<div class="rps-vs"><span id="rpsMe">❔</span><small>vs</small><span id="rpsPet">❔</span></div><div class="rps-btns">${H.map((h, i) => `<button class="pg-btn" data-i="${i}">${h[0]}<small>${h[1]}</small></button>`).join("")}</div>`;
+    const sc = () => G.score(`You <b>${me}</b> · <b>${pet}</b> ${esc(G.name)}`); sc();
+    G.area.querySelectorAll("[data-i]").forEach(b => b.onclick = () => {
+      if (over) return;
+      const a = +b.dataset.i, c = Math.floor(Math.random() * 3), r = (a - c + 3) % 3; // 1 = you win, 2 = pet wins
+      document.getElementById("rpsMe").textContent = H[a][0]; document.getElementById("rpsPet").textContent = H[c][0];
+      if (r === 1) { me++; G.say(`${H[a][1]} beats ${H[c][1].toLowerCase()}! Point to you 🌟`); tone(880, .06, 0, "square", .03); }
+      else if (r === 2) { pet++; G.say(`${H[c][1]} beats ${H[a][1].toLowerCase()}! Point to ${G.name} 😝`); tone(330, .08, 0, "square", .03); }
+      else G.say(`Both ${H[a][1].toLowerCase()}! Go again 🤝`);
+      sc();
+      if (me === 2 || pet === 2) { over = true; G.end(me === 2 ? "win" : "lose", me === 2 ? `You win ${me}–${pet}! 🏆` : `${G.name} wins ${pet}–${me}! 😝`); }
+    });
+  }
+
+  function ttt(G) {
+    const b = Array(9).fill(""), L = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    let busy = false, over = false;
+    G.area.innerHTML = `<div class="ttt">${b.map((_, i) => `<button class="pg-btn" data-i="${i}"></button>`).join("")}</div>`;
+    const cells = [...G.area.querySelectorAll("[data-i]")];
+    const winner = () => { for (const [x, y, z] of L) if (b[x] && b[x] === b[y] && b[x] === b[z]) return [b[x], [x, y, z]]; return b.every(Boolean) ? ["tie"] : null; };
+    const draw = () => cells.forEach((c, i) => { c.textContent = b[i] === "x" ? "❌" : b[i] === "o" ? "⭕" : ""; c.disabled = !!b[i] || over; });
+    const finish = w => {
+      over = true; draw();
+      if (w[1]) w[1].forEach(i => cells[i].classList.add("hit"));
+      if (w[0] === "x") G.end("win", "Three in a row, you win! 🏆");
+      else if (w[0] === "o") G.end("lose", `${G.name} got three in a row! 😝`);
+      else G.end("tie", "It's a tie! 🤝");
+    };
+    const lineFor = who => { for (const l of L) { const v = l.map(i => b[i]); if (v.filter(s => s === who).length === 2 && v.includes("")) return l[v.indexOf("")]; } return -1; };
+    function petMove() {
+      const free = b.map((v, i) => v ? -1 : i).filter(i => i >= 0);
+      let m = lineFor("o");                                   // win if it can
+      if (m < 0 && Math.random() < 0.8) m = lineFor("x");     // usually blocks you
+      if (m < 0 && !b[4] && Math.random() < 0.6) m = 4;       // likes the middle
+      if (m < 0) m = pick(free);
+      b[m] = "o"; tone(440, .06, 0, "triangle", .04);
+    }
+    cells.forEach(c => c.onclick = () => {
+      const i = +c.dataset.i; if (busy || over || b[i]) return;
+      b[i] = "x"; tone(660, .06, 0, "triangle", .04); draw();
+      let w = winner(); if (w) return finish(w);
+      busy = true; G.say(`${G.name} is thinking… 🤔`);
+      wait(550, G.g, () => { busy = false; petMove(); draw(); const w2 = winner(); if (w2) finish(w2); else G.say("Your turn! ❌"); });
+    });
+    draw();
+  }
+
+  function memory(G) {
+    const faces = ["🍓", "🧁", "🍙", "🌸", "🧶", "🎀"];
+    const deck = [...faces, ...faces].map(f => ({ f, up: false, done: false })).sort(() => Math.random() - .5);
+    let open = [], moves = 0, found = 0, busy = false;
+    G.area.innerHTML = `<div class="mem">${deck.map((_, i) => `<button class="pg-btn mem-c" data-i="${i}"><span>${deck[i].f}</span></button>`).join("")}</div>`;
+    const cards = [...G.area.querySelectorAll("[data-i]")];
+    const sc = () => G.score(`Moves <b>${moves}</b> · Pairs <b>${found}</b>/${faces.length}`); sc();
+    const cheer = [`yay, a pair! 🎉`, `teamwork!! 🩷`, `you're so good at this`, `${G.name} remembers that one!`];
+    cards.forEach(c => c.onclick = () => {
+      const i = +c.dataset.i, d = deck[i]; if (busy || d.up || d.done) return;
+      d.up = true; c.classList.add("up"); open.push(i); tone(600, .04, 0, "sine", .03);
+      if (open.length < 2) return;
+      moves++; const [a, z] = open; open = [];
+      if (deck[a].f === deck[z].f) {
+        deck[a].done = deck[z].done = true; cards[a].classList.add("done"); cards[z].classList.add("done"); found++;
+        G.say(pick(cheer)); tone(880, .06, 0, "triangle", .04); tone(1100, .08, .07, "triangle", .04);
+        if (found === faces.length) G.end("done", `All pairs found in ${moves} moves! ${moves <= 9 ? "Genius 🧠" : moves <= 13 ? "Great teamwork 🩷" : "Done! 🎉"}`);
+      } else {
+        busy = true; G.say(moves % 3 ? "oops, not a match!" : `hmm… ${G.name} thinks it was over there 👀`);
+        wait(750, G.g, () => { [a, z].forEach(k => { deck[k].up = false; cards[k].classList.remove("up"); }); busy = false; });
+      }
+      sc();
+    });
+  }
+
+  function guess(G) {
+    const secret = 1 + Math.floor(Math.random() * 20); let left = 5, lo = 1, hi = 20, over = false;
+    G.area.innerHTML = `<div class="gn">${Array.from({ length: 20 }, (_, i) => `<button class="pg-btn" data-n="${i + 1}">${i + 1}</button>`).join("")}</div>`;
+    const btns = [...G.area.querySelectorAll("[data-n]")];
+    const sc = () => G.score(`Guesses left <b>${"💗".repeat(left)}${"🤍".repeat(5 - left)}</b>`); sc();
+    btns.forEach(bt => bt.onclick = () => {
+      const n = +bt.dataset.n; if (over || n < lo || n > hi) return;
+      left--;
+      if (n === secret) { over = true; bt.classList.add("hit"); sc(); return G.end("win", `Yes!! It was ${secret}! ${left ? `You got it with ${left} guess${left === 1 ? "" : "es"} to spare` : "Right on your last guess"} 🏆`); }
+      if (n < secret) { lo = n + 1; G.say(`Higher than ${n}! ⬆️`); } else { hi = n - 1; G.say(`Lower than ${n}! ⬇️`); }
+      tone(n < secret ? 700 : 400, .06, 0, "square", .03);
+      btns.forEach(x => { const v = +x.dataset.n; x.disabled = v < lo || v > hi; });
+      sc();
+      if (!left) { over = true; btns[secret - 1].classList.add("hit"); btns[secret - 1].disabled = false; G.end("lose", `Out of guesses! ${G.name} was thinking of ${secret} 😝`); }
+    });
+  }
+
   function openAdopt() {
     const keys = Object.keys(PETS);
     let sel = CONFIG.petPick && PETS[CONFIG.petPick] ? CONFIG.petPick : null;
