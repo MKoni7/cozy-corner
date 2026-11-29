@@ -242,7 +242,7 @@
   }
 
   /* ---------- memories ---------- */
-  let mems = [], memUrls = {}, comments = {}, badges = {};
+  let mems = [], memUrls = {}, comments = {};
   async function renderMemories() {
     const el = box("memBox"); if (!el) return;
     if (!sb || !me) { el.innerHTML = signinCard("Log in to see our memories 📸"); wireLogin(el); return; }
@@ -251,7 +251,7 @@
       sb.from("memory_comments").select("*").order("created_at")
     ]);
     mems = data || [];
-    comments = {}; badges = {};
+    comments = {};
     (cms || []).forEach(c => (comments[c.memory_id] = comments[c.memory_id] || []).push(c));
     const paths = mems.map(m => m.photo_path).filter(Boolean);
     memUrls = {};
@@ -271,37 +271,25 @@
       const url = memUrls[m.photo_path];
       d.innerHTML = `<div class="ph" ${url ? `style="background-image:url('${url}')"` : ""}>${url ? "" : "💗"}</div><div class="t"></div><div class="d">${m.happened_on ? niceDate(m.happened_on, { month: "short", day: "numeric", year: "numeric" }) : ""}</div>`;
       d.querySelector(".t").textContent = m.title;
-      const cb = document.createElement("button"); cb.className = "pola-cm"; cb.type = "button"; cb.title = "Comments";
-      badges[m.id] = cb; setBadge(m.id);
-      cb.onclick = e => { e.stopPropagation(); openMemory(m, true); };
-      d.appendChild(cb);
       d.onclick = () => openMemory(m);
       grid.appendChild(d);
     });
     const o = el.querySelector(".otd"); if (o) o.onclick = () => openMemory(otd[0]);
     box("memAdd").onclick = addMemory;
   }
-  function setBadge(id) {
-    const b = badges[id]; if (!b) return;
-    const n = (comments[id] || []).length;
-    b.innerHTML = n ? `💬<b>${n}</b>` : "💬";
-    b.classList.toggle("has", n > 0);
-  }
-  const STICKERS = ["🥹", "😍", "🥰", "🫶", "😂", "💞", "🌸"];
-  function openMemory(m, toComments) {
+  const STICKERS = ["🥹", "😍", "🥰", "🫶", "😂"];
+  function openMemory(m) {
     const url = memUrls[m.photo_path];
     openModal("📸 " + m.title, `${url ? `<img class="mem-big" src="${url}" alt="">` : ""}
-      <p style="margin-bottom:6px">${m.happened_on ? niceDate(m.happened_on, { weekday: "long", month: "long", day: "numeric", year: "numeric" }) : ""}</p>
+      <p class="mem-meta">${m.happened_on ? niceDate(m.happened_on, { weekday: "long", month: "long", day: "numeric", year: "numeric" }) + " · " : ""}added by ${esc(nameOf(m.author))}</p>
       <p class="letter-body" id="memCap" style="text-align:left"></p>
-      <p class="tz">added by ${esc(nameOf(m.author))}</p>
       <div class="cm-wrap">
-        <div class="cm-title">💌 Little notes <span id="cmCount"></span></div>
+        <div class="cm-top"><div class="cm-title">💌 Little notes <span id="cmCount"></span></div><div class="cm-stickers">${STICKERS.map(s => `<button type="button" data-s="${s}">${s}</button>`).join("")}</div></div>
         <div class="cm-list" id="cmList"></div>
-        <div class="cm-stickers">${STICKERS.map(s => `<button type="button" data-s="${s}">${s}</button>`).join("")}</div>
         <div class="cm-row"><input id="cmIn" maxlength="300" placeholder="Leave ${other()} a little note…" autocomplete="off"><button class="btn primary sm" id="cmSend">Send 💌</button></div>
         <div class="err" id="cmErr"></div>
       </div>
-      <div class="mrow"><button class="btn sec" id="memEdit">✏️ Edit</button><button class="btn" id="memDel">Delete memory</button></div>`, "wide");
+      <div class="mrow"><button class="btn sec sm" id="memEdit">✏️ Edit</button><button class="btn sm" id="memDel">Delete memory</button></div>`, "wide mem-view");
     box("memCap").textContent = m.caption || "";
     drawComments(m.id);
     const inp = box("cmIn");
@@ -313,13 +301,12 @@
       if (box("cmSend")) box("cmSend").disabled = false;
       if (error) { if (box("cmErr")) box("cmErr").textContent = "Couldn't send that 🥺 try again"; return; }
       (comments[m.id] = comments[m.id] || []).push(data);
-      inp.value = ""; drawComments(m.id, true); setBadge(m.id); sparkleSound();
+      inp.value = ""; drawComments(m.id, true); sparkleSound();
       const h = document.createElement("span"); h.className = "cm-heart"; h.textContent = "💗";
       box("cmSend").parentNode.appendChild(h); setTimeout(() => h.remove(), 1000);
     };
     box("cmSend").onclick = send;
     inp.onkeydown = e => { if (e.key === "Enter") send(); };
-    if (toComments) setTimeout(() => { if (box("cmIn")) { box("cmIn").scrollIntoView({ block: "center", behavior: "smooth" }); box("cmIn").focus({ preventScroll: true }); } }, 80);
     box("memEdit").onclick = () => memoryForm(m);
     twoTap(box("memDel"), "Sure? Tap again", async () => {
       if (m.photo_path) await sb.storage.from("memories").remove([m.photo_path]);
@@ -342,7 +329,7 @@
         const { error } = await sb.from("memory_comments").delete().eq("id", c.id);
         if (error) return;
         comments[id] = (comments[id] || []).filter(k => k.id !== c.id);
-        drawComments(id); setBadge(id);
+        drawComments(id);
       });
       list.appendChild(d);
     });
