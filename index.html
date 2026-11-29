@@ -369,7 +369,10 @@
     .env:hover::before, .env:hover::after { transform: scaleY(.82); }
     .seal { position: absolute; left: 50%; top: 55%; transform: translate(-50%, -50%); width: 26px; height: 26px; border-radius: 50%; background: var(--pink-deep); border: 2px solid var(--border); color: #fff; display: grid; place-items: center; font-size: .8rem; z-index: 1; box-shadow: inset -2px -2px 0 rgba(0,0,0,.15); }
     .env .eicon { font-size: 1rem; }
-    .env.opened .seal { background: var(--mint); color: var(--border); }
+    .env.fresh { animation: envIn .6s ease; }
+    .env.fresh .seal { animation: sealIn .6s ease; }
+    @keyframes envIn { 0% { transform: translateY(14px) scale(.85); opacity: 0; } 70% { transform: translateY(-3px) scale(1.04); opacity: 1; } 100% { transform: none; } }
+    @keyframes sealIn { 0%, 50% { transform: translate(-50%, -50%) scale(0); } 80% { transform: translate(-50%, -50%) scale(1.3); } 100% { transform: translate(-50%, -50%) scale(1); } }
     .env.opened { --flap: #f3eaf7; }
 
     /* ---------- Shared modal ---------- */
@@ -484,7 +487,7 @@
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
     }
   </style>
-  <link rel="stylesheet" href="css/app.css?v=11" />
+  <link rel="stylesheet" href="css/app.css?v=12" />
 </head>
 <body>
   <div class="bg-weather">
@@ -658,7 +661,7 @@
         <div id="jarBox"></div>
       </section>
       <section class="card c-env">
-        <div class="head"><h2 class="px">💌 Open When...</h2><span class="badge" id="envBadge">4 letters</span></div>
+        <div class="head"><h2 class="px">💌 Open When...</h2><span class="badge" id="envBadge">💌 4 sealed letters</span></div>
         <div class="envs" id="envs"></div>
       </section>
     </main>
@@ -780,11 +783,37 @@
         "The owner of this note may take a nap at any time without consequence.",
         "This note cannot be used on chores you'd rather give to your boyfriend."
       ],
+      // Four envelope slots. Each slot holds a stack of letters: when Mariam opens one,
+      // the next letter in that stack takes its place (and the stack loops at the end).
       envelopes: [
-        { icon: "🌧️", title: "Open when you're stressed", body: "Take three slow breaths. Whatever is piling up today, you don't have to carry it all at once—and I'm always in your corner." },
-        { icon: "💗", title: "Open when you miss me", body: "I'm probably thinking about you right now too. Text me a random emoji and I'll reply as soon as I can." },
-        { icon: "✨", title: "Open when you need a smile", body: "Remember how cute you look when you're hyper-focused on a LEGO build? That's my favorite view in the world." },
-        { icon: "🗝️", title: "Open when you want a secret", body: "Meet me at Our Spot in Burlington soon—next time we go, snacks and playlist duty are 100% on me." }
+        [ // rough days
+          { icon: "🌧️", title: "Open when you're stressed", body: "Hi pretty girl. Put the phone down for ten seconds and take three slow breaths for me. You don't have to fix everything today. Do one small thing, then the next one. I'm so proud of how hard you try, and I'm always in your corner." },
+          { icon: "🫂", title: "Open when you need a hug", body: "Consider this a hug in letter form 🫂 Arms around you, chin on your head, not letting go until you laugh. The real one is coming as soon as I see you, and it's going to be a long one." },
+          { icon: "😤", title: "Open when someone annoyed you", body: "Whoever it was, they're wrong and you're right. I don't even need details. Tell me everything and I'll be dramatically on your side the whole time 😤💅" },
+          { icon: "📚", title: "Open when you have too much to do", body: "Open your To-Do Note and pick the smallest task. Just that one. Every task you cross off earns an apple 🍎, and every apple earns a kiss from me (that's the rule now, I don't make it)." },
+          { icon: "😮‍💨", title: "Open when today was a lot", body: "You made it through today, and that counts. Get cozy, get a snack, put on something comforting. Tomorrow is a new page, and I'll be right here for that one too 🤍" }
+        ],
+        [ // missing each other
+          { icon: "💗", title: "Open when you miss me", body: "I miss you too, Mariam. Probably more. Text me a random emoji right now and I'll know exactly what it means 💗" },
+          { icon: "🌙", title: "Open when you can't sleep", body: "Close your eyes and picture us at Our Spot with the sun going down. Nowhere to be, your head on my shoulder. Breathe slow... I'm right there. Goodnight, my love 🌙" },
+          { icon: "📱", title: "Open when I'm not answering", body: "I'm probably stuck doing something boring and wishing I was talking to you instead. I'll text you the second I'm free. Until then, know I'm thinking about you 📱💭" },
+          { icon: "🥺", title: "Open when you want to hear it", body: "I love you. I love your laugh, your focused LEGO face, your opinions on F1, and the way you make every normal day feel special. I love you, I love you, I love you 🥺💞" },
+          { icon: "🚗", title: "Open when you're waiting for me", body: "I'm on my way (or I'm going to be very soon) 🚗 Start thinking about what snacks you want, because I'm bringing them." }
+        ],
+        [ // happy things
+          { icon: "🎉", title: "Open when you did something amazing", body: "LOOK AT YOU 🎉 I knew you could do it. I'm so proud of you. Tell me everything, and then let's celebrate properly. You pick the food." },
+          { icon: "👑", title: "Open when you forget how pretty you are", body: "Reminder from your boyfriend: you are the prettiest girl in every room you walk into. Real or not real? Real. Always real 👑" },
+          { icon: "🏎️", title: "Open when it's race day", body: "Lights out and away we go 🏁 Grab your snacks, pick your driver, and if your team loses I'll be the one sitting through the rant like a supportive pit crew 🏎️" },
+          { icon: "🧱", title: "Open when you finish a LEGO set", body: "Another masterpiece 🧱 Send me a picture right now. Then pick the next one off the wishlist, because I'm keeping an eye on it 👀" },
+          { icon: "🍿", title: "Open when it's movie night", body: "Movie night rules: you pick the movie, I get the snacks, cuddling is mandatory, and talking through the good parts is allowed 🍿 Check our watchlist!" }
+        ],
+        [ // secrets and surprises
+          { icon: "🗝️", title: "Open when you want a secret", body: "Here's the secret: I still get nervous-excited every time I'm about to see you, like it's the first time 🗝️" },
+          { icon: "🎟️", title: "Open when you want a coupon", body: "This letter is a coupon 🎟️ Good for one date at Our Spot in Burlington. Snacks and playlist duty are 100% on me. Show this to Moh to redeem. No expiry." },
+          { icon: "💭", title: "Open when you wonder why I love you", body: "Because you're kind even when nobody's watching. Because you're funny in a way only I get to fully see. Because you make me want to be better. I could keep going for a really long time 💭" },
+          { icon: "🌅", title: "Open when you want a date night", body: "Pick one and text me the number: 1) sunset at Our Spot 🌅 2) LEGO build night 🧱 3) movie + snacks 🍿 4) a surprise I plan. I'm ready whenever you are." },
+          { icon: "🎁", title: "Open when you want a little surprise", body: "Surprise! 🎁 Text me \"surprise please\" and something small and cute is coming your way this week. No hints. Okay, one hint: it's pink 💗" }
+        ]
       ],
       cheers: [
         "May the odds be ever in your favor today—you've got this! 🕊️",
@@ -875,20 +904,25 @@
     modal.onclick = e => { if (e.target === modal) closeModal(); };
 
     /* ---------- Open When envelopes ---------- */
-    const opened = new Set(store.get("cozy_opened", []));
-    const renderEnvs = () => {
+    // pos[i] = which letter slot i shows now; read = letters opened so far (per device).
+    const envState = store.get("cozy_env", null) || { pos: CONFIG.envelopes.map(() => 0), read: 0 };
+    const renderEnvs = (fresh = -1) => {
       const box = $("#envs"); box.innerHTML = "";
-      CONFIG.envelopes.forEach((env, i) => {
+      CONFIG.envelopes.forEach((stack, i) => {
+        const env = stack[(envState.pos[i] || 0) % stack.length];
         const b = document.createElement("button");
-        b.className = "env" + (opened.has(i) ? " opened" : "");
-        b.innerHTML = `<span class="seal">${opened.has(i) ? "✓" : "♥"}</span><span class="eicon">${env.icon}</span><span>${esc(env.title)}</span>`;
+        b.className = "env" + (i === fresh ? " fresh" : "");
+        b.innerHTML = `<span class="seal">♥</span><span class="eicon">${env.icon}</span><span>${esc(env.title)}</span>`;
         b.onclick = () => {
-          opened.add(i); store.set("cozy_opened", [...opened]); renderEnvs();
-          openModal(`${env.icon} ${env.title}`, `<p class="letter-body">${esc(env.body)}</p><p class="letter-sign">— always yours ♥</p>`, "letter");
+          openModal(`${env.icon} ${env.title}`, `<p class="letter-body">${esc(env.body)}</p><p class="letter-sign">— Moh ♥</p>`, "letter");
+          envState.pos[i] = ((envState.pos[i] || 0) + 1) % stack.length;
+          envState.read++;
+          store.set("cozy_env", envState);
+          renderEnvs(i);
         };
         box.appendChild(b);
       });
-      $("#envBadge").textContent = `${CONFIG.envelopes.length - opened.size} sealed · ${opened.size} opened`;
+      $("#envBadge").textContent = envState.read ? `💌 ${envState.read} read · new ones keep coming` : "💌 4 sealed letters";
     };
     renderEnvs();
 
@@ -1743,11 +1777,11 @@
     $("#mOurs").onclick = () => { $("#mKicker").textContent = "Our playlist 💞"; loadSong({ type: "playlist", id: CONFIG.ourPlaylist, title: "Our playlist 💞", artist: "Moh & Mariam" }); };
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-  <script src="js/pet-sprites.js?v=11"></script>
-  <script src="js/seasonal.js?v=11"></script>
-  <script src="js/pet.js?v=11"></script>
-  <script src="js/photos.js?v=11"></script>
-  <script src="js/shared.js?v=11"></script>
-  <script src="js/app.js?v=11"></script>
+  <script src="js/pet-sprites.js?v=12"></script>
+  <script src="js/seasonal.js?v=12"></script>
+  <script src="js/pet.js?v=12"></script>
+  <script src="js/photos.js?v=12"></script>
+  <script src="js/shared.js?v=12"></script>
+  <script src="js/app.js?v=12"></script>
 </body>
 </html>
