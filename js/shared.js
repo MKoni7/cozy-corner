@@ -62,6 +62,7 @@
     if (typeof greet === "function") greet();
     document.querySelectorAll("[data-acct]").forEach(b => b.textContent = me ? (me.role === "him" ? "💙" : "🩷") : "🔐");
     subscribeBoard();
+    if (window.cozySync) { if (session && me) window.cozySync.start(sb, session.user); else window.cozySync.stop(); }
     renderAll();
   }
   function renderAll() { renderToday(); renderBoard(); renderJar(); renderMemories(); renderLists(); renderSets(); }
@@ -242,7 +243,11 @@
   }
 
   /* ---------- memories ---------- */
-  let mems = [], memUrls = {}, comments = {};
+  let mems = [], memUrls = {}, comments = {}, memAt = 0;
+  // photo links last an hour: if the page was left open, get fresh ones before they run out
+  const memFresh = () => { if (memAt && Date.now() - memAt > 50 * 60000 && document.visibilityState === "visible" && box("memBox")) renderMemories(); };
+  document.addEventListener("visibilitychange", memFresh);
+  setInterval(memFresh, 5 * 60000);
   async function renderMemories() {
     const el = box("memBox"); if (!el) return;
     if (!sb || !me) { el.innerHTML = signinCard("Log in to see our memories 📸"); wireLogin(el); return; }
@@ -254,7 +259,7 @@
     comments = {};
     (cms || []).forEach(c => (comments[c.memory_id] = comments[c.memory_id] || []).push(c));
     const paths = mems.map(m => m.photo_path).filter(Boolean);
-    memUrls = {};
+    memUrls = {}; memAt = Date.now();
     if (paths.length) {
       const { data: urls } = await sb.storage.from("memories").createSignedUrls(paths, 3600);
       (urls || []).forEach(u => { if (u.signedUrl) memUrls[u.path] = u.signedUrl; });
@@ -433,7 +438,7 @@
     el.innerHTML = `
       <div class="seg2"><button data-s="want" class="${setTab === "want" ? "active" : ""}">🎁 Wishlist</button><button data-s="have" class="${setTab === "have" ? "active" : ""}">🧱 Collection</button></div>
       ${setTab === "want" && me.role === "him" ? `<p class="tz" style="text-align:left;margin-top:0">🤫 Psst — gift ideas for Mariam.</p>` : ""}
-      <div class="add-row"><input id="sNum" maxlength="20" placeholder="Set # (opt.)" style="flex:0 0 96px"><input id="sName" maxlength="120" placeholder="${setTab === "want" ? "A set you'd love…" : "A set you've built…"}"><button class="btn primary sm" id="sAdd">Add</button></div>
+      <div class="add-row"><input id="sNum" maxlength="20" placeholder="Set #" style="flex:0 0 96px"><input id="sName" maxlength="120" placeholder="${setTab === "want" ? "A set you'd love…" : "A set you've built…"}"><button class="btn primary sm" id="sAdd">Add</button></div>
       <div class="sets" id="setGrid">${sets.length ? "" : `<div class="tz">${setTab === "want" ? "Add sets you're dreaming about 🎁" : "Log the sets you've built 🧱"}</div>`}</div>`;
     sets.forEach(s => {
       const d = document.createElement("div"); d.className = "set";

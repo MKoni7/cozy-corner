@@ -461,6 +461,7 @@
       .m-info { gap: 5px; }
     }
     @media (max-width: 880px) {
+      html, body { height: auto; min-height: 100%; }
       body { overflow: auto; }
       .wrap { height: auto; }
       .top { flex-wrap: wrap; }
@@ -474,7 +475,9 @@
       .music { flex-direction: column; align-items: stretch; }
       .deck { height: auto; width: 170px; align-self: center; }
       .envs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .env { min-height: 110px; }
+      .env::before, .env::after { height: 40%; }
+      .seal { top: 40%; }
+      .ttext { white-space: normal; overflow-wrap: anywhere; }
       .lego-modal { padding: 0; }
       .lm-shell { border-radius: 0; border: none; }
       .lm-body { flex-direction: column-reverse; }
@@ -487,7 +490,7 @@
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
     }
   </style>
-  <link rel="stylesheet" href="css/app.css?v=14" />
+  <link rel="stylesheet" href="css/app.css?v=16" />
 </head>
 <body>
   <div class="bg-weather">
@@ -588,7 +591,7 @@
           <div class="dn-date" id="dnDate"></div>
           <ul class="todos" id="todoList"></ul>
           <div class="dn-write">
-            <input id="todoIn" maxlength="60" placeholder="Write a task's name here…" />
+            <input id="todoIn" maxlength="60" placeholder="Write a task…" />
             <button class="btn sm" id="addBtn">✒ Write</button>
             <button class="btn sm" id="clearDone" title="Erase finished tasks">Erase</button>
           </div>
@@ -870,7 +873,11 @@
     const $ = s => document.querySelector(s);
     const store = {
       get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-      set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+      // quiet = a recalculated value, not a real change: saved here but not sent to your other devices
+      set(k, v, quiet) {
+        try { const s = JSON.stringify(v); if (localStorage.getItem(k) === s) return; localStorage.setItem(k, s); } catch { return; }
+        if (!quiet && window.cozySyncTouch) window.cozySyncTouch(k);
+      }
     };
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -944,7 +951,7 @@
     modal.onclick = e => { if (e.target === modal) closeModal(); };
 
     /* ---------- Open When envelopes ---------- */
-    // pos[i] = which letter slot i shows now; read = letters opened so far (per device).
+    // pos[i] = which letter slot i shows now; read = letters opened so far (synced per login).
     const envState = store.get("cozy_env", null) || { pos: CONFIG.envelopes.map(() => 0), read: 0 };
     const renderEnvs = (fresh = -1) => {
       const box = $("#envs"); box.innerHTML = "";
@@ -1102,7 +1109,7 @@
     const NOTE_TABS = ["📝 Notes", "🛒 Shopping", "💡 Ideas"];
     let noteTab = 0;
     $("#btnNotes").onclick = () => {
-      openModal("📚 Notes", `<div class="mtabs" id="noteTabs"></div><textarea class="notepad" id="notepad" placeholder="Write anything… it saves by itself ✨"></textarea><p class="tz" id="noteSaved">Saved on this device ✓</p>`, "wide");
+      openModal("📚 Notes", `<div class="mtabs" id="noteTabs"></div><textarea class="notepad" id="notepad" placeholder="Write anything… it saves by itself ✨"></textarea><p class="tz" id="noteSaved">Saved ✓</p>`, "wide");
       let tmr;
       const draw = () => {
         $("#noteTabs").innerHTML = NOTE_TABS.map((t, i) => `<button class="${i === noteTab ? "active" : ""}" data-i="${i}">${t}</button>`).join("");
@@ -1112,7 +1119,7 @@
       $("#notepad").oninput = e => {
         const notes = store.get("cozy_notes", {}); notes[noteTab] = e.target.value; store.set("cozy_notes", notes);
         $("#noteSaved").textContent = "Saving…"; clearTimeout(tmr);
-        tmr = setTimeout(() => { const el = $("#noteSaved"); if (el) el.textContent = "Saved on this device ✓"; }, 500);
+        tmr = setTimeout(() => { const el = $("#noteSaved"); if (el) el.textContent = "Saved ✓"; }, 500);
       };
       draw();
     };
@@ -1267,6 +1274,7 @@
       store.set("cozy_song", { day: dayNum(), song: { id: p.id, type: p.type } });
       $("#mSetIn").value = ""; $("#mSet").hidden = true; renderToday();
     };
+    document.addEventListener("cozy:sync", e => { if (e.detail.includes("cozy_song") && musicMode === "today") renderToday(); });
     const chimeNotes = [523.25, 659.25, 783.99, 987.77, 783.99, 659.25];
     let ci = 0;
     $("#mChime").onclick = () => {
@@ -1485,19 +1493,19 @@
       root.remove(g); pieceGroups.delete(p);
       const i = hitMeshes.findIndex(h => h.userData.piece === p); if (i >= 0) hitMeshes.splice(i, 1);
     };
-    const saveLego = () => {
-      store.set("cozy_lego_v2", L.pieces);
+    const saveLego = quiet => {
+      store.set("cozy_lego_v2", L.pieces, quiet);
       const n = L.pieces.length, txt = `${n} brick${n === 1 ? "" : "s"}`;
       $("#legoCount").textContent = txt; $("#lmCount").textContent = "🧱 " + txt;
       $("#lmUndo").disabled = !L.hist.length; $("#lmRedo").disabled = !L.redo.length;
       if (G) renderGuide(false);
     };
-    const rebuildAll = (animate = false) => {
+    const rebuildAll = (animate = false, quiet = false) => {
       anims.length = 0;
       [...pieceGroups.keys()].forEach(removeGroup);
       const list = animate ? [...L.pieces].sort((a, b) => a.y - b.y) : L.pieces;
       list.forEach((p, i) => addGroup(p, animate, animate ? i * 35 : 0));
-      saveLego();
+      saveLego(quiet);
     };
     const snapshot = () => { L.hist.push(JSON.stringify(L.pieces)); if (L.hist.length > 120) L.hist.shift(); L.redo = []; };
     const topAt = (x, z, w, d) => {
@@ -1743,7 +1751,7 @@
       controls = new THREE.OrbitControls(camera, renderer.domElement);
       Object.assign(controls, { enableDamping: true, dampingFactor: 0.08, minDistance: 5, maxDistance: 55, maxPolarAngle: Math.PI * 0.47, enabled: false, autoRotate: true, autoRotateSpeed: 1.6, screenSpacePanning: true });
       legoReady = true;
-      rebuildAll(); refreshGhost();
+      rebuildAll(false, true); refreshGhost(); // first draw is not a change
       new ResizeObserver(sizeRenderer).observe($("#legoPreview"));
       new ResizeObserver(sizeRenderer).observe($("#lmStage"));
       sizeRenderer(); fitCamera(true);
@@ -1815,13 +1823,32 @@
       } else if (e.key === "Escape" && modal.classList.contains("open")) closeModal();
     });
     $("#mOurs").onclick = () => { $("#mKicker").textContent = "Our playlist 💞"; loadSong({ type: "playlist", id: CONFIG.ourPlaylist, title: "Our playlist 💞", artist: "Moh & Mariam" }); };
+
+    /* ---------- another device changed something: redraw what it touched ---------- */
+    document.addEventListener("cozy:sync", e => {
+      const has = k => e.detail.includes(k);
+      if (has("cozy_env")) { const v = store.get("cozy_env", null) || { pos: CONFIG.envelopes.map(() => 0), read: 0 }; envState.pos = v.pos; envState.read = v.read; renderEnvs(); }
+      if (has("cozy_todos") || has("cozy_apples")) {
+        todos = store.get("cozy_todos", null) || CONFIG.todos.map(t => ({ ...t })); apples = store.get("cozy_apples", 0); renderTodos(-1);
+      }
+      if (has("cozy_checkin")) { renderCkTag(); const b = $("#ckBody"); if (b && !b.contains(document.activeElement)) renderCk(); }
+      if (has("cozy_notes")) { const ta = $("#notepad"); if (ta && document.activeElement !== ta) ta.value = store.get("cozy_notes", {})[noteTab] || ""; }
+      if (has("cozy_countdowns")) { renderCdTag(); const f = $("#cdAdd"); if (f && !f.contains(document.activeElement)) $("#btnSpot").click(); }
+      if (has("cozy_photo")) paintFrame();
+      if (has("cozy_lego_v2") || has("cozy_guide")) {
+        L.pieces = store.get("cozy_lego_v2", null) || flatten(GUIDES[0]); L.hist = []; L.redo = [];
+        G = store.get("cozy_guide", null); if (G && !guideById(G.id)) G = null;
+        if (legoReady) rebuildAll(false, true); else { const n = L.pieces.length; $("#legoCount").textContent = `${n} brick${n === 1 ? "" : "s"}`; }
+      }
+    });
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-  <script src="js/pet-sprites.js?v=14"></script>
-  <script src="js/seasonal.js?v=14"></script>
-  <script src="js/pet.js?v=14"></script>
-  <script src="js/photos.js?v=14"></script>
-  <script src="js/shared.js?v=14"></script>
-  <script src="js/app.js?v=14"></script>
+  <script src="js/pet-sprites.js?v=16"></script>
+  <script src="js/seasonal.js?v=16"></script>
+  <script src="js/pet.js?v=16"></script>
+  <script src="js/photos.js?v=16"></script>
+  <script src="js/sync.js?v=16"></script>
+  <script src="js/shared.js?v=16"></script>
+  <script src="js/app.js?v=16"></script>
 </body>
 </html>

@@ -50,7 +50,7 @@
       el.innerHTML = `<div class="pet-head"><span>🐾 Your pet</span></div><div class="egg"><span>🥚</span><div class="egg-msg">A little friend is waiting to be adopted!<button class="btn primary sm" id="adoptBtn">Meet them 💗</button></div></div>`;
       el.querySelector("#adoptBtn").onclick = openAdopt; return;
     }
-    p = tick(p); save(p);
+    p = tick(p); store.set("cozy_pet", p, true); // decay is recalculated on every device, so don't sync it
     const m = mood(p), acc = accessory(p);
     el.innerHTML = `
       <div class="pet-head"><span>${esc(p.name)} <span style="color:var(--muted);font-weight:600">· day ${p.days || 1}</span></span><span class="lv">LV ${level(p)}</span></div>
@@ -101,5 +101,6 @@
   document.addEventListener("cozy:care", () => { const p = load(); if (!p) return; tick(p); p.love = clamp(p.love + 5); p.xp = (p.xp || 0) + 1; save(p); render(); });
   render();
   setInterval(() => { if (!feeding) render(); }, 60000);
+  document.addEventListener("cozy:sync", e => { if (e.detail.includes("cozy_pet") && !feeding) render(); });
   window.cozyPetRender = render;
 })();
