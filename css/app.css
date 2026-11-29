@@ -3,6 +3,7 @@
 .view.active { display: grid; }
 .page { flex: 1; min-height: 0; overflow-y: auto; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 10px; align-content: start; padding: 0 6px 6px 0; scrollbar-width: thin; }
 .page .card { min-height: 0; }
+.page .card.c-mem { min-height: min-content; }
 
 .top-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
 .topnav { display: flex; gap: 4px; background: var(--pink-soft); border: 2.5px solid var(--border); border-radius: 999px; padding: 3px; }
