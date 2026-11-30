@@ -27,9 +27,11 @@ create table if not exists public.board (
 
 create table if not exists public.daily_notes (
   id bigint generated always as identity primary key,
-  show_on date not null unique,
+  show_on date not null,
   body text not null check (char_length(body) between 1 and 1500),
-  created_at timestamptz not null default now()
+  for_role text not null default 'her' check (for_role in ('her', 'him')), -- who the note is for
+  created_at timestamptz not null default now(),
+  constraint daily_notes_day_role unique (show_on, for_role)
 );
 
 create table if not exists public.reasons (
@@ -83,11 +85,15 @@ create policy "members use memories" on public.memories for all to authenticated
 create policy "members use lists"  on public.list_items for all to authenticated using (true) with check (true);
 create policy "members use lego"   on public.lego_sets  for all to authenticated using (true) with check (true);
 
--- daily notes: Mariam only sees notes whose day has arrived (Toronto time); Moh sees and writes all.
+-- daily notes go both ways: each person only sees notes for them once the day arrives (Toronto time);
+-- the writer sees and edits all of their own.
 create policy "read unlocked notes" on public.daily_notes for select to authenticated
-  using (show_on <= public.toronto_today() or public.is_him());
-create policy "him writes notes" on public.daily_notes for all to authenticated
-  using (public.is_him()) with check (public.is_him());
+  using (show_on <= public.toronto_today()
+         or (for_role = 'her' and public.is_him())
+         or (for_role = 'him' and not public.is_him()));
+create policy "writer manages notes" on public.daily_notes for all to authenticated
+  using ((for_role = 'her' and public.is_him()) or (for_role = 'him' and not public.is_him()))
+  with check ((for_role = 'her' and public.is_him()) or (for_role = 'him' and not public.is_him()));
 
 -- love jar: both read, Moh writes.
 create policy "read reasons" on public.reasons for select to authenticated using (true);
@@ -124,7 +130,7 @@ create or replace function public.widget_feed(t text) returns json
 language sql stable security definer set search_path = public, private as $$
   select case when exists (select 1 from private.widget_tokens where token = t) then
     json_build_object(
-      'daily', (select body from public.daily_notes where show_on = public.toronto_today()),
+      'daily', (select body from public.daily_notes where show_on = public.toronto_today() and for_role = 'her'),
       'board', (select json_build_object('body', b.body, 'from', p.name, 'at', b.created_at)
                 from public.board b left join public.profiles p on p.id = b.author
                 order by b.created_at desc limit 1),

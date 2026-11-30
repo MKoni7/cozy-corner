@@ -67,44 +67,48 @@
   }
   function renderAll() { renderToday(); renderBoard(); renderJar(); renderMemories(); renderLists(); renderSets(); }
 
-  /* ---------- today's note ---------- */
+  /* ---------- today's note ----------
+     Both ways now: Moh writes notes for Mariam (for_role 'her') and Mariam writes notes for
+     Moh (for_role 'him'). Each of you sees the other's note on its day; the database hides
+     future notes from the person they're for. */
+  const forMe = () => (me && me.role === "him" ? "him" : "her");
+  const forThem = () => (forMe() === "him" ? "her" : "him");
   async function renderToday() {
     const el = box("todayNote"); if (!el) return;
     if (!sb) { el.innerHTML = `<div class="tn-kicker">💌 Today's note</div><div class="tn-sealed"><div class="tn-msg">Coming soon 🩷</div></div>`; return; }
     if (!me) {
-      el.innerHTML = `<div class="tn-kicker">💌 Today's note</div><div class="tn-sealed" data-login><span class="tn-env">💌</span><div class="tn-msg">A note from Moh is waiting…<span class="btn sm primary">Log in to open</span></div></div>`;
+      el.innerHTML = `<div class="tn-kicker">💌 Today's note</div><div class="tn-sealed" data-login><span class="tn-env">💌</span><div class="tn-msg">A note is waiting for you…<span class="btn sm primary">Log in to open</span></div></div>`;
       el.querySelector("[data-login]").onclick = openLogin; return;
     }
     const today = torDate();
-    const { data } = await sb.from("daily_notes").select("body, show_on").eq("show_on", today).maybeSingle();
-    if (me.role === "him") {
-      el.innerHTML = `<div class="tn-kicker"><span>💌 Her note today</span><div class="tn-links"><button id="tnPast">past notes</button><button class="btn sm primary tn-write" id="tnWrite">✍️ Write notes</button></div></div>
-        <div class="tn-body">${data ? esc(data.body) : "<span class='tn-empty'>No note for today yet — write one ✍️</span>"}</div>`;
-      box("tnWrite").onclick = openWriter;
-    } else if (!data) {
-      el.innerHTML = `<div class="tn-kicker"><span>💌 Today's note</span><button id="tnPast">past notes</button></div><div class="tn-sealed quiet"><span class="tn-env">🌙</span><div class="tn-msg">No new note today…<br>but worddd 🩷</div></div>`;
+    const { data } = await sb.from("daily_notes").select("body, show_on").eq("show_on", today).eq("for_role", forMe()).maybeSingle();
+    const from = other();
+    const links = `<div class="tn-links"><button id="tnPast">past notes</button><button class="btn sm primary tn-write" id="tnWrite">✍️ Write notes</button></div>`;
+    if (!data) {
+      el.innerHTML = `<div class="tn-kicker"><span>💌 Today's note</span>${links}</div><div class="tn-sealed quiet"><span class="tn-env">🌙</span><div class="tn-msg">No new note today…<br>but worddd 🩷</div></div>`;
     } else if (store.get("cozy_note_opened", "") !== today) {
-      el.innerHTML = `<div class="tn-kicker"><span>💌 From Moh</span><button id="tnPast">past notes</button></div><div class="tn-sealed" id="tnOpen"><span class="tn-env">💌</span><div class="tn-msg">You have a new note!<span class="btn sm primary">Tap to open</span></div></div>`;
+      el.innerHTML = `<div class="tn-kicker"><span>💌 From ${esc(from)}</span>${links}</div><div class="tn-sealed" id="tnOpen"><span class="tn-env">💌</span><div class="tn-msg">You have a new note!<span class="btn sm primary">Tap to open</span></div></div>`;
       box("tnOpen").onclick = () => {
         store.set("cozy_note_opened", today); sparkleSound(); renderToday();
-        openModal("💌 Today's note", `<p class="letter-body">${esc(data.body)}</p><p class="letter-sign">— Moh ♥</p>`, "letter");
+        openModal("💌 Today's note", `<p class="letter-body">${esc(data.body)}</p><p class="letter-sign">— ${esc(from)} ♥</p>`, "letter");
       };
     } else {
-      el.innerHTML = `<div class="tn-kicker"><span>💌 From Moh</span><button id="tnPast">past notes</button></div><div class="tn-body">${esc(data.body)}</div>`;
+      el.innerHTML = `<div class="tn-kicker"><span>💌 From ${esc(from)}</span>${links}</div><div class="tn-body">${esc(data.body)}</div>`;
     }
-    const past = box("tnPast"); if (past) past.onclick = openPastNotes;
+    box("tnPast").onclick = openPastNotes;
+    box("tnWrite").onclick = openWriter;
   }
   async function openPastNotes() {
-    openModal("📜 Past notes", `<div class="past-notes" id="pastList">Loading…</div>`, "wide");
-    const { data } = await sb.from("daily_notes").select("show_on, body").lte("show_on", torDate()).order("show_on", { ascending: false }).limit(120);
+    openModal("📜 Past notes from " + esc(other()), `<div class="past-notes" id="pastList">Loading…</div>`, "wide");
+    const { data } = await sb.from("daily_notes").select("show_on, body").eq("for_role", forMe()).lte("show_on", torDate()).order("show_on", { ascending: false }).limit(120);
     const el = box("pastList"); if (!el) return;
     el.innerHTML = (data || []).length ? data.map(n => `<div><small>${niceDate(n.show_on, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}</small><p>${esc(n.body)}</p></div>`).join("") : "<p class='tz'>No notes yet 🩷</p>";
   }
   async function openWriter() {
-    const today = torDate();
+    const today = torDate(), role = forThem(), them = other();
     let sel = today;
-    openModal("✍️ Notes for Mariam", `
-      <p class="tz" style="margin-top:0">Each note unlocks on its day (Toronto time). She can't see future ones — the database hides them.</p>
+    openModal("✍️ Notes for " + esc(them), `
+      <p class="tz" style="margin-top:0">Each note unlocks on its day (Toronto time). ${esc(them)} can't see future ones — the database hides them.</p>
       <div class="days-head">${["S", "M", "T", "W", "T", "F", "S"].map(d => `<span>${d}</span>`).join("")}</div>
       <div class="days" id="dayGrid"></div>
       <label class="w-jump">Later date <input type="date" id="wDate" min="${today}" max="9999-12-31"></label>
@@ -114,7 +118,7 @@
       <div class="w-msg" id="wMsg"></div>`, "wide");
     let notes = {};
     const load = async () => {
-      const { data } = await sb.from("daily_notes").select("show_on, body").gte("show_on", today).order("show_on").limit(400);
+      const { data } = await sb.from("daily_notes").select("show_on, body").eq("for_role", role).gte("show_on", today).order("show_on").limit(400);
       notes = Object.fromEntries((data || []).map(n => [n.show_on, n.body]));
       draw();
     };
@@ -132,12 +136,12 @@
     let msgT; const msg = t => { box("wMsg").textContent = t; clearTimeout(msgT); msgT = setTimeout(() => box("wMsg") && (box("wMsg").textContent = ""), 2500); };
     box("wSave").onclick = async () => {
       const body = box("wBody").value.trim(); if (!body) return;
-      const { error } = await sb.from("daily_notes").upsert({ show_on: sel, body }, { onConflict: "show_on" });
+      const { error } = await sb.from("daily_notes").upsert({ show_on: sel, body, for_role: role }, { onConflict: "show_on,for_role" });
       msg(error ? "Couldn't save: " + error.message : "Saved 💌");
       if (!error) { notes[sel] = body; draw(); renderToday(); sparkleSound(); }
     };
     twoTap(box("wDel"), "Sure?", async () => {
-      await sb.from("daily_notes").delete().eq("show_on", sel); delete notes[sel]; draw(); renderToday();
+      await sb.from("daily_notes").delete().eq("show_on", sel).eq("for_role", role); delete notes[sel]; draw(); renderToday();
     });
     load();
   }
