@@ -1222,11 +1222,10 @@
     let spTok = store.get("cozy_sp_tok", null), live = null, livePoll = null, liveTick = null;
     const setSpinning = () => musicEl.classList.toggle("playing", embedPlaying || chimePlaying || (musicMode === "live" && !!live && live.playing));
 
-    const todaysSong = () => {
-      const o = store.get("cozy_song", null);
-      if (o && o.day === dayNum()) return o.song;
-      return CONFIG.songs[dayNum() % CONFIG.songs.length];
-    };
+    // a fresh random song from the list on every page open; a link pasted via "Pick a song" wins for that day
+    let sessionSong = pick(CONFIG.songs);
+    const pastedSong = () => { const o = store.get("cozy_song", null); return o && o.picked && o.day === dayNum() ? o.song : null; };
+    const todaysSong = () => pastedSong() || sessionSong;
     let loadToken = 0;
     const loadSong = async song => {
       const my = ++loadToken;
@@ -1245,8 +1244,7 @@
       } else if (!song.title) $("#mSong").textContent = "A song picked just for you";
     };
     const renderToday = () => {
-      const custom = (store.get("cozy_song", null) || {}).day === dayNum();
-      $("#mKicker").textContent = custom ? "Your pick for today 💿" : "Today's pick for you 💿";
+      $("#mKicker").textContent = pastedSong() ? "Your pick for today 💿" : "A pick just for you 💿";
       loadSong(todaysSong());
     };
     window.onSpotifyIframeApiReady = api => {
@@ -1264,14 +1262,16 @@
 
     $("#mShuffle").onclick = () => {
       const cur = todaysSong(), opts = CONFIG.songs.filter(s => s.id !== cur.id);
-      store.set("cozy_song", { day: dayNum(), song: opts.length ? pick(opts) : cur }); renderToday();
+      sessionSong = opts.length ? pick(opts) : cur;
+      if (pastedSong()) store.set("cozy_song", null); // "Another" moves on from a pasted link too
+      renderToday();
     };
     $("#mChange").onclick = () => { const f = $("#mSet"); f.hidden = !f.hidden; if (!f.hidden) $("#mSetIn").focus(); };
     $("#mSet").onsubmit = e => {
       e.preventDefault();
       const p = parseSpotify($("#mSetIn").value);
       if (!p) { $("#mSetIn").value = ""; $("#mSetIn").placeholder = "Hmm, that's not a Spotify link 🥺"; return; }
-      store.set("cozy_song", { day: dayNum(), song: { id: p.id, type: p.type } });
+      store.set("cozy_song", { day: dayNum(), picked: true, song: { id: p.id, type: p.type } });
       $("#mSetIn").value = ""; $("#mSet").hidden = true; renderToday();
     };
     document.addEventListener("cozy:sync", e => { if (e.detail.includes("cozy_song") && musicMode === "today") renderToday(); });
