@@ -20,11 +20,13 @@
 
 /* ===== Memory of the day ===== */
 .c-memday { grid-column: 6 / 9; grid-row: 1; }
-.memday { flex: 1; min-height: 0; display: flex; justify-content: center; align-items: center; }
-.md-pola { background: #fff; border: 2.5px solid var(--border); padding: 6px 6px 5px; box-shadow: 3px 3px 0 var(--border); cursor: pointer; transform: rotate(-1.5deg); transition: transform .15s;
-  height: 100%; max-width: 100%; aspect-ratio: 4 / 5; display: flex; flex-direction: column; min-height: 0; }
+.memday { flex: 1; min-height: 0; display: flex; justify-content: center; align-items: center; container-type: size; }
+/* the polaroid takes the photo's own shape (--r = width / height) so the whole picture shows */
+.md-pola { --r: 1; background: #fff; border: 2.5px solid var(--border); padding: 6px 6px 5px; box-shadow: 3px 3px 0 var(--border); cursor: pointer; transform: rotate(-1.5deg); transition: transform .15s;
+  width: max(min(110px, 100cqw - 8px), min(100cqw - 8px, (100cqh - 60px) * var(--r) + 17px)); display: flex; flex-direction: column; }
 .md-pola:hover { transform: rotate(0) scale(1.03); }
-.md-pola .ph { flex: 1; min-height: 0; background: linear-gradient(180deg, #ffc4dc, #ffe1b8 55%, #9fd6f5 55%) center / cover; border: 1.5px solid rgba(74,44,61,.4); display: grid; place-items: center; font-size: 1.8rem; }
+.md-pola .ph { width: 100%; aspect-ratio: var(--r); max-height: calc(100cqh - 60px); background: #fff7fb no-repeat center / contain; border: 1.5px solid rgba(74,44,61,.4); display: grid; place-items: center; font-size: 1.8rem; }
+.md-pola .ph.empty { background-image: linear-gradient(180deg, #ffc4dc, #ffe1b8 55%, #9fd6f5 55%); background-size: cover; }
 .md-pola .t { font-family: 'Caveat', cursive; font-size: 1.1rem; line-height: 1.1; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .md-pola .d { font-size: .62rem; color: var(--muted); font-weight: 700; }
 .memday .tz { margin: 0; text-align: center; }
@@ -272,8 +274,9 @@ textarea.field { resize: vertical; min-height: 80px; line-height: 1.4; }
   .grid.view.active { display: flex; }
   .c-today { order: -2; }
   .c-memday { order: -1; }
-  .md-pola { height: auto; width: min(78%, 240px); aspect-ratio: auto; margin: 2px 0 6px; }
-  .md-pola .ph { flex: none; aspect-ratio: 1; }
+  .memday { container-type: normal; }
+  .md-pola { width: min(78%, 260px, 380px * var(--r) + 17px); margin: 2px 0 6px; }
+  .md-pola .ph { max-height: 380px; }
   .md-pola .t { font-size: 1.35rem; }
   .today-wrap { grid-template-columns: 1fr; }
   .today-note { min-height: 150px; }

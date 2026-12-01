@@ -1,5 +1,5 @@
 /* Offline cache. Bump VERSION when shipping so phones pick up the new files. */
-const VERSION = "cozy-v22";
+const VERSION = "cozy-v23";
 const SHELL = ["./", "index.html", "css/app.css", "js/app.js", "js/sync.js", "js/shared.js", "js/photos.js", "js/pet.js", "js/pet-sprites.js", "js/seasonal.js",
   "fonts/death-note.ttf", "manifest.webmanifest", "icons/icon-192.png", "icons/apple-touch-icon.png"];
 const NEVER = ["supabase.co", "spotify.com", "spotifycdn.com", "open-meteo.com", "brickset.com"];

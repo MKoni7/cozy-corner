@@ -308,9 +308,11 @@
     memDayKey = today + ":" + mems.length;
     if (!m) { el.innerHTML = `<div class="tz">No memories yet. Add one on the Memories tab 📸</div>`; return; }
     const url = memUrls[m.photo_path];
-    el.innerHTML = `<div class="md-pola" role="button" tabindex="0"><div class="ph" ${url ? `style="background-image:url('${url}')"` : ""}>${url ? "" : "💗"}</div><div class="t"></div><div class="d">${m.happened_on ? niceDate(m.happened_on, { month: "short", day: "numeric", year: "numeric" }) : ""}</div></div>`;
+    el.innerHTML = `<div class="md-pola" role="button" tabindex="0"><div class="ph${url ? "" : " empty"}">${url ? "" : "💗"}</div><div class="t"></div><div class="d">${m.happened_on ? niceDate(m.happened_on, { month: "short", day: "numeric", year: "numeric" }) : ""}</div></div>`;
     el.querySelector(".t").textContent = m.title;
-    const p = el.firstChild; p.onclick = () => openMemory(m); p.onkeydown = e => { if (e.key === "Enter") openMemory(m); };
+    const p = el.firstChild;
+    if (url) { const img = new Image(); img.onload = () => { if (img.naturalHeight) p.style.setProperty("--r", (img.naturalWidth / img.naturalHeight).toFixed(4)); p.querySelector(".ph").style.backgroundImage = `url('${url}')`; }; img.src = url; }
+    p.onclick = () => openMemory(m); p.onkeydown = e => { if (e.key === "Enter") openMemory(m); };
   }
   const STICKERS = ["🥹", "😍", "🥰", "🫶", "😂"];
   function openMemory(m) {
