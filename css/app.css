@@ -19,15 +19,15 @@
 .c-today { grid-column: 6 / 13; grid-row: 3; }
 
 /* ===== Memory of the day ===== */
-.c-memday { grid-column: 6 / 9; grid-row: 1; }
+.c-memday { grid-column: 5 / 9; grid-row: 1; }
 .memday { flex: 1; min-height: 0; display: flex; justify-content: center; align-items: center; container-type: size; }
 /* the polaroid takes the photo's own shape (--r = width / height) so the whole picture shows */
 .md-pola { --r: 1; background: #fff; border: 2.5px solid var(--border); padding: 6px 6px 5px; box-shadow: 3px 3px 0 var(--border); cursor: pointer; transform: rotate(-1.5deg); transition: transform .15s;
-  width: max(min(110px, 100cqw - 8px), min(100cqw - 8px, (100cqh - 60px) * var(--r) + 17px)); display: flex; flex-direction: column; }
+  width: max(min(110px, 100cqw - 8px), min(100cqw - 8px, (100cqh - 62px) * var(--r) + 17px)); display: flex; flex-direction: column; }
 .md-pola:hover { transform: rotate(0) scale(1.03); }
-.md-pola .ph { width: 100%; aspect-ratio: var(--r); max-height: calc(100cqh - 60px); background: #fff7fb no-repeat center / contain; border: 1.5px solid rgba(74,44,61,.4); display: grid; place-items: center; font-size: 1.8rem; }
+.md-pola .ph { width: 100%; aspect-ratio: var(--r); max-height: calc(100cqh - 62px); background: #fff7fb no-repeat center / contain; border: 1.5px solid rgba(74,44,61,.4); display: grid; place-items: center; font-size: 1.8rem; }
 .md-pola .ph.empty { background-image: linear-gradient(180deg, #ffc4dc, #ffe1b8 55%, #9fd6f5 55%); background-size: cover; }
-.md-pola .t { font-family: 'Caveat', cursive; font-size: 1.1rem; line-height: 1.1; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.md-pola .t { font-family: 'Caveat', cursive; font-size: 1.25rem; line-height: 1.1; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .md-pola .d { font-size: .62rem; color: var(--muted); font-weight: 700; }
 .memday .tz { margin: 0; text-align: center; }
 .today-wrap { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.15fr 1fr; gap: 10px; }
