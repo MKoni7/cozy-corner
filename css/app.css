@@ -17,6 +17,17 @@
 
 /* desktop home: the old Open-When slot now holds Today (note + pet) */
 .c-today { grid-column: 6 / 13; grid-row: 3; }
+
+/* ===== Memory of the day ===== */
+.c-memday { grid-column: 6 / 9; grid-row: 1; }
+.memday { flex: 1; min-height: 0; display: flex; justify-content: center; align-items: center; }
+.md-pola { background: #fff; border: 2.5px solid var(--border); padding: 6px 6px 5px; box-shadow: 3px 3px 0 var(--border); cursor: pointer; transform: rotate(-1.5deg); transition: transform .15s;
+  height: 100%; max-width: 100%; aspect-ratio: 4 / 5; display: flex; flex-direction: column; min-height: 0; }
+.md-pola:hover { transform: rotate(0) scale(1.03); }
+.md-pola .ph { flex: 1; min-height: 0; background: linear-gradient(180deg, #ffc4dc, #ffe1b8 55%, #9fd6f5 55%) center / cover; border: 1.5px solid rgba(74,44,61,.4); display: grid; place-items: center; font-size: 1.8rem; }
+.md-pola .t { font-family: 'Caveat', cursive; font-size: 1.1rem; line-height: 1.1; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.md-pola .d { font-size: .62rem; color: var(--muted); font-weight: 700; }
+.memday .tz { margin: 0; text-align: center; }
 .today-wrap { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.15fr 1fr; gap: 10px; }
 
 /* ===== Today's note ===== */
@@ -260,6 +271,10 @@ textarea.field { resize: vertical; min-height: 80px; line-height: 1.4; }
   .page { overflow: visible; padding: 0; }
   .grid.view.active { display: flex; }
   .c-today { order: -2; }
+  .c-memday { order: -1; }
+  .md-pola { height: auto; width: min(78%, 240px); aspect-ratio: auto; margin: 2px 0 6px; }
+  .md-pola .ph { flex: none; aspect-ratio: 1; }
+  .md-pola .t { font-size: 1.35rem; }
   .today-wrap { grid-template-columns: 1fr; }
   .today-note { min-height: 150px; }
   .pet-box { min-height: 0; }
@@ -280,7 +295,7 @@ textarea.field { resize: vertical; min-height: 80px; line-height: 1.4; }
 .page .envs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .page .env { min-height: 110px; }
 @media (max-width: 880px) { .page .env { min-height: 136px; } }
-.drop-zone.drag-over, .cd-photo.drag-over { border-style: solid; border-color: var(--pink-deep); background-color: #ffe3f0; transform: scale(1.02); transition: transform .15s; }
+.drop-zone.drag-over { border-style: solid; border-color: var(--pink-deep); background-color: #ffe3f0; transform: scale(1.02); transition: transform .15s; }
 .field.autofilled { border-color: var(--mint); background: #eafff3; transition: background .3s; }
 .linkish { background: none; border: 0; color: var(--muted); font: inherit; font-size: .8rem; text-decoration: underline dotted; cursor: pointer; margin: -4px 0 8px; }
 .cm-wrap .err:empty { display: none; }

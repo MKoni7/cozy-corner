@@ -1,5 +1,5 @@
 /* Offline cache. Bump VERSION when shipping so phones pick up the new files. */
-const VERSION = "cozy-v21";
+const VERSION = "cozy-v22";
 const SHELL = ["./", "index.html", "css/app.css", "js/app.js", "js/sync.js", "js/shared.js", "js/photos.js", "js/pet.js", "js/pet-sprites.js", "js/seasonal.js",
   "fonts/death-note.ttf", "manifest.webmanifest", "icons/icon-192.png", "icons/apple-touch-icon.png"];
 const NEVER = ["supabase.co", "spotify.com", "spotifycdn.com", "open-meteo.com", "brickset.com"];
@@ -13,7 +13,9 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET" || NEVER.some(h => req.url.includes(h))) return;
   // pages: network first so updates show up, fall back to cache offline
   if (req.mode === "navigate") {
-    e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put("index.html", copy)); return r; }).catch(() => caches.match("index.html")));
+    // cache each page under its own name (frame.html / pets.html must not overwrite the app's offline copy)
+    const m = new URL(req.url).pathname.match(/\/([\w-]+\.html)$/), key = m ? m[1] : "index.html";
+    e.respondWith(fetch(req).then(r => { if (r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put(key, copy)); } return r; }).catch(() => caches.match(key).then(hit => hit || caches.match("index.html"))));
     return;
   }
   // our own files: network first (fresh after every deploy), cache only as offline fallback

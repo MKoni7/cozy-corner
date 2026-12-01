@@ -249,12 +249,12 @@
   /* ---------- memories ---------- */
   let mems = [], memUrls = {}, comments = {}, memAt = 0;
   // photo links last an hour: if the page was left open, get fresh ones before they run out
-  const memFresh = () => { if (memAt && Date.now() - memAt > 50 * 60000 && document.visibilityState === "visible" && box("memBox")) renderMemories(); };
+  const memFresh = () => { if (memAt && Date.now() - memAt > 50 * 60000 && document.visibilityState === "visible" && (box("memBox") || box("memDay"))) renderMemories(); };
   document.addEventListener("visibilitychange", memFresh);
   setInterval(memFresh, 5 * 60000);
   async function renderMemories() {
     const el = box("memBox"); if (!el) return;
-    if (!sb || !me) { el.innerHTML = signinCard("Log in to see our memories 📸"); wireLogin(el); return; }
+    if (!sb || !me) { el.innerHTML = signinCard("Log in to see our memories 📸"); wireLogin(el); renderMemDay(); return; }
     const [{ data }, { data: cms }] = await Promise.all([
       sb.from("memories").select("*").order("happened_on", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }),
       sb.from("memory_comments").select("*").order("created_at")
@@ -285,6 +285,32 @@
     });
     const o = el.querySelector(".otd"); if (o) o.onclick = () => openMemory(otd[0]);
     box("memAdd").onclick = addMemory;
+    renderMemDay();
+  }
+
+  /* ---------- memory of the day ----------
+     Same pick all day (Toronto date) on every device. Each run through the list is shuffled
+     with that run's number as the seed, so every memory shows once before any repeats. */
+  function memOfDay(day) {
+    const list = [...mems].sort((a, b) => (a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : a.id - b.id));
+    const n = list.length; if (!n) return null;
+    let seed = Math.floor(day / n) + 1;
+    const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    for (let i = n - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+    return list[day % n];
+  }
+  let memDayKey = "";
+  function renderMemDay() {
+    const el = box("memDay"); if (!el) return;
+    if (!sb || !me) { memDayKey = ""; el.innerHTML = `<div class="tz">Log in to see today's memory 📸</div>`; return; }
+    const today = torDate(), day = Math.floor(Date.parse(today + "T00:00:00Z") / 864e5);
+    const m = memOfDay(day);
+    memDayKey = today + ":" + mems.length;
+    if (!m) { el.innerHTML = `<div class="tz">No memories yet. Add one on the Memories tab 📸</div>`; return; }
+    const url = memUrls[m.photo_path];
+    el.innerHTML = `<div class="md-pola" role="button" tabindex="0"><div class="ph" ${url ? `style="background-image:url('${url}')"` : ""}>${url ? "" : "💗"}</div><div class="t"></div><div class="d">${m.happened_on ? niceDate(m.happened_on, { month: "short", day: "numeric", year: "numeric" }) : ""}</div></div>`;
+    el.querySelector(".t").textContent = m.title;
+    const p = el.firstChild; p.onclick = () => openMemory(m); p.onkeydown = e => { if (e.key === "Enter") openMemory(m); };
   }
   const STICKERS = ["🥹", "😍", "🥰", "🫶", "😂"];
   function openMemory(m) {
@@ -467,9 +493,9 @@
     if (v === "memories") renderMemories();
     if (v === "lists") renderLists();
     if (v === "play") renderSets();
-    if (v === "home") renderToday();
+    if (v === "home") { renderToday(); if (memDayKey && !memDayKey.startsWith(torDate())) renderMemDay(); }
   });
-  document.addEventListener("visibilitychange", () => { if (!document.hidden && me) { renderToday(); loadBoard(); } });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && me) { renderToday(); loadBoard(); if (memDayKey && !memDayKey.startsWith(torDate())) renderMemDay(); } });
 
   if (sb) {
     sb.auth.onAuthStateChange((_evt, session) => { setTimeout(() => onSession(session), 0); });

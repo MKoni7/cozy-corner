@@ -106,8 +106,8 @@
       box-shadow: 4px 4px 0 var(--border); border-radius: 14px;
       padding: 10px 14px 12px; display: flex; flex-direction: column; min-height: 0; min-width: 0;
     }
-    .c-shelf { grid-column: 1 / 8; grid-row: 1; }
-    .c-lego  { grid-column: 8 / 13; grid-row: 1; }
+    .c-shelf { grid-column: 1 / 6; grid-row: 1; }
+    .c-lego  { grid-column: 9 / 13; grid-row: 1; }
     .c-todo  { grid-column: 1 / 6; grid-row: 2 / 4; }
     .c-music { grid-column: 6 / 13; grid-row: 2; }
     .c-env   { grid-column: 6 / 13; grid-row: 3; }
@@ -155,12 +155,6 @@
     .dot { position: absolute; top: -2px; right: calc(50% - 32px); width: 10px; height: 10px; border-radius: 50%; background: var(--pink-deep); border: 2px solid #fff; display: none; }
     .dot.on { display: block; animation: pulse 1s infinite alternate; }
     @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.12); } }
-    .frame {
-      width: 50px; height: 60px; background: #fff; border: 2.5px solid var(--border); padding: 4px 4px 12px;
-      transform: rotate(-4deg); position: relative;
-    }
-    .frame::before { content: ''; position: absolute; top: -7px; left: 14px; width: 18px; height: 9px; background: rgba(216,200,245,.85); transform: rotate(4deg); }
-    .frame .pic { width: 100%; height: 100%; background: linear-gradient(180deg, #ffc4dc, #ffe1b8 60%, #a9dcff 60%); background-size: cover; background-position: center; display: grid; place-items: center; font-size: .9rem; border: 1.5px solid rgba(74,44,61,.4); }
     .books, .trinket .obj.books { display: flex; align-items: flex-end; gap: 2px; margin-bottom: 2px; padding: 0 4px; }
     .book { width: 12px; border: 2px solid var(--border); border-radius: 2px; position: relative; }
     .book::after { content: ''; position: absolute; left: 2px; right: 2px; top: 6px; height: 2px; background: rgba(255,255,255,.75); }
@@ -431,23 +425,6 @@
     .week i { width: 70%; height: 6px; border-radius: 99px; background: linear-gradient(90deg, #6fc0f5 var(--w), #e8eef5 var(--w)); border: 1px solid #b9cde0; }
     .notepad { width: 100%; height: 300px; resize: vertical; border: 2.5px solid var(--border); border-radius: 12px; padding: 0 12px; font-family: 'Quicksand'; font-weight: 600; font-size: .9rem; line-height: 28px; color: var(--ink); background: repeating-linear-gradient(180deg, #fffdf9 0 27px, #f3dde7 27px 28px); background-attachment: local; outline: none; }
     .notepad:focus { border-color: var(--pink-deep); }
-    .cd-top { display: flex; gap: 14px; align-items: center; text-align: left; margin-bottom: 12px; }
-    .cd-photo { width: 84px; height: 84px; flex-shrink: 0; border: 3px solid var(--border); border-bottom-width: 12px; background: linear-gradient(180deg, #ffc4dc, #ffe1b8 55%, #9fd6f5 55%) center / cover; display: grid; place-items: center; font-size: 1.4rem; cursor: pointer; transform: rotate(-3deg); box-shadow: 3px 3px 0 var(--border); }
-    .cd-hello { font-weight: 700; font-size: .9rem; margin-bottom: 4px; }
-    .together { font-family: 'Press Start 2P'; font-size: .5rem; color: var(--pink-deep); line-height: 1.6; }
-    .cd-list { list-style: none; margin: 0 0 10px; padding: 0; text-align: left; max-height: 300px; overflow-y: auto; }
-    .cd-list li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 2px solid var(--border); border-radius: 12px; margin-bottom: 6px; background: #fff7fb; }
-    .cd-list li.past { opacity: .5; }
-    .cd-e { font-size: 1.5rem; }
-    .cd-b { flex: 1; min-width: 0; }
-    .cd-b b { display: block; font-size: .88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .cd-b small { font-size: .7rem; color: var(--muted); font-weight: 600; }
-    .cd-days { font-family: 'Press Start 2P'; font-size: .55rem; color: #fff; background: var(--pink-deep); border: 2px solid var(--border); border-radius: 8px; padding: 6px 7px; white-space: nowrap; }
-    .cd-del { border: none; background: none; cursor: pointer; color: var(--muted); font-weight: 700; font-size: 1rem; }
-    .cd-add { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; border-top: 2px dashed #f0cfe0; padding-top: 10px; }
-    .cd-add input, .cd-add select { border: 2px solid var(--border); border-radius: 8px; padding: 5px 7px; font-family: 'Quicksand'; font-weight: 600; font-size: .8rem; }
-    .cd-add #cdName { flex: 1; min-width: 100px; }
-    .cd-yr { font-size: .74rem; font-weight: 700; display: flex; gap: 4px; align-items: center; }
 
     @media (max-height: 760px) and (min-width: 881px) {
       .top { padding: 7px 16px; }
@@ -466,7 +443,7 @@
       .wrap { height: auto; }
       .top { flex-wrap: wrap; }
       .grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
-      .c-shelf, .c-lego, .c-todo, .c-music, .c-env { grid-column: auto; grid-row: auto; }
+      .c-shelf, .c-lego, .c-memday, .c-todo, .c-music, .c-env { grid-column: auto; grid-row: auto; }
       .shelf-scene { min-height: 190px; }
       .shelf-row { flex-wrap: wrap; padding-top: 6px; }
       .plant { display: none; }
@@ -495,7 +472,7 @@
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
     }
   </style>
-  <link rel="stylesheet" href="css/app.css?v=21" />
+  <link rel="stylesheet" href="css/app.css?v=22" />
 </head>
 <body>
   <!-- One-time welcome envelope. Shown once per device; add ?envelope to the URL to preview it again. -->
@@ -647,13 +624,15 @@
               <rect x="5" y="1" width="5" height="3" fill="#ff9ec4"/><rect x="6" y="2" width="3" height="1" fill="#ffe46b"/>
               <rect x="3" y="13" width="9" height="7" fill="#d8c8f5" stroke="#4a2c3d" stroke-width=".8"/>
             </svg>
-            <button class="trinket" id="btnSpot" aria-label="Countdowns">
-              <div class="obj frame"><div class="pic" id="framePic">🩷</div></div>
-              <span class="tag" id="cdTag">📅 Countdowns</span>
-            </button>
           </div>
           <div class="plank"></div>
         </div>
+      </section>
+
+      <!-- Memory of the day -->
+      <section class="card c-memday">
+        <div class="head"><h2 class="px">📸 Memory of the Day</h2><span class="badge" id="memDayBadge">new each day ✨</span></div>
+        <div class="memday" id="memDay"></div>
       </section>
 
       <!-- LEGO card -->
@@ -1208,81 +1187,8 @@
       draw();
     };
 
-    /* =====================================================
-       📅 Countdowns (in the photo frame)
-       ===================================================== */
-    const CD_EMOJI = ["📅", "✈️", "🎂", "💍", "💗", "🎄", "🎉", "🎟️", "🏎️", "🧱", "🌅", "🎓", "🏖️", "🎬"];
-    const cdList = () => store.get("cozy_countdowns", null) || [
-      ...(CONFIG.togetherSince ? [{ id: 1, name: "Our anniversary", emoji: "💍", date: CONFIG.togetherSince, yearly: true }] : []),
-      { id: 2, name: "Christmas", emoji: "🎄", date: "2026-12-25", yearly: true },
-      { id: 3, name: "New Year's Eve", emoji: "🎉", date: "2026-12-31", yearly: true }
-    ];
-    const today0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
-    const cdNext = e => {
-      const [y, m, dd] = e.date.split("-").map(Number), t = today0();
-      let o = new Date(y, m - 1, dd);
-      if (e.yearly) { o = new Date(t.getFullYear(), m - 1, dd); if (o < t) o = new Date(t.getFullYear() + 1, m - 1, dd); }
-      return { at: o, days: Math.round((o - t) / 864e5) };
-    };
-    const cdSorted = () => cdList().map(e => ({ ...e, ...cdNext(e) })).sort((a, b) => (a.days < 0) - (b.days < 0) || (a.days < 0 ? b.days - a.days : a.days - b.days));
-    const renderCdTag = () => { const n = cdSorted().find(e => e.days >= 0); $("#cdTag").textContent = n ? `${n.emoji} ${n.days === 0 ? "today!" : n.days + "d"}` : "📅 Countdowns"; };
-    const daysLabel = n => n === 0 ? "Today! 🎉" : n === 1 ? "Tomorrow" : n > 0 ? `${n} days` : `${-n}d ago`;
-    const paintFrame = () => {
-      const ph = store.get("cozy_photo", null), el = $("#framePic");
-      if (ph) { el.style.backgroundImage = `url(${ph})`; el.textContent = ""; } else { el.style.backgroundImage = ""; el.textContent = "🩷"; }
-    };
-    $("#btnSpot").onclick = () => {
-      const ph = store.get("cozy_photo", null);
-      let together = "";
-      if (CONFIG.togetherSince) { const n = Math.floor((today0() - new Date(CONFIG.togetherSince + "T00:00:00")) / 864e5); if (n >= 0) together = `<div class="together">💞 Together ${n} days 💞</div>`; }
-      openModal("📅 Countdowns", `
-        <div class="cd-top">
-          <label class="cd-photo" id="spotPhoto" style="${ph ? `background-image:url(${ph})` : ""}" title="Add our photo">${ph ? "" : "📷"}<input type="file" accept="image/*" id="spotFile" hidden></label>
-          <div><div class="cd-hello">Things to look forward to, ${esc(CONFIG.herName || "beautiful")} ✨</div>${together}<p class="tz" style="text-align:left;margin:4px 0 0">Tap the photo to change it — it shows on the shelf too.</p></div>
-        </div>
-        <ul class="cd-list" id="cdList"></ul>
-        <form class="cd-add" id="cdAdd">
-          <select id="cdEmoji" aria-label="Emoji">${CD_EMOJI.map(e => `<option>${e}</option>`).join("")}</select>
-          <input id="cdName" placeholder="What are you counting down to?" maxlength="40" required>
-          <input type="date" id="cdDate" max="9999-12-31" required aria-label="Date">
-          <label class="cd-yr"><input type="checkbox" id="cdYearly"> Every year</label>
-          <button class="btn primary sm">Add</button>
-        </form>`, "wide");
-      $("#spotFile").onchange = e => {
-        const f = e.target.files[0]; if (!f) return;
-        const img = new Image();
-        img.onload = () => {
-          const k = Math.min(1, 640 / Math.max(img.width, img.height)), c = document.createElement("canvas");
-          c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-          const url = c.toDataURL("image/jpeg", 0.82);
-          store.set("cozy_photo", url);
-          const p = $("#spotPhoto"); p.style.backgroundImage = `url(${url})`; p.firstChild.nodeType === 3 && (p.firstChild.textContent = "");
-          paintFrame(); URL.revokeObjectURL(img.src);
-        };
-        img.src = URL.createObjectURL(f);
-      };
-      const draw = () => {
-        const ul = $("#cdList"), list = cdSorted();
-        ul.innerHTML = list.length ? "" : `<li>Nothing yet — add a trip, a birthday or a concert ✈️</li>`;
-        list.forEach(e => {
-          const li = document.createElement("li"); if (e.days < 0) li.className = "past";
-          li.innerHTML = `<span class="cd-e">${e.emoji}</span><div class="cd-b"><b></b><small>${e.at.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" })}${e.yearly ? " · every year" : ""}</small></div><span class="cd-days">${daysLabel(e.days)}</span><button class="cd-del" aria-label="Remove">×</button>`;
-          li.querySelector("b").textContent = e.name;
-          li.querySelector(".cd-del").onclick = () => { store.set("cozy_countdowns", cdList().filter(x => x.id !== e.id)); draw(); renderCdTag(); };
-          ul.appendChild(li);
-        });
-      };
-      $("#cdAdd").onsubmit = ev => {
-        ev.preventDefault();
-        const name = $("#cdName").value.trim(), date = $("#cdDate").value; if (!name || !date) return;
-        store.set("cozy_countdowns", [...cdList(), { id: Date.now(), name, emoji: $("#cdEmoji").value, date, yearly: $("#cdYearly").checked }]);
-        $("#cdName").value = ""; $("#cdDate").value = ""; $("#cdYearly").checked = false; draw(); renderCdTag(); sparkleSound();
-      };
-      draw();
-    };
-    paintFrame(); renderCkTag(); renderCdTag();
-    setInterval(() => { renderCkTag(); renderCdTag(); }, 60000);
+    renderCkTag();
+    setInterval(renderCkTag, 60000);
 
     /* =====================================================
        🎵 Song of the Day — Spotify embed + vinyl
@@ -1917,8 +1823,6 @@
       }
       if (has("cozy_checkin")) { renderCkTag(); const b = $("#ckBody"); if (b && !b.contains(document.activeElement)) renderCk(); }
       if (has("cozy_notes")) { const ta = $("#notepad"); if (ta && document.activeElement !== ta) ta.value = store.get("cozy_notes", {})[noteTab] || ""; }
-      if (has("cozy_countdowns")) { renderCdTag(); const f = $("#cdAdd"); if (f && !f.contains(document.activeElement)) $("#btnSpot").click(); }
-      if (has("cozy_photo")) paintFrame();
       if (has("cozy_lego_v2") || has("cozy_guide")) {
         L.pieces = store.get("cozy_lego_v2", null) || flatten(GUIDES[0]); L.hist = []; L.redo = [];
         G = store.get("cozy_guide", null); if (G && !guideById(G.id)) G = null;
@@ -1932,7 +1836,7 @@
   <script src="js/pet.js?v=21"></script>
   <script src="js/photos.js?v=21"></script>
   <script src="js/sync.js?v=21"></script>
-  <script src="js/shared.js?v=21"></script>
+  <script src="js/shared.js?v=22"></script>
   <script src="js/app.js?v=21"></script>
 </body>
 </html>
