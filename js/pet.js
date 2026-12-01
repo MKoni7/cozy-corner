@@ -138,9 +138,22 @@
       place(0);
       addEventListener("resize", () => { if (!root) return; [x, y] = clampXY(x, y); place(0); });
       document.addEventListener("visibilitychange", () => { if (!document.hidden && !sleeping) schedule(1500); });
-      schedule(1500);
+      setTimeout(greet, 900);
     }
-    return {
+    // she just opened the site: say hi (or mumble in its sleep)
+    function greet() {
+      const p = load(); if (!root || !p || drag) return;
+      const her = CONFIG.herName || "you", h = new Date().getHours();
+      let last = 0; try { last = +localStorage.getItem("cozy_pet_seen") || 0; localStorage.setItem("cozy_pet_seen", Date.now()); } catch {}
+      if (sleeping) { roam.fx("💤", 2); say(`zzz… ${p.name} is sleeping (tap 3 times to wake) 💤`); return; }
+      const away = last ? (Date.now() - last) / 3600e3 : 0;
+      const hi = away > 12 ? `You're back!! ${p.name} missed you 🥺💗`
+        : h < 12 ? `Good morning ${her}! ☀️` : h < 18 ? `Hi ${her}!! 🌸` : `Good evening ${her} 🌙`;
+      root.classList.remove("hopin"); void root.offsetWidth; root.classList.add("hopin"); setTimeout(() => root && root.classList.remove("hopin"), 460);
+      roam.fx("💗", 4); say(hi); tone(660, .08, 0, "sine", .04); tone(990, .1, .12, "sine", .04);
+      setTimeout(() => { if (root && !sleeping && !drag && !reduce) roam.zoomies(3); else schedule(1500); }, 1800);
+    }
+    const roam = {
       update(p, m) {
         if (!root) make();
         const L = level(p), k = p.type + "|" + accessory(p) + "|" + m + "|" + L;
@@ -195,6 +208,7 @@
         walkTo(b.x0 + Math.random() * (b.x1 - b.x0), b.y0 + Math.random() * (b.y1 - b.y0), 320, () => n > 1 ? this.zoomies(n - 1) : schedule());
       }
     };
+    return roam;
   })();
 
   function render() {
