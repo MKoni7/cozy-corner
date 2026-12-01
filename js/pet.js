@@ -7,7 +7,11 @@
   const load = () => { const p = store.get("cozy_pet", null); if (p && p.type === "frog") p.type = "fox"; return p; }; // Froggy was replaced by Fox
   const save = p => store.set("cozy_pet", p);
   const level = p => 1 + Math.floor((p.xp || 0) / 30);
-  const asleep = () => { const h = new Date().getHours(); return h >= 23 || h < 7; };
+  // night time = asleep, unless she woke them up (lasts 20 min, this device only)
+  const WAKE_KEY = "cozy_pet_wake", WAKE_MS = 20 * 60e3;
+  const wakeUntil = () => { try { return +localStorage.getItem(WAKE_KEY) || 0; } catch { return 0; } };
+  const asleep = () => { const h = new Date().getHours(); return (h >= 23 || h < 7) && Date.now() > wakeUntil(); };
+  let nudges = 0, nudgeT = 0;
   const accessory = p => window.COZY_THEME_ACC || (level(p) >= 8 ? "👑" : level(p) >= 5 ? "🌸" : level(p) >= 3 ? "🎀" : "");
   let feeding = false, sayIdx = 0;
   const petSize = p => Math.min(69, 42 + (level(p) - 1) * 3); // grows a little wider every level up to 10 (and taller once it has a body)
@@ -48,6 +52,13 @@
   const moodChip = { sleep: "💤 sleepy", hungry: "🥺 hungry", lonely: "🥺 lonely", love: "🥰 in love", happy: "😊 happy" };
 
   /* ---------- the pet wanders the whole screen ---------- */
+  const PAGE_LINES = {
+    home: ["home sweet home 🏠", "back to our corner 💕", "wait for me! 🐾"],
+    us: ["ooh, love notes 💌", "us! my favourite 💕", "can I read too? 👀"],
+    memories: ["so many memories 📸", "I remember this one! 🥹", "pictures! 📷"],
+    lists: ["what are we planning? 📝", "add snacks to the list 🍓", "lists! I love lists ✅"],
+    play: ["play time! 🎮", "can I play too? 🧶", "let's build something 🧱"]
+  };
   const roam = (() => {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let S = 64, SH = 64;
@@ -161,7 +172,22 @@
       },
       call() {
         const r = el.getBoundingClientRect();
+        if (!r.width) { const b = bounds(); walkTo((b.x0 + b.x1) / 2, b.y1, 220, () => { say("I'm here! 🩷"); schedule(6000); }); return; }
         walkTo(r.left + r.width / 2 - S / 2, r.top - S + 14, 220, () => { say("I'm here! 🩷"); schedule(6000); });
+      },
+      // she changed tabs: scamper along to the new page and say something about it
+      follow(v) {
+        if (!root || drag) return;
+        const p = load(); if (!p) return;
+        if (sleeping) { say("💤"); return; }
+        const b = bounds(), lines = PAGE_LINES[v] || PAGE_LINES.home;
+        root.classList.remove("hopin"); void root.offsetWidth; root.classList.add("hopin"); setTimeout(() => root && root.classList.remove("hopin"), 460);
+        walkTo(b.x0 + Math.random() * (b.x1 - b.x0), b.y0 + (0.35 + Math.random() * 0.65) * (b.y1 - b.y0), 300, () => { say(pick(lines)); schedule(5000); });
+      },
+      wake(t) {
+        if (!root) return;
+        root.classList.remove("hopin"); void root.offsetWidth; root.classList.add("hopin"); setTimeout(() => root && root.classList.remove("hopin"), 460);
+        say(t); schedule(3000);
       },
       zoomies(n = 4) {
         if (!root || sleeping) return;
@@ -202,6 +228,14 @@
     if (a === "feed") { feeding = true; render(); return; }
     if (a === "call") { roam.call(); return; }
     if (a === "eat") { p.full = clamp(p.full + 22); p.xp = (p.xp || 0) + 2; save(p); render(); fx(snack, 2); roam.say(`yum ${snack}!`); tone(520, .06, 0, "square", .03); tone(660, .06, .1, "square", .03); }
+    if (a === "pet" && asleep()) {
+      // three taps in a row wakes them up
+      clearTimeout(nudgeT); nudgeT = setTimeout(() => nudges = 0, 5000);
+      if (++nudges < 3) { fx("💤", 2); roam.say(nudges === 1 ? `mmm… 5 more minutes 😴` : `*big yawn* 🥱`); tone(440, .1, 0, "sine", .03); return; }
+      nudges = 0; try { localStorage.setItem(WAKE_KEY, Date.now() + WAKE_MS); } catch {}
+      p.love = clamp(p.love + 6); save(p); render(); fx("☀️", 3); roam.wake(`I'm up! Hi ${CONFIG.herName || "you"} 🌸`); tone(660, .08, 0, "sine", .04); tone(880, .1, .1, "sine", .04);
+      return;
+    }
     if (a === "pet") { p.love = clamp(p.love + 6); p.xp = (p.xp || 0) + 1; save(p); sayIdx++; render(); fx(asleep() ? "💤" : "💗", 3); roam.say(line(p)); tone(880, .12, 0, "sine", .04); }
     if (a === "play") { openGame(); return; }
     if (level(p) > before) levelUp(p, 400);
@@ -369,6 +403,7 @@
   document.addEventListener("cozy:care", () => { const p = load(); if (!p) return; tick(p); p.love = clamp(p.love + 5); p.xp = (p.xp || 0) + 1; save(p); render(); });
   render();
   setInterval(() => { if (!feeding) render(); }, 60000);
+  document.addEventListener("cozy:view", e => roam.follow(e.detail));
   document.addEventListener("cozy:sync", e => { if (e.detail.includes("cozy_pet") && !feeding) render(); });
   window.cozyPetRender = render;
 })();

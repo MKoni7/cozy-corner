@@ -84,6 +84,8 @@
 .pet-roam.left .pet-svg { transform: scaleX(-1); }
 .pet-roam.walking .pet-body { animation: waddle .3s ease-in-out infinite alternate; }
 .pet-roam.dragging { cursor: grabbing; }
+.pet-roam.hopin .pet-body { animation: petHopIn .45s cubic-bezier(.3,1.6,.5,1); }
+@keyframes petHopIn { 0% { transform: translateY(0) scale(1); } 40% { transform: translateY(-22px) scale(1.12, .9); } 100% { transform: translateY(0) scale(1); } }
 .pet-roam.dragging .pet-body { animation: none; transform: rotate(-10deg) scale(1.1); }
 .pet-roam.sleep .pet-body { animation: breathe 3s ease-in-out infinite; }
 .pet-roam.sleep .pet-eyes { transform: scaleY(.15); animation: none; }

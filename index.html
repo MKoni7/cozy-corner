@@ -77,6 +77,7 @@
       border-radius: 14px; padding: 10px 18px; flex-shrink: 0;
     }
     .top h1 { margin: 0 0 4px; font-size: 0.95rem; color: var(--pink-deep); text-shadow: 2px 2px 0 var(--pink-soft); }
+    .t-emoji { font-size: 1.9em; line-height: 0; vertical-align: -0.12em; text-shadow: none; }
     .top p { margin: 0; font-size: 0.82rem; color: var(--muted); font-weight: 600; }
     .pills { display: flex; gap: 6px; flex-wrap: wrap; }
     .pill, .btn {
@@ -476,7 +477,7 @@
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
     }
   </style>
-  <link rel="stylesheet" href="css/app.css?v=26" />
+  <link rel="stylesheet" href="css/app.css?v=27" />
 </head>
 <body>
   <!-- One-time welcome envelope. Shown once per device; add ?envelope to the URL to preview it again. -->
@@ -568,7 +569,7 @@
   <div class="wrap">
     <header class="top">
       <div>
-        <h1 class="px" id="siteTitle">Cozy Corner 💕</h1>
+        <h1 class="px" id="siteTitle">Cozy Corner <span class="t-emoji">💕</span></h1>
         <p id="siteSub"></p>
       </div>
       <div class="top-right">
@@ -968,7 +969,10 @@
     const sparkleSound = () => [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, 0.25, i * 0.07, "sine", 0.04));
 
     /* ---------- header + weather ---------- */
-    $("#siteTitle").textContent = CONFIG.siteTitle;
+    { // the title's emoji gets its own bigger span
+      const m = CONFIG.siteTitle.match(/^(.*?)\s*(\p{Extended_Pictographic}[\p{Extended_Pictographic}\u200d\ufe0f]*)$/u), t = $("#siteTitle");
+      if (m) { t.textContent = m[1] + " "; const e = document.createElement("span"); e.className = "t-emoji"; e.textContent = m[2]; t.appendChild(e); } else t.textContent = CONFIG.siteTitle;
+    }
     const greet = () => {
       const h = new Date().getHours();
       const g = CONFIG.greetOverride || (h < 5 ? "Up late" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening");
@@ -1837,10 +1841,10 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
   <script src="js/pet-sprites.js?v=21"></script>
   <script src="js/seasonal.js?v=21"></script>
-  <script src="js/pet.js?v=21"></script>
+  <script src="js/pet.js?v=27"></script>
   <script src="js/photos.js?v=21"></script>
   <script src="js/sync.js?v=21"></script>
-  <script src="js/shared.js?v=26"></script>
+  <script src="js/shared.js?v=27"></script>
   <script src="js/app.js?v=21"></script>
 </body>
 </html>
