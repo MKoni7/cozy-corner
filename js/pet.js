@@ -7,13 +7,16 @@
   const load = () => { const p = store.get("cozy_pet", null); if (p && p.type === "frog") p.type = "fox"; return p; }; // Froggy was replaced by Fox
   const save = p => store.set("cozy_pet", p);
   const level = p => 1 + Math.floor((p.xp || 0) / 30);
-  // night time = asleep, unless she woke them up (lasts 20 min, this device only)
-  const WAKE_KEY = "cozy_pet_wake", WAKE_MS = 20 * 60e3;
+  // night time = asleep, unless she woke them up (this device only)
+  // once woken, they stay up while she keeps playing; after IDLE_MS with no interaction they doze off again
+  const WAKE_KEY = "cozy_pet_wake", IDLE_MS = 5 * 60e3;
   const wakeUntil = () => { try { return +localStorage.getItem(WAKE_KEY) || 0; } catch { return 0; } };
-  const asleep = () => { const h = new Date().getHours(); return (h >= 23 || h < 7) && Date.now() > wakeUntil(); };
+  const night = () => { const h = new Date().getHours(); return h >= 23 || h < 7; };
+  const asleep = () => night() && Date.now() > wakeUntil();
+  const stayAwake = () => { if (night() && !asleep()) try { localStorage.setItem(WAKE_KEY, Date.now() + IDLE_MS); } catch {} };
   let nudges = 0, nudgeT = 0;
   const accessory = p => window.COZY_THEME_ACC || (level(p) >= 8 ? "👑" : level(p) >= 5 ? "🌸" : level(p) >= 3 ? "🎀" : "");
-  let feeding = false, sayIdx = 0;
+  let feeding = false, sayIdx = 0, lastLine = "";
   const petSize = p => Math.min(69, 42 + (level(p) - 1) * 3); // grows a little wider every level up to 10 (and taller once it has a body)
   const GLOW = { 2: "rosy cheeks", 3: "a little bow 🎀", 4: "a little body with legs, and sparkly eyes ✨", 5: "a flower 🌸", 6: "a heart mark 💗", 7: "arms, longer legs and a soft glow", 8: "a crown 👑", 9: "twinkles ✨", 10: "a golden outline 🌟" };
   function levelUp(p, delay = 400) {
@@ -38,15 +41,16 @@
     return "happy";
   }
   function line(p) {
-    const n = p.name, her = CONFIG.herName || "you";
+    const n = p.name, her = CONFIG.herName || "you", snack = SNACKS[Math.floor(Math.random() * SNACKS.length)];
     const L = {
-      sleep: [`${n} is fast asleep… shh 💤`, `zzz… ${n} is dreaming of ${SNACKS[sayIdx % SNACKS.length]}`],
-      hungry: [`${n} is hungry! Feed me? 🍓`, `*tummy rumble* 🥺`],
-      lonely: [`${n} missed you so much 🥺`, `Pet me pleaseee 🩷`],
-      love: [`${n} loves you worddd 🩷`, `${n} is the happiest when you're here!`, `${n} says: worddddd 💗`],
-      happy: [`Hi ${her}! 🌸`, `${n} wants to play! 🧶`, `Did you drink water today? 💧`, `${n} thinks you're the cutest`]
+      sleep: [`${n} is fast asleep… shh 💤`, `zzz… dreaming of ${snack}`, `*tiny snore* 💤`, `mmm… ${her}… 😴`, `zzz… 🌙`, `*sleepy wiggle* 💤`],
+      hungry: [`${n} is hungry! Feed me? 🍓`, `*tummy rumble* 🥺`, `snack pleaseee? ${snack}`, `I could eat a whole ${snack}`, `feed me and I'll love you forever 🥺`, `is it snack time yet? 🍙`, `my tummy says hi 🫃`],
+      lonely: [`${n} missed you so much 🥺`, `Pet me pleaseee 🩷`, `where did you go? 🥺`, `stay with me a bit? 💗`, `I was waiting for you 🐾`, `hug? 🫂`, `don't leave again ok? 🥺`],
+      love: [`${n} loves you worddd 🩷`, `happiest when you're here! 💕`, `${n} says: worddddd 💗`, `you're my favourite person 💕`, `I love you to the moon 🌙`, `best day ever with you ✨`, `${n} would follow you anywhere 🐾`, `my heart goes boom boom 💓`, `you + me = 🩷`, `you're so pretty today 🌸`, `can we cuddle forever? 🧸`, `I'm so lucky I have you 🍀`, `you make me so happy 🥰`, `more pets = more love 💗`],
+      happy: [`Hi ${her}! 🌸`, `${n} wants to play! 🧶`, `Did you drink water today? 💧`, `${n} thinks you're the cutest`, `you're doing amazing 💪`, `hehe 😊`, `wanna play a game? 🎮`, `take a little break? ☕`, `you look cute today 🌷`, `proud of you! 🌟`, `pat pat 🐾`, `I like it here with you 🏡`, `did you eat today? 🍙`, `smile! 😁`, `one more pet? 💗`, `let's have a good day ☀️`]
     }[mood(p)];
-    return L[sayIdx % L.length];
+    let t, k = 0; do t = L[Math.floor(Math.random() * L.length)]; while (t === lastLine && ++k < 5);
+    return lastLine = t;
   }
   const fx = (txt, n = 1) => roam.fx(txt, n);
   const moodChip = { sleep: "💤 sleepy", hungry: "🥺 hungry", lonely: "🥺 lonely", love: "🥰 in love", happy: "😊 happy" };
@@ -109,7 +113,7 @@
     function onDown(e) {
       if (e.button > 0) return;
       here(); place(0);
-      drag = { sx: e.clientX, sy: e.clientY, ox: x, oy: y, moved: false };
+      drag = { sx: e.clientX, sy: e.clientY, ox: x, oy: y, moved: false }; stayAwake();
       root.setPointerCapture(e.pointerId); clearTimeout(timer); root.classList.remove("walking");
     }
     function onMove(e) {
@@ -270,6 +274,7 @@
   }
   function act(a, snack, quiet) {
     const p = tick(load()); if (!p) return;
+    stayAwake();
     const before = level(p);
     if (a === "feed") { feeding = true; render(); return; }
     if (a === "call") { roam.call(); return; }
@@ -278,7 +283,7 @@
       // three taps in a row wakes them up
       clearTimeout(nudgeT); nudgeT = setTimeout(() => nudges = 0, 5000);
       if (++nudges < 3) { fx("💤", 2); roam.say(nudges === 1 ? `mmm… 5 more minutes 😴` : `*big yawn* 🥱`); tone(440, .1, 0, "sine", .03); return; }
-      nudges = 0; try { localStorage.setItem(WAKE_KEY, Date.now() + WAKE_MS); } catch {}
+      nudges = 0; try { localStorage.setItem(WAKE_KEY, Date.now() + IDLE_MS); } catch {}
       p.love = clamp(p.love + 6); save(p); render(); fx("☀️", 3); roam.wake(`I'm up! Hi ${CONFIG.herName || "you"} 🌸`); tone(660, .08, 0, "sine", .04); tone(880, .1, .1, "sine", .04);
       return;
     }
@@ -449,6 +454,9 @@
   document.addEventListener("cozy:care", () => { const p = load(); if (!p) return; tick(p); p.love = clamp(p.love + 5); p.xp = (p.xp || 0) + 1; save(p); render(); });
   render();
   setInterval(() => { if (!feeding) render(); }, 60000);
+  // doze back off soon after she stops playing (checked every 15s)
+  let wasAsleep = asleep();
+  setInterval(() => { const a = asleep(); if (a && !wasAsleep) { roam.say("*yawn*… sleepy again 😴"); fx("💤", 2); if (!feeding) render(); } wasAsleep = a; }, 15000);
   document.addEventListener("cozy:view", e => roam.follow(e.detail));
   document.addEventListener("cozy:music", e => roam.dance(!!e.detail));
   document.addEventListener("cozy:cheer", e => roam.cheer(e.detail));

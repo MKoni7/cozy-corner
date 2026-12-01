@@ -95,7 +95,7 @@
 .pet-roam.sleep .pet-eyes { transform: scaleY(.15); animation: none; }
 .pet-roam .pet-zz { display: none; position: absolute; top: -4px; right: -6px; font-family: 'Press Start 2P'; font-size: .55rem; color: var(--lav-deep); animation: zz 2s ease-in-out infinite; }
 .pet-roam.sleep .pet-zz { display: block; }
-.pet-bubble { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%) scale(.6); transform-origin: bottom center; opacity: 0; transition: opacity .2s, transform .2s; white-space: nowrap; max-width: 230px; overflow: hidden; text-overflow: ellipsis; font-size: .74rem; font-weight: 700; color: var(--ink); background: #fff; border: 2px solid var(--border); border-radius: 10px; padding: 4px 9px; pointer-events: none; box-shadow: 2px 2px 0 var(--border); }
+.pet-bubble { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%) scale(.6); transform-origin: bottom center; opacity: 0; transition: opacity .2s, transform .2s; white-space: normal; width: max-content; max-width: 190px; text-align: center; line-height: 1.25; font-size: .74rem; font-weight: 700; color: var(--ink); background: #fff; border: 2px solid var(--border); border-radius: 10px; padding: 4px 9px; pointer-events: none; box-shadow: 2px 2px 0 var(--border); }
 .pet-bubble.on { opacity: 1; transform: translateX(-50%) scale(1); }
 .pet-bubble.l { left: 0; transform: scale(.6); transform-origin: bottom left; }
 .pet-bubble.l.on { transform: scale(1); }
