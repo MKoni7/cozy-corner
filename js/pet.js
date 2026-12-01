@@ -62,7 +62,7 @@
   const roam = (() => {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let S = 64, SH = 64;
-    let root = null, body, bubble, x = 0, y = 0, timer = 0, sayT = 0, key = "", sleeping = false, drag = null;
+    let root = null, body, bubble, x = 0, y = 0, timer = 0, sayT = 0, key = "", sleeping = false, drag = null, dancing = false, danceI = 0, tickles = [], born = 0;
     const bounds = () => {
       const vw = document.documentElement.clientWidth, vh = innerHeight, mob = vw <= 880;
       return { x0: 6, x1: vw - S - 6, y0: mob ? 70 : 56, y1: vh - SH - (mob ? 96 : 10) };
@@ -82,7 +82,7 @@
     }
     function schedule(delay) {
       clearTimeout(timer);
-      if (!root || sleeping || reduce || drag) return;
+      if (!root || sleeping || reduce || drag || dancing) return;
       timer = setTimeout(wander, delay ?? 2500 + Math.random() * 5500);
     }
     function wander() {
@@ -122,7 +122,10 @@
     function onUp() {
       if (!drag) return;
       const moved = drag.moved; drag = null; root.classList.remove("dragging");
-      if (moved) schedule(4000); else { act("pet"); schedule(); }
+      if (moved) { schedule(4000); return; }
+      const now = Date.now(); tickles = tickles.filter(t => now - t < 2500); tickles.push(now);
+      if (tickles.length >= 5 && !sleeping) { tickles = []; roam.fx("✨", 3); say(pick(["hehe that tickles! 🤭", "stoppp hehe 😆", "again again! 💗"])); roam.zoomies(3); act("pet", null, true); return; }
+      act("pet"); schedule();
     }
     function make() {
       root = document.createElement("div");
@@ -138,7 +141,7 @@
       place(0);
       addEventListener("resize", () => { if (!root) return; [x, y] = clampXY(x, y); place(0); });
       document.addEventListener("visibilitychange", () => { if (!document.hidden && !sleeping) schedule(1500); });
-      setTimeout(greet, 900);
+      born = Date.now(); setTimeout(greet, 900);
     }
     // she just opened the site: say hi (or mumble in its sleep)
     function greet() {
@@ -190,7 +193,7 @@
       },
       // she changed tabs: scamper along to the new page and say something about it
       follow(v) {
-        if (!root || drag) return;
+        if (!root || drag || Date.now() - born < 2500) return; // the opening greeting handles page load
         const p = load(); if (!p) return;
         if (sleeping) { say("💤"); return; }
         const b = bounds(), lines = PAGE_LINES[v] || PAGE_LINES.home;
@@ -201,6 +204,35 @@
         if (!root) return;
         root.classList.remove("hopin"); void root.offsetWidth; root.classList.add("hopin"); setTimeout(() => root && root.classList.remove("hopin"), 460);
         say(t); schedule(3000);
+      },
+      // music started/stopped: run to the song card and bop along
+      dance(on) {
+        if (!root || on === dancing) return;
+        dancing = on; clearInterval(danceI);
+        if (!on) { root.classList.remove("dancing"); if (!sleeping) { say(pick(["that was a good one 🎶", "encore! 👏", "more music pls 🥺🎧"])); schedule(3000); } return; }
+        if (sleeping) { dancing = false; roam.fx("🎵", 2); say("💤…🎶"); return; }
+        const c = document.querySelector(".c-music"), r = c && c.getBoundingClientRect();
+        const go = r && r.width && r.bottom > 0 && r.top < innerHeight ? [r.left + 30 + Math.random() * Math.max(0, r.width - 60 - S), r.top - SH + 18] : [x, y];
+        walkTo(go[0], go[1], 260, () => {
+          if (!dancing) return schedule();
+          root.classList.add("dancing"); say(pick(["ooh I love this song 💃", "dance with me! 🎶", "*bops head* 🎧"]));
+          danceI = setInterval(() => roam.fx(pick(["🎵", "🎶", "💗"]), 1), 900);
+        });
+      },
+      // she tapped the song card
+      songTap() {
+        if (!root || dancing || drag) return;
+        if (sleeping) { say("💤 …is that music? 🎶"); return; }
+        root.classList.remove("hopin"); void root.offsetWidth; root.classList.add("hopin"); setTimeout(() => root && root.classList.remove("hopin"), 460);
+        say(pick(["ooh what song is this? 🎧", "play it play it! 🎶", "is it our song? 💕", "turn it up! 🔊"]));
+      },
+      // she finished something
+      cheer(what) {
+        if (!root || drag) return;
+        if (sleeping) { roam.fx("💤", 1); return; }
+        root.classList.remove("hopin"); void root.offsetWidth; root.classList.add("hopin"); setTimeout(() => root && root.classList.remove("hopin"), 460);
+        roam.fx(what === "all" ? "🎉" : pick(["⭐", "🍎", "✨"]), what === "all" ? 6 : 3);
+        say(what === "all" ? "ALL DONE!! so proud of you 🥹🎉" : pick(["yay! one down ✅", "you did it! ⭐", "proud of you 💗", "go go go! 🍎"]));
       },
       zoomies(n = 4) {
         if (!root || sleeping) return;
@@ -236,7 +268,7 @@
     el.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { feeding = false; act("eat", b.dataset.s); });
     roam.update(p, m);
   }
-  function act(a, snack) {
+  function act(a, snack, quiet) {
     const p = tick(load()); if (!p) return;
     const before = level(p);
     if (a === "feed") { feeding = true; render(); return; }
@@ -250,7 +282,7 @@
       p.love = clamp(p.love + 6); save(p); render(); fx("☀️", 3); roam.wake(`I'm up! Hi ${CONFIG.herName || "you"} 🌸`); tone(660, .08, 0, "sine", .04); tone(880, .1, .1, "sine", .04);
       return;
     }
-    if (a === "pet") { p.love = clamp(p.love + 6); p.xp = (p.xp || 0) + 1; save(p); sayIdx++; render(); fx(asleep() ? "💤" : "💗", 3); roam.say(line(p)); tone(880, .12, 0, "sine", .04); }
+    if (a === "pet") { p.love = clamp(p.love + 6); p.xp = (p.xp || 0) + 1; save(p); sayIdx++; render(); fx(asleep() ? "💤" : "💗", 3); if (!quiet) roam.say(line(p)); tone(880, .12, 0, "sine", .04); }
     if (a === "play") { openGame(); return; }
     if (level(p) > before) levelUp(p, 400);
   }
@@ -418,6 +450,13 @@
   render();
   setInterval(() => { if (!feeding) render(); }, 60000);
   document.addEventListener("cozy:view", e => roam.follow(e.detail));
+  document.addEventListener("cozy:music", e => roam.dance(!!e.detail));
+  document.addEventListener("cozy:cheer", e => roam.cheer(e.detail));
+  let songTapT = 0;
+  document.addEventListener("pointerdown", e => {
+    if (!e.target.closest || !e.target.closest(".c-music") || Date.now() - songTapT < 3000) return;
+    songTapT = Date.now(); setTimeout(() => roam.songTap(), 300);
+  });
   document.addEventListener("cozy:sync", e => { if (e.detail.includes("cozy_pet") && !feeding) render(); });
   window.cozyPetRender = render;
 })();

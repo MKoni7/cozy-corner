@@ -446,7 +446,7 @@
       const li = document.createElement("li"); if (i.done) li.className = "done";
       li.innerHTML = `<button class="ck" aria-label="Done">${i.done ? "✓" : ""}</button><span></span><small class="by">${i.done && i.done_at ? niceDate(i.done_at.slice(0, 10), { month: "short", day: "numeric" }) : esc(nameOf(i.author))}</small><button class="x" aria-label="Delete">×</button>`;
       li.querySelector("span").textContent = i.body;
-      li.querySelector(".ck").onclick = async () => { await sb.from("list_items").update({ done: !i.done, done_at: i.done ? null : new Date().toISOString() }).eq("id", i.id); if (!i.done) sparkleSound(); renderLists(); };
+      li.querySelector(".ck").onclick = async () => { await sb.from("list_items").update({ done: !i.done, done_at: i.done ? null : new Date().toISOString() }).eq("id", i.id); if (!i.done) { sparkleSound(); document.dispatchEvent(new CustomEvent("cozy:cheer", { detail: "one" })); } renderLists(); };
       twoTap(li.querySelector(".x"), "?", async () => { await sb.from("list_items").delete().eq("id", i.id); renderLists(); });
       return li;
     };

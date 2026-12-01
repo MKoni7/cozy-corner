@@ -477,7 +477,7 @@
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
     }
   </style>
-  <link rel="stylesheet" href="css/app.css?v=27" />
+  <link rel="stylesheet" href="css/app.css?v=28" />
 </head>
 <body>
   <!-- One-time welcome envelope. Shown once per device; add ?envelope to the URL to preview it again. -->
@@ -966,6 +966,13 @@
       } catch {}
     };
     const snapSound = () => { tone(1500, 0.04, 0, "square", 0.025); tone(700, 0.07, 0.015, "triangle", 0.06); };
+    // every tap leaves a tiny floating heart
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.addEventListener("pointerdown", e => {
+      if (e.pointerType === "mouse" && e.button > 0) return;
+      const h = document.createElement("span"); h.className = "tap-heart"; h.textContent = ["💗", "💕", "🩷", "✨", "🌸"][Math.floor(Math.random() * 5)];
+      h.style.left = e.clientX + "px"; h.style.top = e.clientY + "px"; h.style.setProperty("--dx", (Math.random() * 30 - 15) + "px");
+      document.body.appendChild(h); setTimeout(() => h.remove(), 900);
+    }, { passive: true });
     const sparkleSound = () => [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, 0.25, i * 0.07, "sine", 0.04));
 
     /* ---------- header + weather ---------- */
@@ -1069,6 +1076,7 @@
           t.done = !t.done;
           if (t.done) { apples++; store.set("cozy_apples", apples); tone(880, 0.12, 0, "triangle", 0.05); tone(1320, 0.18, 0.08, "triangle", 0.05); }
           renderTodos(t.done ? i : -1);
+          if (t.done) document.dispatchEvent(new CustomEvent("cozy:cheer", { detail: todos.every(x => x.done) ? "all" : "one" }));
         };
         li.querySelector(".tick").onclick = toggle;
         li.querySelector(".ttext").onclick = toggle;
@@ -1218,7 +1226,12 @@
 
     let spController = null, spPendingUri = null, embedPlaying = false, chimePlaying = false, chimeTimer = null, musicMode = "today";
     let spTok = store.get("cozy_sp_tok", null), live = null, livePoll = null, liveTick = null;
-    const setSpinning = () => musicEl.classList.toggle("playing", embedPlaying || chimePlaying || (musicMode === "live" && !!live && live.playing));
+    let wasPlaying = false;
+    const setSpinning = () => {
+      const on = embedPlaying || chimePlaying || (musicMode === "live" && !!live && live.playing);
+      musicEl.classList.toggle("playing", on);
+      if (on !== wasPlaying) { wasPlaying = on; document.dispatchEvent(new CustomEvent("cozy:music", { detail: on })); }
+    };
 
     // a fresh random song from the list on every page open; a link pasted via "Pick a song" wins for that day
     let sessionSong = pick(CONFIG.songs);
@@ -1841,10 +1854,10 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
   <script src="js/pet-sprites.js?v=21"></script>
   <script src="js/seasonal.js?v=21"></script>
-  <script src="js/pet.js?v=28"></script>
+  <script src="js/pet.js?v=29"></script>
   <script src="js/photos.js?v=21"></script>
   <script src="js/sync.js?v=21"></script>
-  <script src="js/shared.js?v=27"></script>
+  <script src="js/shared.js?v=28"></script>
   <script src="js/app.js?v=21"></script>
 </body>
 </html>
