@@ -41,7 +41,7 @@
     return "happy";
   }
   function line(p) {
-    const n = p.name, her = CONFIG.herName || "you", snack = SNACKS[Math.floor(Math.random() * SNACKS.length)];
+    const n = p.name, her = CONFIG.greetName || CONFIG.herName || "you", snack = SNACKS[Math.floor(Math.random() * SNACKS.length)];
     const L = {
       sleep: [`${n} is fast asleep… shh 💤`, `zzz… dreaming of ${snack}`, `*tiny snore* 💤`, `mmm… ${her}… 😴`, `zzz… 🌙`, `*sleepy wiggle* 💤`],
       hungry: [`${n} is hungry! Feed me? 🍓`, `*tummy rumble* 🥺`, `snack pleaseee? ${snack}`, `I could eat a whole ${snack}`, `feed me and I'll love you forever 🥺`, `is it snack time yet? 🍙`, `my tummy says hi 🫃`],
@@ -150,7 +150,7 @@
     // she just opened the site: say hi (or mumble in its sleep)
     function greet() {
       const p = load(); if (!root || !p || drag) return;
-      const her = CONFIG.herName || "you", h = new Date().getHours();
+      const her = CONFIG.greetName || CONFIG.herName || "you", h = new Date().getHours();
       let last = 0; try { last = +localStorage.getItem("cozy_pet_seen") || 0; localStorage.setItem("cozy_pet_seen", Date.now()); } catch {}
       if (sleeping) { roam.fx("💤", 2); say(`zzz… ${p.name} is sleeping (tap 3 times to wake) 💤`); return; }
       const away = last ? (Date.now() - last) / 3600e3 : 0;
@@ -284,7 +284,7 @@
       clearTimeout(nudgeT); nudgeT = setTimeout(() => nudges = 0, 5000);
       if (++nudges < 3) { fx("💤", 2); roam.say(nudges === 1 ? `mmm… 5 more minutes 😴` : `*big yawn* 🥱`); tone(440, .1, 0, "sine", .03); return; }
       nudges = 0; try { localStorage.setItem(WAKE_KEY, Date.now() + IDLE_MS); } catch {}
-      p.love = clamp(p.love + 6); save(p); render(); fx("☀️", 3); roam.wake(`I'm up! Hi ${CONFIG.herName || "you"} 🌸`); tone(660, .08, 0, "sine", .04); tone(880, .1, .1, "sine", .04);
+      p.love = clamp(p.love + 6); save(p); render(); fx("☀️", 3); roam.wake(`I'm up! Hi ${CONFIG.greetName || CONFIG.herName || "you"} 🌸`); tone(660, .08, 0, "sine", .04); tone(880, .1, .1, "sine", .04);
       return;
     }
     if (a === "pet") { p.love = clamp(p.love + 6); p.xp = (p.xp || 0) + 1; save(p); sayIdx++; render(); fx(asleep() ? "💤" : "💗", 3); if (!quiet) roam.say(line(p)); tone(880, .12, 0, "sine", .04); }
